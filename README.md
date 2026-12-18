@@ -1,72 +1,70 @@
 # DiMT-Net
 
-**DiMT-Net (Disinformation Multi-Task Temporal Network)**: code and derived data for a cross-national analysis of digital platforms, disinformation and political polarization.
+**Digital Platform Activity, Disinformation and Political Polarisation Across Countries**  
+*What does digital activity tell us beyond political history?*
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23608199.svg)](https://doi.org/10.5281/zenodo.23608199)
+This repository accompanies a cross-national study of political polarisation, societal polarisation and political-party hate speech. The December 2026 revision distinguishes associations within countries from forecasts of the following year.
 
-**DOI:** [10.5281/zenodo.23608199](https://doi.org/10.5281/zenodo.23608199) (all versions) · v1.0.0: [10.5281/zenodo.23608200](https://doi.org/10.5281/zenodo.23608200)
+[Results workbook](results/Final_Publication_Tables.xlsx) · [Analysis guide](analysis/README.md) · [Figures](results/Step35B_Figure_Contact_Sheet.png) · [Original software DOI](https://doi.org/10.5281/zenodo.23608200)
 
-## Model block diagram
+## Findings
 
-<p align="center">
-  <img src="docs/dimtnet_pipeline.svg" alt="DiMT-Net block diagram: data panel (4,636 country-years, 179 countries) to a 5x30 input tensor, a 2-layer GRU encoder (hidden 128, dropout 0.20), a shared LayerNorm-Linear-ReLU layer, three polarization heads and three auxiliary disinformation heads (loss weight 0.25), and test results (RMSE 0.611, MAE 0.445, R2 0.799)." width="100%">
-</p>
+The 2000–2024 panel contains 4,457 country-years in 179 countries. The common regression sample covers 3,955 country-years in 170 countries. Estimates include country and year effects, country-specific trends and eight controls, with standard errors clustered by country and year.
 
-## Overview
+| Outcome | Activity coefficient (95% CI) | With all three disinformation sources | Reduction |
+| --- | ---: | ---: | ---: |
+| Political polarisation | 0.296 (0.118 to 0.474) | 0.188 | 36.5% |
+| Societal polarisation | 0.407 (0.220 to 0.595) | 0.286 | 29.8% |
+| Political-party hate speech | 0.281 (0.119 to 0.443) | 0.158 | 43.6% |
 
-This repository combines two analyses on a harmonised country-year panel built from:
+The activity index averages standardised domestic online media consumption, social media campaigning and public mobilisation. Coefficient reductions describe shared variation. They do not identify causal mediation. After adjustment for the prior outcome, all six forward estimates at one- and two-year lags have intervals spanning zero.
 
-- **V-Dem Dataset v16** (Varieties of Democracy)
-- **Digital Society Project** indicators
-- **World Bank** World Development Indicators
+![Forward associations with and without the lagged outcome](results/Figure01_Temporal_Associations.png)
 
-Coverage: 2000–2024, up to 179 countries.
+[Control sensitivity](results/Table1_Control_Sensitivity.csv) · [Nine joint models](results/Table2_Joint_Models.csv) · [All sources together](results/Table3_Simultaneous.csv) · [Dynamic models](results/Table4_Dynamic_Panel.csv)
 
-### 1. Panel econometrics
+## Forecasting
 
-- Researcher-created **platform-intensity index** (online media use, social-media campaigning, public social-media mobilisation)
-- Strict specification: country and year fixed effects, country-specific linear trends, internet penetration and macro-institutional controls, two-way clustered inference (country and year)
-- Robustness: multiple-testing adjustment, lagged and first-difference models, placebo tests, subperiods, leave-one-region-out
-- Pathway-consistency models for government, party and foreign-government disinformation
+Five annual observations precede each target year. Expanding-window validation covers 2010–2021 in four three-year blocks. Final models use 3,025 development sequences through 2021 and 536 evaluation sequences across 2022–2024. Each successive one-year forecast can use the preceding year's observed outcome. The evaluation years had already been examined during earlier analyses, so the comparison is retrospective.
 
-### 2. Predictive modelling: DiMT-Net
+| Selected model | Mean RMSE | Mean MAE | Mean R² |
+| --- | ---: | ---: | ---: |
+| History-only residual GRU (M1) | **0.37377** | 0.22207 | 0.92474 |
+| AR(1) | 0.37540 | 0.21944 | 0.92407 |
+| Full residual GRU with auxiliary supervision (M4) | 0.37765 | 0.22650 | 0.92332 |
+| Persistence | 0.37822 | **0.20906** | 0.92293 |
 
-- Five-year country sequences predict next-year polarization
-- Two-layer **GRU** encoder with a shared representation and multi-task heads: three polarization targets + three auxiliary disinformation targets
-- Developed on 2005–2021; evaluated once on an untouched **2022–2024** temporal test set (536 sequences, 179 countries)
-- Benchmarks: plain GRU, Random Forest, MLP, histogram gradient boosting, Ridge regression
-- Country-clustered bootstrap for uncertainty in error differences
+History-only residual ridge had the lowest mean validation RMSE across the four blocks. M1 had the lowest evaluation RMSE among 21 matched models. Persistence had the lowest MAE in both periods. The M1 RMSE improvement over persistence was 0.00445 (simultaneous 95% interval 0.00095 to 0.00794). Differences versus AR(1) and AR(3) remained uncertain. The paired country bootstrap used 5,000 resamples and simultaneous RMSE intervals across 210 model pairs.
 
-| Model | Mean RMSE | MAE | R² |
-|---|---|---|---|
-| DiMT-Net | 0.611 | 0.445 | 0.799 |
+F1 contains the three outcome histories. F2 adds connectivity and socioeconomic and political controls. F3 adds activity and disinformation indicators. M1–M3 predict changes using F1–F3 respectively. M4 and M5 add auxiliary disinformation prediction to M3 and M2. We found no consistent incremental forecast gain from digital indicators or the auxiliary task.
 
-Relative to the strongest benchmark (GRU), DiMT-Net lowers RMSE by 7.54% and MAE by 7.84%.
+![RMSE reduction relative to persistence across evaluation periods](results/Figure04_Rolling_Origin_Performance.png)
 
-## Repository structure
+[All 21 models](results/Table5_Forecasting.csv) · [Bootstrap comparisons](results/Table6_Bootstrap.csv) · [Rolling validation](results/TableS2_Rolling_Origin.csv) · [Hidden-size sensitivity](results/TableS1_Hidden_Size.csv)
 
+### Original DiMT-Net
+
+The [original architecture diagram](docs/dimtnet_pipeline.svg) describes the earlier network without political outcome histories. Its evaluation RMSE was 0.61106, MAE 0.44499 and mean R² 0.79934. It is distinct from the residual GRUs above. The diagram's 4,636 observations include 2025 in the source extract. The analytical period ends in 2024.
+
+## Check the published files
+
+Run from the repository root with Python 3.9 or later. No GPU or third-party packages are required for this check.
+
+```sh
+python results/verify.py
 ```
-data/        source notes and processed panel (raw V-Dem/DSP/WB files are not redistributed)
-src/         data construction, econometric models, DiMT-Net and benchmarks
-notebooks/   analysis notebooks
-results/     output tables (CSV/XLSX)
-figures/     publication figures
-```
 
-## Data sources and licences
+The utility checks SHA-256 digests for 61 scripts, nine source tables and 15 figure exports. It also checks the evaluation winners and nine coefficient reductions and calculates validation averages. Use a checkout that preserves original line endings.
 
-Raw source data are publicly available from their providers and should be downloaded from them directly:
+The [analysis guide](analysis/README.md) describes dependencies and the original directory layout. This snapshot supports result verification. A complete training run also requires the original panel, notebooks and intermediate arrays. The full workflow has not been independently replicated in a clean environment.
 
-- V-Dem: https://www.v-dem.net/
-- Digital Society Project: https://www.digitalsocietyproject.org/
-- World Bank WDI: https://databank.worldbank.org/
+## Data and citation
 
-## Citation
+- [V-Dem version 16](https://doi.org/10.23696/vdemds26), including [Digital Society Project indicators](https://doi.org/10.1080/19331681.2024.2350495)
+- [World Bank World Development Indicators](https://databank.worldbank.org/source/world-development-indicators)
 
-Sufian, M. A. (2026). *DiMT-Net: Digital Platforms, Disinformation and Political Polarization - code and data* (v1.0.0). Zenodo. https://doi.org/10.5281/zenodo.23608199
+Obtain source data from the providers under their terms. The [MIT licence](LICENSE) covers repository code.
 
-See also `CITATION.cff` (GitHub's "Cite this repository" button).
+Sufian, M. A. (2026). *DiMT-Net: Digital Platforms, Disinformation and Political Polarization - code and data*. Zenodo.
 
-## Licence
-
-Code is released under the MIT License.
+The [v1.0.0 software release](https://doi.org/10.5281/zenodo.23608200) dates from 24 October 2026. The [concept DOI](https://doi.org/10.5281/zenodo.23608199) identifies the software project. For the December analyses, cite the specific Git commit used alongside the software citation in [CITATION.cff](CITATION.cff). The October archive predates these results.
