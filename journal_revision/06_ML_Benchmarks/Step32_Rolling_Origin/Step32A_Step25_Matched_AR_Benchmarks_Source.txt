@@ -1,0 +1,554 @@
+0001 | import numpy as np
+0002 | import pandas as pd
+0003 | 
+0004 | from pathlib import Path
+0005 | from sklearn.linear_model import Ridge, LinearRegression
+0006 | from sklearn.ensemble import RandomForestRegressor
+0007 | from sklearn.metrics import (
+0008 |     mean_absolute_error,
+0009 |     mean_squared_error,
+0010 |     r2_score
+0011 | )
+0012 | 
+0013 | BASE = Path(r"E:\Haque-Dissertation")
+0014 | REV = BASE / "DiMT-Net_Journal_Revision"
+0015 | ROOT = REV / "06_ML_Benchmarks"
+0016 | 
+0017 | OUT = ROOT / "Step25_Matched_AR"
+0018 | OUT.mkdir(parents=True, exist_ok=True)
+0019 | 
+0020 | SEED = 42
+0021 | 
+0022 | with np.load(
+0023 |     ROOT / "Extended_Data" /
+0024 |     "Step24_Extended_DiMTNet_Arrays.npz",
+0025 |     allow_pickle=False
+0026 | ) as arrays:
+0027 | 
+0028 |     train = arrays["train_mask"].astype(bool)
+0029 |     val = arrays["val_mask"].astype(bool)
+0030 | 
+0031 |     X_train = arrays["X_neural"][train].astype(float)
+0032 |     X_val = arrays["X_neural"][val].astype(float)
+0033 | 
+0034 |     Y_train = arrays["Y_primary"][train].astype(float)
+0035 |     Y_val = arrays["Y_primary"][val].astype(float)
+0036 | 
+0037 |     D_train = arrays["Y_delta"][train].astype(float)
+0038 | 
+0039 |     previous_val = arrays["Y_previous"][val].astype(float)
+0040 | 
+0041 |     history_train = arrays["X_raw"][train, :, 15:18]
+0042 |     history_val = arrays["X_raw"][val, :, 15:18]
+0043 | 
+0044 |     countries = arrays["iso3"][val]
+0045 |     years = arrays["target_year"][val]
+0046 | 
+0047 |     targets = arrays["primary_names"].astype(str).tolist()
+0048 |     features = arrays["feature_names"].astype(str).tolist()
+0049 | 
+0050 | print("=" * 85)
+0051 | print("STEP 25: MATCHED AUTOREGRESSIVE ML BENCHMARKS")
+0052 | print("=" * 85)
+0053 | 
+0054 | print("Training inputs:", X_train.shape)
+0055 | print("Validation inputs:", X_val.shape)
+0056 | print("Training targets:", Y_train.shape)
+0057 | print("Validation targets:", Y_val.shape)
+0058 | print("Validation years:", np.unique(years))
+0059 | print("Test observations evaluated: 0")
+0060 | 
+0061 | if X_train.shape != (2488, 5, 36):
+0062 |     raise ValueError("Unexpected training shape.")
+0063 | 
+0064 | if X_val.shape != (537, 5, 36):
+0065 |     raise ValueError("Unexpected validation shape.")
+0066 | 
+0067 | if set(years) != {2019, 2020, 2021}:
+0068 |     raise ValueError("Unexpected validation years.")
+0069 | 
+0070 | if features[15:18] != [
+0071 |     "history_polar_political",
+0072 |     "history_polar_society",
+0073 |     "history_party_hate_speech"
+0074 | ]:
+0075 |     raise ValueError("Historical feature ordering mismatch.")
+0076 | 
+0077 | if features[:6] != [
+0078 |     "online_media_use",
+0079 |     "sm_campaign_use",
+0080 |     "sm_mobilisation_public",
+0081 |     "disinfo_government",
+0082 |     "disinfo_parties",
+0083 |     "disinfo_foreign"
+0084 | ]:
+0085 |     raise ValueError("Digital feature ordering mismatch.")
+0086 | 
+0087 | if not np.allclose(
+0088 |     history_val[:, -1, :],
+0089 |     previous_val,
+0090 |     atol=1e-6,
+0091 |     rtol=0
+0092 | ):
+0093 |     raise ValueError("Previous outcome mismatch.")
+0094 | 
+0095 | # Matched feature sets.
+0096 | # First 18 columns: substantive features.
+0097 | # Last 18 columns: corresponding missingness indicators.
+0098 | 
+0099 | feature_sets = {
+0100 |     "F1_History": [15, 16, 17],
+0101 | 
+0102 |     "F2_History_Controls":
+0103 |         list(range(6, 18)),
+0104 | 
+0105 |     "F3_All":
+0106 |         list(range(18))
+0107 | }
+0108 | 
+0109 | def select_features(X, indices):
+0110 | 
+0111 |     selected = indices + [
+0112 |         i + 18 for i in indices
+0113 |     ]
+0114 | 
+0115 |     subset = X[:, :, selected]
+0116 | 
+0117 |     return subset.reshape(len(X), -1)
+0118 | 
+0119 | def metrics(y, predicted):
+0120 | 
+0121 |     return {
+0122 |         "MAE": mean_absolute_error(y, predicted),
+0123 |         "RMSE": np.sqrt(
+0124 |             mean_squared_error(y, predicted)
+0125 |         ),
+0126 |         "R2": r2_score(y, predicted),
+0127 |         "Bias": np.mean(predicted - y)
+0128 |     }
+0129 | 
+0130 | records = []
+0131 | predictions = []
+0132 | year_records = []
+0133 | feature_records = []
+0134 | 
+0135 | def evaluate(name, family, feature_set, objective, prediction):
+0136 | 
+0137 |     prediction = np.asarray(prediction)
+0138 | 
+0139 |     if prediction.shape != Y_val.shape:
+0140 |         raise ValueError(f"Prediction shape mismatch: {name}")
+0141 | 
+0142 |     if not np.isfinite(prediction).all():
+0143 |         raise ValueError(f"Invalid predictions: {name}")
+0144 | 
+0145 |     for j, target in enumerate(targets):
+0146 | 
+0147 |         results = metrics(
+0148 |             Y_val[:, j],
+0149 |             prediction[:, j]
+0150 |         )
+0151 | 
+0152 |         records.append({
+0153 |             "Model": name,
+0154 |             "Family": family,
+0155 |             "Feature_set": feature_set,
+0156 |             "Objective": objective,
+0157 |             "Target": target,
+0158 |             "N": len(Y_val),
+0159 |             **results
+0160 |         })
+0161 | 
+0162 |         temp = pd.DataFrame({
+0163 |             "Model": name,
+0164 |             "Target": target,
+0165 |             "iso3": countries,
+0166 |             "target_year": years,
+0167 |             "Actual": Y_val[:, j],
+0168 |             "Predicted": prediction[:, j],
+0169 |             "Previous": previous_val[:, j],
+0170 |             "Actual_change":
+0171 |                 Y_val[:, j] - previous_val[:, j],
+0172 |             "Predicted_change":
+0173 |                 prediction[:, j] - previous_val[:, j],
+0174 |             "Absolute_error":
+0175 |                 np.abs(prediction[:, j] - Y_val[:, j])
+0176 |         })
+0177 | 
+0178 |         predictions.append(temp)
+0179 | 
+0180 |         for year in sorted(np.unique(years)):
+0181 | 
+0182 |             mask = years == year
+0183 | 
+0184 |             year_records.append({
+0185 |                 "Model": name,
+0186 |                 "Target": target,
+0187 |                 "Year": int(year),
+0188 |                 "N": int(mask.sum()),
+0189 |                 **metrics(
+0190 |                     Y_val[mask, j],
+0191 |                     prediction[mask, j]
+0192 |                 )
+0193 |             })
+0194 | 
+0195 | # Reference models.
+0196 | 
+0197 | print("\nREFERENCE BENCHMARKS")
+0198 | 
+0199 | evaluate(
+0200 |     "Persistence",
+0201 |     "Persistence",
+0202 |     "Own_history",
+0203 |     "Direct",
+0204 |     previous_val
+0205 | )
+0206 | 
+0207 | for order in [1, 3]:
+0208 | 
+0209 |     prediction = np.zeros_like(Y_val)
+0210 | 
+0211 |     for j in range(len(targets)):
+0212 | 
+0213 |         xtr = history_train[:, -order:, j][:, ::-1]
+0214 |         xva = history_val[:, -order:, j][:, ::-1]
+0215 | 
+0216 |         model = LinearRegression()
+0217 | 
+0218 |         model.fit(xtr, Y_train[:, j])
+0219 | 
+0220 |         prediction[:, j] = model.predict(xva)
+0221 | 
+0222 |     evaluate(
+0223 |         f"AR({order})",
+0224 |         "Autoregression",
+0225 |         "Own_history",
+0226 |         "Direct",
+0227 |         prediction
+0228 |     )
+0229 | 
+0230 |     print(f"AR({order}) completed")
+0231 | 
+0232 | # Matched machine-learning experiments.
+0233 | # Fixed settings for this initial comparison.
+0234 | 
+0235 | for set_name, indices in feature_sets.items():
+0236 | 
+0237 |     xtr = select_features(X_train, indices)
+0238 |     xva = select_features(X_val, indices)
+0239 | 
+0240 |     print("\n" + "=" * 70)
+0241 |     print("FEATURE SET:", set_name)
+0242 |     print("Training shape:", xtr.shape)
+0243 |     print("Validation shape:", xva.shape)
+0244 | 
+0245 |     print("Included variables:")
+0246 | 
+0247 |     for i in indices:
+0248 | 
+0249 |         print(" ", features[i])
+0250 | 
+0251 |         feature_records.append({
+0252 |             "Feature_set": set_name,
+0253 |             "Variable": features[i],
+0254 |             "Feature_position": i
+0255 |         })
+0256 | 
+0257 |     for objective in ["Direct", "Residual"]:
+0258 | 
+0259 |         target_train = (
+0260 |             Y_train
+0261 |             if objective == "Direct"
+0262 |             else D_train
+0263 |         )
+0264 | 
+0265 |         models = {
+0266 |             "Ridge": Ridge(
+0267 |                 alpha=10.0,
+0268 |                 solver="svd"
+0269 |             ),
+0270 | 
+0271 |             "RandomForest": RandomForestRegressor(
+0272 |                 n_estimators=300,
+0273 |                 max_depth=10,
+0274 |                 min_samples_leaf=5,
+0275 |                 max_features=1.0,
+0276 |                 random_state=SEED,
+0277 |                 n_jobs=-1
+0278 |             )
+0279 |         }
+0280 | 
+0281 |         for family, model in models.items():
+0282 | 
+0283 |             name = f"{family}_{objective}_{set_name}"
+0284 | 
+0285 |             print("\nRunning:", name, flush=True)
+0286 | 
+0287 |             model.fit(xtr, target_train)
+0288 | 
+0289 |             prediction = model.predict(xva)
+0290 | 
+0291 |             if objective == "Residual":
+0292 | 
+0293 |                 prediction = previous_val + prediction
+0294 | 
+0295 |             evaluate(
+0296 |                 name,
+0297 |                 family,
+0298 |                 set_name,
+0299 |                 objective,
+0300 |                 prediction
+0301 |             )
+0302 | 
+0303 |             print("Completed:", name, flush=True)
+0304 | 
+0305 | results = pd.DataFrame(records)
+0306 | predictions = pd.concat(predictions, ignore_index=True)
+0307 | year_results = pd.DataFrame(year_records)
+0308 | 
+0309 | feature_table = pd.DataFrame(feature_records)
+0310 | 
+0311 | ranking = (
+0312 |     results.groupby(
+0313 |         ["Model", "Family", "Feature_set", "Objective"],
+0314 |         as_index=False
+0315 |     )
+0316 |     .agg(
+0317 |         Mean_MAE=("MAE", "mean"),
+0318 |         Mean_RMSE=("RMSE", "mean"),
+0319 |         Mean_R2=("R2", "mean"),
+0320 |         Mean_Bias=("Bias", "mean")
+0321 |     )
+0322 |     .sort_values("Mean_RMSE")
+0323 |     .reset_index(drop=True)
+0324 | )
+0325 | 
+0326 | ranking.insert(
+0327 |     0, "Rank", np.arange(1, len(ranking) + 1)
+0328 | )
+0329 | 
+0330 | # Verify previous validation results.
+0331 | 
+0332 | reference = pd.read_csv(
+0333 |     ROOT / "Step23_Validation_Ranking.csv"
+0334 | ).set_index("Model")
+0335 | 
+0336 | for name in ["Persistence", "AR(1)", "AR(3)"]:
+0337 | 
+0338 |     observed = ranking[
+0339 |         ranking["Model"] == name
+0340 |     ].iloc[0]
+0341 | 
+0342 |     for metric in [
+0343 |         "Mean_MAE",
+0344 |         "Mean_RMSE",
+0345 |         "Mean_R2"
+0346 |     ]:
+0347 | 
+0348 |         if not np.isclose(
+0349 |             observed[metric],
+0350 |             reference.loc[name, metric],
+0351 |             atol=1e-5,
+0352 |             rtol=0
+0353 |         ):
+0354 |             raise ValueError(
+0355 |                 f"Reference mismatch: {name}, {metric}"
+0356 |             )
+0357 | 
+0358 | print("\nStep 23 validation reproduction: PASS")
+0359 | 
+0360 | persistence_rmse = ranking.loc[
+0361 |     ranking["Model"] == "Persistence",
+0362 |     "Mean_RMSE"
+0363 | ].iloc[0]
+0364 | 
+0365 | ar3_rmse = ranking.loc[
+0366 |     ranking["Model"] == "AR(3)",
+0367 |     "Mean_RMSE"
+0368 | ].iloc[0]
+0369 | 
+0370 | ranking["RMSE_gain_vs_persistence_pct"] = (
+0371 |     100 * (
+0372 |         persistence_rmse - ranking["Mean_RMSE"]
+0373 |     ) / persistence_rmse
+0374 | )
+0375 | 
+0376 | ranking["RMSE_gain_vs_AR3_pct"] = (
+0377 |     100 * (
+0378 |         ar3_rmse - ranking["Mean_RMSE"]
+0379 |     ) / ar3_rmse
+0380 | )
+0381 | 
+0382 | # Incremental contribution of digital predictors.
+0383 | 
+0384 | incremental = []
+0385 | 
+0386 | for family in ["Ridge", "RandomForest"]:
+0387 | 
+0388 |     for objective in ["Direct", "Residual"]:
+0389 | 
+0390 |         subset = ranking[
+0391 |             (ranking["Family"] == family) &
+0392 |             (ranking["Objective"] == objective)
+0393 |         ].set_index("Feature_set")
+0394 | 
+0395 |         history = subset.loc["F1_History"]
+0396 |         controls = subset.loc["F2_History_Controls"]
+0397 |         full = subset.loc["F3_All"]
+0398 | 
+0399 |         incremental.append({
+0400 |             "Family": family,
+0401 |             "Objective": objective,
+0402 |             "History_RMSE": history["Mean_RMSE"],
+0403 |             "History_controls_RMSE": controls["Mean_RMSE"],
+0404 |             "All_features_RMSE": full["Mean_RMSE"],
+0405 | 
+0406 |             "All_vs_history_gain_pct":
+0407 |                 100 * (
+0408 |                     history["Mean_RMSE"] -
+0409 |                     full["Mean_RMSE"]
+0410 |                 ) / history["Mean_RMSE"],
+0411 | 
+0412 |             "Digital_incremental_gain_pct":
+0413 |                 100 * (
+0414 |                     controls["Mean_RMSE"] -
+0415 |                     full["Mean_RMSE"]
+0416 |                 ) / controls["Mean_RMSE"],
+0417 | 
+0418 |             "Digital_incremental_MAE_gain_pct":
+0419 |                 100 * (
+0420 |                     controls["Mean_MAE"] -
+0421 |                     full["Mean_MAE"]
+0422 |                 ) / controls["Mean_MAE"]
+0423 |         })
+0424 | 
+0425 | incremental = pd.DataFrame(incremental)
+0426 | 
+0427 | year_summary = (
+0428 |     year_results.groupby(
+0429 |         ["Year", "Model"],
+0430 |         as_index=False
+0431 |     )
+0432 |     .agg(
+0433 |         Mean_MAE=("MAE", "mean"),
+0434 |         Mean_RMSE=("RMSE", "mean"),
+0435 |         Mean_R2=("R2", "mean")
+0436 |     )
+0437 | )
+0438 | 
+0439 | results.to_csv(
+0440 |     OUT / "Step25_Target_Metrics.csv",
+0441 |     index=False
+0442 | )
+0443 | 
+0444 | ranking.to_csv(
+0445 |     OUT / "Step25_Validation_Ranking.csv",
+0446 |     index=False
+0447 | )
+0448 | 
+0449 | predictions.to_csv(
+0450 |     OUT / "Step25_Validation_Predictions.csv",
+0451 |     index=False
+0452 | )
+0453 | 
+0454 | incremental.to_csv(
+0455 |     OUT / "Step25_Digital_Incremental_Value.csv",
+0456 |     index=False
+0457 | )
+0458 | 
+0459 | year_results.to_csv(
+0460 |     OUT / "Step25_Year_Target_Metrics.csv",
+0461 |     index=False
+0462 | )
+0463 | 
+0464 | year_summary.to_csv(
+0465 |     OUT / "Step25_Year_Performance.csv",
+0466 |     index=False
+0467 | )
+0468 | 
+0469 | feature_table.to_csv(
+0470 |     OUT / "Step25_Feature_Definitions.csv",
+0471 |     index=False
+0472 | )
+0473 | 
+0474 | print("\n" + "=" * 90)
+0475 | print("VALIDATION RANKING: 2019-2021")
+0476 | print("=" * 90)
+0477 | 
+0478 | print(ranking[[
+0479 |     "Rank",
+0480 |     "Model",
+0481 |     "Mean_MAE",
+0482 |     "Mean_RMSE",
+0483 |     "Mean_R2",
+0484 |     "RMSE_gain_vs_persistence_pct"
+0485 | ]].round(7).to_string(index=False))
+0486 | 
+0487 | print("\n" + "=" * 90)
+0488 | print("INCREMENTAL VALUE OF DIGITAL-POLITICAL FEATURES")
+0489 | print("=" * 90)
+0490 | 
+0491 | print(
+0492 |     incremental.round(7).to_string(index=False)
+0493 | )
+0494 | 
+0495 | print("\nTARGET-SPECIFIC RESULTS: TOP FIVE MODELS")
+0496 | 
+0497 | top = ranking.head(5)["Model"].tolist()
+0498 | 
+0499 | print(
+0500 |     results[
+0501 |         results["Model"].isin(top)
+0502 |     ][[
+0503 |         "Model",
+0504 |         "Target",
+0505 |         "MAE",
+0506 |         "RMSE",
+0507 |         "R2"
+0508 |     ]]
+0509 |     .sort_values(["Target", "RMSE"])
+0510 |     .round(6)
+0511 |     .to_string(index=False)
+0512 | )
+0513 | 
+0514 | print("\nYEAR-SPECIFIC RESULTS: TOP FIVE MODELS")
+0515 | 
+0516 | print(
+0517 |     year_summary[
+0518 |         year_summary["Model"].isin(top)
+0519 |     ]
+0520 |     .sort_values(["Year", "Mean_RMSE"])
+0521 |     .round(6)
+0522 |     .to_string(index=False)
+0523 | )
+0524 | 
+0525 | print("\nSUMMARY")
+0526 | 
+0527 | print("Models evaluated:", len(ranking))
+0528 | 
+0529 | print(
+0530 |     "Best validation RMSE model:",
+0531 |     ranking.iloc[0]["Model"]
+0532 | )
+0533 | 
+0534 | print(
+0535 |     "Best validation RMSE:",
+0536 |     round(ranking.iloc[0]["Mean_RMSE"], 7)
+0537 | )
+0538 | 
+0539 | print(
+0540 |     "Models outperforming persistence on RMSE:",
+0541 |     (ranking["Mean_RMSE"] < persistence_rmse - 1e-10).sum()
+0542 | )
+0543 | 
+0544 | print(
+0545 |     "Models outperforming AR(3) on RMSE:",
+0546 |     (ranking["Mean_RMSE"] < ar3_rmse - 1e-10).sum()
+0547 | )
+0548 | 
+0549 | print("Test observations evaluated: 0")
+0550 | 
+0551 | print("\nResults saved:", OUT)
+0552 | print("=" * 90)
+0553 | print("STEP 25 COMPLETED")
+0554 | print("=" * 90)

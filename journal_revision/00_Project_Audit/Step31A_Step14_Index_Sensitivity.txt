@@ -1,0 +1,366 @@
+0001 | import numpy as np
+0002 | import pandas as pd
+0003 | import statsmodels.api as sm
+0004 | 
+0005 | from pathlib import Path
+0006 | from scipy.stats import t
+0007 | from statsmodels.stats.sandwich_covariance import cov_cluster_2groups
+0008 | 
+0009 | BASE = Path(r"E:\Haque-Dissertation")
+0010 | REV = BASE / "DiMT-Net_Journal_Revision"
+0011 | OUT = REV / "02_Index_Validation"
+0012 | 
+0013 | df = pd.read_csv(
+0014 |     BASE / "analysis_outputs" /
+0015 |     "panel_analysis_sample_2000_2024.csv",
+0016 |     low_memory=False
+0017 | )
+0018 | 
+0019 | sample = pd.read_csv(
+0020 |     REV / "03_Econometric_Analysis" /
+0021 |     "Step09_Primary_Estimation_Sample.csv"
+0022 | )
+0023 | 
+0024 | reference = pd.read_csv(
+0025 |     REV / "03_Econometric_Analysis" /
+0026 |     "Step09_Primary_Reproduction_Check.csv"
+0027 | ).set_index("Outcome")
+0028 | 
+0029 | components = [
+0030 |     "online_media_use",
+0031 |     "sm_campaign_use",
+0032 |     "sm_mobilisation_public"
+0033 | ]
+0034 | 
+0035 | political = [
+0036 |     "sm_campaign_use",
+0037 |     "sm_mobilisation_public"
+0038 | ]
+0039 | 
+0040 | if len(df) != 4457 or not df["year"].between(2000, 2024).all():
+0041 |     raise ValueError("Unexpected analytical period or sample.")
+0042 | 
+0043 | if df[components].isna().any().any():
+0044 |     raise ValueError("Missing index components.")
+0045 | 
+0046 | strict_ref = sample.merge(
+0047 |     df,
+0048 |     on=["iso3", "year"],
+0049 |     how="left",
+0050 |     validate="one_to_one"
+0051 | )
+0052 | 
+0053 | def construct_index(data, reference_data, variables):
+0054 | 
+0055 |     means = reference_data[variables].mean()
+0056 |     stds = reference_data[variables].std(ddof=1)
+0057 | 
+0058 |     if (stds <= 0).any():
+0059 |         raise ValueError("Invalid standard deviation.")
+0060 | 
+0061 |     z = (data[variables] - means) / stds
+0062 | 
+0063 |     return z.mean(axis=1, skipna=False)
+0064 | 
+0065 | df["A1_Original"] = df["platform_intensity_idx"]
+0066 | 
+0067 | df["A2_Corrected"] = construct_index(
+0068 |     df, df, components
+0069 | )
+0070 | 
+0071 | df["A3_Strict"] = construct_index(
+0072 |     df, strict_ref, components
+0073 | )
+0074 | 
+0075 | df["A4_Political"] = construct_index(
+0076 |     df, df, political
+0077 | )
+0078 | 
+0079 | indices = [
+0080 |     "A1_Original",
+0081 |     "A2_Corrected",
+0082 |     "A3_Strict",
+0083 |     "A4_Political"
+0084 | ]
+0085 | 
+0086 | df[
+0087 |     ["iso3", "year"] + components + indices
+0088 | ].to_csv(
+0089 |     OUT / "Step14_Reconstructed_Platform_Indices.csv",
+0090 |     index=False
+0091 | )
+0092 | 
+0093 | data = sample.merge(
+0094 |     df,
+0095 |     on=["iso3", "year"],
+0096 |     how="left",
+0097 |     validate="one_to_one",
+0098 |     indicator=True
+0099 | )
+0100 | 
+0101 | if not data["_merge"].eq("both").all():
+0102 |     raise ValueError("Sample matching failed.")
+0103 | 
+0104 | data = data.drop(columns="_merge")
+0105 | 
+0106 | data["ln_gdp_pc"] = np.log(data["gdp_pc_const"])
+0107 | data["ln_population"] = np.log(data["population"])
+0108 | data["asinh_inflation"] = np.arcsinh(data["inflation"])
+0109 | 
+0110 | outcomes = [
+0111 |     "polar_political",
+0112 |     "polar_society",
+0113 |     "party_hate_speech"
+0114 | ]
+0115 | 
+0116 | controls = [
+0117 |     "internet_users_pct",
+0118 |     "ln_gdp_pc",
+0119 |     "gdp_growth",
+0120 |     "ln_population",
+0121 |     "urban_pct",
+0122 |     "asinh_inflation",
+0123 |     "v2x_polyarchy",
+0124 |     "v2x_corr"
+0125 | ]
+0126 | 
+0127 | if (len(data), data["iso3"].nunique(),
+0128 |     data["year"].nunique()) != (3955, 170, 25):
+0129 |     raise ValueError("Primary sample mismatch.")
+0130 | 
+0131 | if not np.isfinite(
+0132 |     data[indices + controls + outcomes].to_numpy()
+0133 | ).all():
+0134 |     raise ValueError("Missing or non-finite values.")
+0135 | 
+0136 | print("=" * 80)
+0137 | print("STEP 14: INDEX STANDARDISATION AND SENSITIVITY")
+0138 | print("=" * 80)
+0139 | 
+0140 | print("Observations:", len(data))
+0141 | print("Countries:", data["iso3"].nunique())
+0142 | print("Years:", data["year"].nunique())
+0143 | 
+0144 | print("\nINDEX DESCRIPTIVE STATISTICS")
+0145 | 
+0146 | descriptive = data[indices].describe().T
+0147 | 
+0148 | print(descriptive.round(6).to_string())
+0149 | 
+0150 | descriptive.to_csv(
+0151 |     OUT / "Step14_Index_Descriptive_Statistics.csv"
+0152 | )
+0153 | 
+0154 | print("\nINDEX CORRELATION MATRIX")
+0155 | 
+0156 | corr = data[indices].corr()
+0157 | 
+0158 | print(corr.round(7).to_string())
+0159 | 
+0160 | corr.to_csv(
+0161 |     OUT / "Step14_Index_Correlation_Matrix.csv"
+0162 | )
+0163 | 
+0164 | data["year_centered"] = data["year"] - data["year"].min()
+0165 | 
+0166 | country = pd.get_dummies(
+0167 |     data["iso3"],
+0168 |     prefix="country",
+0169 |     drop_first=True,
+0170 |     dtype=float
+0171 | )
+0172 | 
+0173 | year = pd.get_dummies(
+0174 |     data["year"],
+0175 |     prefix="year",
+0176 |     drop_first=True,
+0177 |     dtype=float
+0178 | )
+0179 | 
+0180 | trends = country.mul(data["year_centered"], axis=0)
+0181 | trends.columns = ["trend_" + c for c in country.columns]
+0182 | 
+0183 | g1 = pd.Categorical(data["iso3"]).codes.astype(int)
+0184 | g2 = pd.Categorical(data["year"]).codes.astype(int)
+0185 | 
+0186 | df_t = min(len(np.unique(g1)), len(np.unique(g2))) - 1
+0187 | critical = t.ppf(0.975, df_t)
+0188 | 
+0189 | results = []
+0190 | 
+0191 | for index in indices:
+0192 | 
+0193 |     print("\nRunning:", index)
+0194 | 
+0195 |     X = pd.concat(
+0196 |         [
+0197 |             data[[index] + controls].astype(float),
+0198 |             country,
+0199 |             year,
+0200 |             trends
+0201 |         ],
+0202 |         axis=1
+0203 |     )
+0204 | 
+0205 |     X = sm.add_constant(X, has_constant="add")
+0206 | 
+0207 |     rank = np.linalg.matrix_rank(X.to_numpy())
+0208 |     deficiency = X.shape[1] - rank
+0209 | 
+0210 |     if deficiency != 0:
+0211 |         raise ValueError(f"Rank deficiency: {index}")
+0212 | 
+0213 |     pos = X.columns.get_loc(index)
+0214 | 
+0215 |     for outcome in outcomes:
+0216 | 
+0217 |         model = sm.OLS(data[outcome], X).fit()
+0218 | 
+0219 |         cov, _, _ = cov_cluster_2groups(
+0220 |             model, g1, g2, use_correction=True
+0221 |         )
+0222 | 
+0223 |         beta = model.params[index]
+0224 |         variance = cov[pos, pos]
+0225 | 
+0226 |         if not np.isfinite(variance) or variance <= 0:
+0227 |             raise ValueError("Invalid clustered variance.")
+0228 | 
+0229 |         se = np.sqrt(variance)
+0230 |         statistic = beta / se
+0231 |         p = 2 * t.sf(abs(statistic), df_t)
+0232 | 
+0233 |         exposure_sd = data[index].std(ddof=1)
+0234 |         outcome_sd = data[outcome].std(ddof=1)
+0235 | 
+0236 |         if index == "A1_Original":
+0237 | 
+0238 |             if not np.isclose(
+0239 |                 beta,
+0240 |                 reference.loc[outcome, "Coefficient"],
+0241 |                 atol=1e-8,
+0242 |                 rtol=0
+0243 |             ):
+0244 |                 raise ValueError("Original beta mismatch.")
+0245 | 
+0246 |             if not np.isclose(
+0247 |                 se,
+0248 |                 reference.loc[outcome, "TwoWay_SE"],
+0249 |                 atol=1e-8,
+0250 |                 rtol=0
+0251 |             ):
+0252 |                 raise ValueError("Original SE mismatch.")
+0253 | 
+0254 |         results.append({
+0255 |             "Index": index,
+0256 |             "Outcome": outcome,
+0257 |             "N": len(data),
+0258 |             "Countries": data["iso3"].nunique(),
+0259 |             "Years": data["year"].nunique(),
+0260 |             "Coefficient": beta,
+0261 |             "TwoWay_SE": se,
+0262 |             "CI95_lower": beta - critical * se,
+0263 |             "CI95_upper": beta + critical * se,
+0264 |             "p_value": p,
+0265 |             "Exposure_SD": exposure_sd,
+0266 |             "Effect_per_SD": beta * exposure_sd,
+0267 |             "Standardised_beta":
+0268 |                 beta * exposure_sd / outcome_sd,
+0269 |             "R_squared": model.rsquared,
+0270 |             "Adjusted_R_squared": model.rsquared_adj,
+0271 |             "Rank_deficiency": deficiency
+0272 |         })
+0273 | 
+0274 | results = pd.DataFrame(results)
+0275 | 
+0276 | original = results[
+0277 |     results["Index"] == "A1_Original"
+0278 | ].set_index("Outcome")
+0279 | 
+0280 | results["Original_beta"] = results["Outcome"].map(
+0281 |     original["Coefficient"]
+0282 | )
+0283 | 
+0284 | results["Original_standardised_beta"] = results["Outcome"].map(
+0285 |     original["Standardised_beta"]
+0286 | )
+0287 | 
+0288 | results["Beta_change_pct"] = (
+0289 |     100 * (
+0290 |         results["Coefficient"] - results["Original_beta"]
+0291 |     ) / results["Original_beta"]
+0292 | )
+0293 | 
+0294 | results["Standardised_beta_change_pct"] = (
+0295 |     100 * (
+0296 |         results["Standardised_beta"] -
+0297 |         results["Original_standardised_beta"]
+0298 |     ) / results["Original_standardised_beta"]
+0299 | )
+0300 | 
+0301 | results.to_csv(
+0302 |     OUT / "Step14_Index_Sensitivity_Regression.csv",
+0303 |     index=False
+0304 | )
+0305 | 
+0306 | print("\n" + "=" * 80)
+0307 | print("REGRESSION RESULTS")
+0308 | print("=" * 80)
+0309 | 
+0310 | print(results[[
+0311 |     "Index",
+0312 |     "Outcome",
+0313 |     "Coefficient",
+0314 |     "TwoWay_SE",
+0315 |     "CI95_lower",
+0316 |     "CI95_upper",
+0317 |     "p_value"
+0318 | ]].round(7).to_string(index=False))
+0319 | 
+0320 | print("\nSTANDARDISED EFFECT COMPARISON\n")
+0321 | 
+0322 | print(results[[
+0323 |     "Index",
+0324 |     "Outcome",
+0325 |     "Standardised_beta",
+0326 |     "Beta_change_pct",
+0327 |     "Standardised_beta_change_pct"
+0328 | ]].round(6).to_string(index=False))
+0329 | 
+0330 | print("\nSUMMARY")
+0331 | 
+0332 | print("Models completed:", len(results))
+0333 | print("Original regression reproduction: PASS")
+0334 | 
+0335 | print(
+0336 |     "Positive coefficients:",
+0337 |     (results["Coefficient"] > 0).sum(),
+0338 |     "/ 12"
+0339 | )
+0340 | 
+0341 | print(
+0342 |     "Nominally significant coefficients:",
+0343 |     (results["p_value"] < 0.05).sum(),
+0344 |     "/ 12"
+0345 | )
+0346 | 
+0347 | print(
+0348 |     "Maximum rank deficiency:",
+0349 |     results["Rank_deficiency"].max()
+0350 | )
+0351 | 
+0352 | print(
+0353 |     "Maximum absolute corrected beta change (%):",
+0354 |     round(
+0355 |         results.loc[
+0356 |             results["Index"] == "A2_Corrected",
+0357 |             "Beta_change_pct"
+0358 |         ].abs().max(),
+0359 |         6
+0360 |     )
+0361 | )
+0362 | 
+0363 | print("\nResults saved:", OUT)
+0364 | print("=" * 80)
+0365 | print("STEP 14 COMPLETED")
+0366 | print("=" * 80)

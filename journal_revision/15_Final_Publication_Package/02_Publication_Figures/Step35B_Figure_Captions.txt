@@ -1,0 +1,15 @@
+Figure01_Temporal_Associations
+Forward associations between lagged platform activity and political outcomes before and after adjustment for outcome persistence. Intervals are pointwise 95% confidence intervals with two-way clustered inference. One-year N=3,801 and two-year N=3,647.
+
+Figure02_Disinformation_Attenuation
+Percentage reduction in the platform activity coefficient following adjustment for each disinformation measure separately and jointly. All models use 3,955 country-years across 170 countries. Attenuation is descriptive and does not establish causal mediation.
+
+Figure03_Bootstrap_Forecast_Comparisons
+Paired country-clustered bootstrap comparisons using 5,000 replications. Positive RMSE gains favour the candidate model. Thick lines represent pointwise 95% intervals and thin lines represent simultaneous 95% intervals. Teal and rust identify simultaneous intervals entirely above and below zero respectively.
+
+Figure04_Rolling_Origin_Performance
+Percentage reduction in mean RMSE relative to persistence for selected autoregressive and residual models. The first four columns represent expanding-window validation periods. The final column represents the 2022–2024 evaluation period. Positive values indicate lower prediction error.
+
+FigureS01_Hidden_Size_Sensitivity
+Original DiMT-Net validation performance and training–validation RMSE gap across five hidden sizes. Error bars represent one standard deviation across three random seeds. The dotted line marks the original 128-unit specification.
+

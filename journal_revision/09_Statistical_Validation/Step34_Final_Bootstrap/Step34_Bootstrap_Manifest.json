@@ -1,0 +1,20 @@
+{
+  "Replications": 5000,
+  "Seed": 42,
+  "Countries": 179,
+  "Models": 21,
+  "Targets": 3,
+  "Evaluation_period": [
+    2022,
+    2023,
+    2024
+  ],
+  "Resampling_unit": "Country",
+  "Matched_resampling": true,
+  "Neural_aggregation": "Average seed-specific metrics",
+  "Individual_intervals": "Percentile bootstrap 95%",
+  "Simultaneous_RMSE_intervals": "Maximum absolute standardised bootstrap deviation",
+  "Critical_value": 3.2957171652540747,
+  "Prediction_SHA256": "ded3b1bc6d895a3737c4a0936dadf02716ead9b393f849ab7e5a412ca0fc6c1b",
+  "Retraining": false
+}

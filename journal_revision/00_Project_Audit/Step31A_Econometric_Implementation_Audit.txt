@@ -1,0 +1,276 @@
+=====================================================================================
+STEP 31A: ECONOMETRIC IMPLEMENTATION AUDIT
+=====================================================================================
+Matching scripts: 5
+Step09_Primary_Regression.py
+Step14_Index_Sensitivity.py
+Step17_Final_A2_Pathways.py
+Step18_Bidirectional_Lags.py
+Step19_Dynamic_Persistence.py
+
+=====================================================================================
+SCRIPT: Step09_Primary_Regression.py
+Total lines: 235
+=====================================================================================
+
+FUNCTIONS
+
+IMPORTANT CONFIGURATION AND MODEL LINES
+0007 | from statsmodels.stats.sandwich_covariance import cov_cluster_2groups
+0013 | df = pd.read_csv(
+0020 | df["ln_gdp_pc"] = np.log(df["gdp_pc_const"])
+0021 | df["ln_population"] = np.log(df["population"])
+0022 | df["asinh_inflation"] = np.arcsinh(df["inflation"])
+0024 | outcomes = [
+0030 | controls = [
+0031 |     "ln_gdp_pc",
+0033 |     "ln_population",
+0035 |     "asinh_inflation",
+0036 |     "v2x_polyarchy",
+0037 |     "v2x_corr"
+0044 |     "internet_users_pct"
+0045 | ] + controls
+0047 | required = outcomes + predictors + ["iso3", "year"]
+0054 |     .dropna()
+0067 | data["year_centered"] = data["year"] - data["year"].min()
+0069 | country = pd.get_dummies(
+0076 | year = pd.get_dummies(
+0083 | trends = country.mul(data["year_centered"], axis=0)
+0091 | X = sm.add_constant(X, has_constant="add")
+0096 | rank = np.linalg.matrix_rank(X.to_numpy())
+0121 | for outcome in outcomes:
+0123 |     model = sm.OLS(data[outcome], X).fit()
+0125 |     cov, _, _ = cov_cluster_2groups(
+0183 |     (primary["N"] == 3955) &
+0221 |     results["Variable"] == "internet_users_pct"
+
+=====================================================================================
+SCRIPT: Step14_Index_Sensitivity.py
+Total lines: 366
+=====================================================================================
+
+FUNCTIONS
+Lines 53-63: construct_index
+
+IMPORTANT CONFIGURATION AND MODEL LINES
+0007 | from statsmodels.stats.sandwich_covariance import cov_cluster_2groups
+0013 | df = pd.read_csv(
+0019 | sample = pd.read_csv(
+0024 | reference = pd.read_csv(
+0029 | components = [
+0043 | if df[components].isna().any().any():
+0044 |     raise ValueError("Missing index components.")
+0067 | df["A2_Corrected"] = construct_index(
+0068 |     df, df, components
+0072 |     df, strict_ref, components
+0081 |     "A2_Corrected",
+0087 |     ["iso3", "year"] + components + indices
+0106 | data["ln_gdp_pc"] = np.log(data["gdp_pc_const"])
+0107 | data["ln_population"] = np.log(data["population"])
+0108 | data["asinh_inflation"] = np.arcsinh(data["inflation"])
+0110 | outcomes = [
+0116 | controls = [
+0117 |     "internet_users_pct",
+0118 |     "ln_gdp_pc",
+0120 |     "ln_population",
+0122 |     "asinh_inflation",
+0123 |     "v2x_polyarchy",
+0124 |     "v2x_corr"
+0128 |     data["year"].nunique()) != (3955, 170, 25):
+0132 |     data[indices + controls + outcomes].to_numpy()
+0164 | data["year_centered"] = data["year"] - data["year"].min()
+0166 | country = pd.get_dummies(
+0173 | year = pd.get_dummies(
+0180 | trends = country.mul(data["year_centered"], axis=0)
+0197 |             data[[index] + controls].astype(float),
+0205 |     X = sm.add_constant(X, has_constant="add")
+0207 |     rank = np.linalg.matrix_rank(X.to_numpy())
+0215 |     for outcome in outcomes:
+0217 |         model = sm.OLS(data[outcome], X).fit()
+0219 |         cov, _, _ = cov_cluster_2groups(
+0356 |             results["Index"] == "A2_Corrected",
+
+Full source copy saved: E:\Haque-Dissertation\DiMT-Net_Journal_Revision\00_Project_Audit\Step31A_Step14_Index_Sensitivity.txt
+
+=====================================================================================
+SCRIPT: Step17_Final_A2_Pathways.py
+Total lines: 498
+=====================================================================================
+
+FUNCTIONS
+Lines 141-207: fit_model
+Lines 209-222: corrections
+
+IMPORTANT CONFIGURATION AND MODEL LINES
+0007 | from statsmodels.stats.sandwich_covariance import cov_cluster_2groups
+0014 | df = pd.read_csv(
+0020 | sample = pd.read_csv(
+0025 | indices = pd.read_csv(
+0030 | reference = pd.read_csv(
+0036 |     reference["Index"] == "A2_Corrected"
+0047 |     indices[["iso3", "year", "A2_Corrected"]],
+0053 | data["ln_gdp_pc"] = np.log(data["gdp_pc_const"])
+0054 | data["ln_population"] = np.log(data["population"])
+0055 | data["asinh_inflation"] = np.arcsinh(data["inflation"])
+0057 | outcomes = [
+0069 | exposure = "A2_Corrected"
+0073 |     "internet_users_pct",
+0074 |     "ln_gdp_pc",
+0076 |     "ln_population",
+0078 |     "asinh_inflation",
+0079 |     "v2x_polyarchy",
+0080 |     "v2x_corr"
+0083 | required = outcomes + mechanisms + predictors
+0089 |     data["year"].nunique()) != (3955, 170, 25):
+0099 | print("Primary index: A2_Corrected")
+0101 | data["year_centered"] = data["year"] - data["year"].min()
+0103 | country = pd.get_dummies(
+0110 | year = pd.get_dummies(
+0117 | trends = country.mul(data["year_centered"], axis=0)
+0130 | X_base = sm.add_constant(X_base, has_constant="add")
+0143 |     model = sm.OLS(data[target], X).fit()
+0150 |     cov, _, _ = cov_cluster_2groups(
+0230 | for y in outcomes:
+0279 |     for y in outcomes:
+0331 | for y in outcomes:
+
+Full source copy saved: E:\Haque-Dissertation\DiMT-Net_Journal_Revision\00_Project_Audit\Step31A_Step17_Final_A2_Pathways.txt
+
+=====================================================================================
+SCRIPT: Step18_Bidirectional_Lags.py
+Total lines: 407
+=====================================================================================
+
+FUNCTIONS
+
+IMPORTANT CONFIGURATION AND MODEL LINES
+0007 | from statsmodels.stats.sandwich_covariance import cov_cluster_2groups
+0014 | df = pd.read_csv(
+0020 | indices = pd.read_csv(
+0026 |     indices[["iso3", "year", "A2_Corrected"]],
+0035 | if df["A2_Corrected"].isna().any():
+0038 | df["ln_gdp_pc"] = np.log(df["gdp_pc_const"])
+0039 | df["ln_population"] = np.log(df["population"])
+0040 | df["asinh_inflation"] = np.arcsinh(df["inflation"])
+0042 | platform = "A2_Corrected"
+0044 | outcomes = [
+0050 | controls = [
+0051 |     "internet_users_pct",
+0052 |     "ln_gdp_pc",
+0054 |     "ln_population",
+0056 |     "asinh_inflation",
+0057 |     "v2x_polyarchy",
+0058 |     "v2x_corr"
+0061 | variables = [platform] + outcomes + controls
+0121 |     lag_controls = [
+0122 |         f"L{lag}_{v}" for v in controls
+0126 |         [platform] + outcomes +
+0128 |         [f"L{lag}_{v}" for v in outcomes] +
+0129 |         lag_controls
+0133 |         matched.dropna(subset=required)
+0150 |     data["year_centered"] = (
+0154 |     country = pd.get_dummies(
+0161 |     year = pd.get_dummies(
+0169 |         data["year_centered"], axis=0
+0186 |     for outcome in outcomes:
+0215 |                         [predictor] + lag_controls
+0224 |             X = sm.add_constant(
+0228 |             model = sm.OLS(
+0241 |             cov, _, _ = cov_cluster_2groups(
+0299 |                 "Matrix_rank": model.model.rank,
+
+=====================================================================================
+SCRIPT: Step19_Dynamic_Persistence.py
+Total lines: 506
+=====================================================================================
+
+FUNCTIONS
+
+IMPORTANT CONFIGURATION AND MODEL LINES
+0007 | from statsmodels.stats.sandwich_covariance import cov_cluster_2groups
+0014 | df = pd.read_csv(
+0020 | indices = pd.read_csv(
+0025 | samples = pd.read_csv(
+0029 | reference = pd.read_csv(
+0034 |     indices[["iso3", "year", "A2_Corrected"]],
+0040 | df["ln_gdp_pc"] = np.log(df["gdp_pc_const"])
+0041 | df["ln_population"] = np.log(df["population"])
+0042 | df["asinh_inflation"] = np.arcsinh(df["inflation"])
+0044 | platform = "A2_Corrected"
+0046 | outcomes = [
+0052 | controls = [
+0053 |     "internet_users_pct",
+0054 |     "ln_gdp_pc",
+0056 |     "ln_population",
+0058 |     "asinh_inflation",
+0059 |     "v2x_polyarchy",
+0060 |     "v2x_corr"
+0063 | variables = [platform] + outcomes + controls
+0111 |     lag_controls = [
+0112 |         f"L{lag}_{v}" for v in controls
+0116 |         [platform] + outcomes +
+0118 |         [f"L{lag}_{v}" for v in outcomes] +
+0119 |         lag_controls
+0137 |     data["year_centered"] = (
+0141 |     country = pd.get_dummies(
+0148 |     year = pd.get_dummies(
+0156 |         data["year_centered"], axis=0
+0185 |         X = sm.add_constant(X, has_constant="add")
+0187 |         model = sm.OLS(data[target], X).fit()
+0196 |         cov, _, _ = cov_cluster_2groups(
+0224 |     for outcome in outcomes:
+0256 |             base_vars = [predictor] + lag_controls
+0288 |             ] + lag_controls
+0373 |                 "Matrix_rank": model.model.rank,
+
+=====================================================================================
+AVAILABLE ECONOMETRIC DATA FILES
+=====================================================================================
+
+DIRECTORY: 02_Index_Validation
+02_Index_Validation\Step13_Index_Correlation_Matrix.csv
+02_Index_Validation\Step13_Index_Descriptive_Statistics.csv
+02_Index_Validation\Step13_Index_Reproduction_Comparison.csv
+02_Index_Validation\Step13_Reconstructed_Indices.csv
+02_Index_Validation\Step13_Variable_Direction_Check.csv
+02_Index_Validation\Step14_Index_Correlation_Matrix.csv
+02_Index_Validation\Step14_Index_Descriptive_Statistics.csv
+02_Index_Validation\Step14_Index_Sensitivity_Regression.csv
+02_Index_Validation\Step14_Reconstructed_Platform_Indices.csv
+02_Index_Validation\Step15_Component_Coefficient_Contrasts.csv
+02_Index_Validation\Step15_Internet_Penetration_Results.csv
+02_Index_Validation\Step15_Simultaneous_Component_Regression.csv
+02_Index_Validation\Step16_Alternative_Index_Correlations.csv
+02_Index_Validation\Step16_Alternative_Indices.csv
+02_Index_Validation\Step16_PCA_Component_Loadings.csv
+02_Index_Validation\Step16_PCA_Explained_Variance.csv
+02_Index_Validation\Step16_PCA_LOCO_Regression_Results.csv
+02_Index_Validation\Step16_Standardised_Effect_Comparison.csv
+
+DIRECTORY: 03_Econometric_Analysis
+03_Econometric_Analysis\Step09_All_Primary_Coefficients.csv
+03_Econometric_Analysis\Step09_Primary_Estimation_Sample.csv
+03_Econometric_Analysis\Step09_Primary_Reproduction_Check.csv
+
+DIRECTORY: 04_Endogeneity_Robustness
+04_Endogeneity_Robustness\Step18_Bidirectional_Regression_Results.csv
+04_Endogeneity_Robustness\Step18_Estimation_Samples.csv
+04_Endogeneity_Robustness\Step18_Model_Diagnostics.csv
+04_Endogeneity_Robustness\Step19_All_Dynamic_Coefficients.csv
+04_Endogeneity_Robustness\Step19_Dynamic_Diagnostics.csv
+04_Endogeneity_Robustness\Step19_Dynamic_Persistence_Results.csv
+
+DIRECTORY: 05_Joint_Regression_Models
+05_Joint_Regression_Models\Step10_All_Coefficients.csv
+05_Joint_Regression_Models\Step10_Platform_Disinformation_Strict.csv
+05_Joint_Regression_Models\Step11_All_Joint_Model_Coefficients.csv
+05_Joint_Regression_Models\Step11_Nine_Joint_Models_Strict.csv
+05_Joint_Regression_Models\Step17_A2_All_Coefficients.csv
+05_Joint_Regression_Models\Step17_A2_All_Disinformation_Models.csv
+05_Joint_Regression_Models\Step17_A2_Model_Diagnostics.csv
+05_Joint_Regression_Models\Step17_A2_Nine_Joint_Models.csv
+05_Joint_Regression_Models\Step17_A2_Platform_Disinformation.csv
+
+=====================================================================================
+STEP 31A COMPLETED
+=====================================================================================

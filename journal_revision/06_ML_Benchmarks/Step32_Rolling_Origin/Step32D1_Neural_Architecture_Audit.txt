@@ -1,0 +1,690 @@
+﻿============================================================
+STEP 32D.1: ORIGINAL RESIDUAL GRU IMPLEMENTATION
+============================================================
+Source: E:\Haque-Dissertation\DiMT-Net_Journal_Revision\13_Source_Code\Step26_Residual_GRU.py
+Total source lines: 684
+
+0001 | import os
+0002 | os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
+0003 | 
+0004 | import random
+0005 | import numpy as np
+0006 | import pandas as pd
+0007 | import torch
+0008 | import torch.nn as nn
+0009 | 
+0010 | from pathlib import Path
+0011 | from sklearn.metrics import (
+0012 |     mean_absolute_error,
+0013 |     mean_squared_error,
+0014 |     r2_score
+0015 | )
+0016 | 
+0017 | from torch.utils.data import TensorDataset, DataLoader
+0018 | 
+0019 | BASE = Path(r"E:\Haque-Dissertation")
+0020 | REV = BASE / "DiMT-Net_Journal_Revision"
+0021 | 
+0022 | OUT = REV / "08_Ablation_Analysis" / "Step26_Residual_GRU"
+0023 | MODELS = REV / "12_Trained_Models" / "Step26_Residual_GRU"
+0024 | 
+0025 | SOURCE = (
+0026 |     REV / "06_ML_Benchmarks" / "Extended_Data" /
+0027 |     "Step24_Extended_DiMTNet_Arrays.npz"
+0028 | )
+0029 | 
+0030 | DEVICE = torch.device(
+0031 |     "cuda" if torch.cuda.is_available() else "cpu"
+0032 | )
+0033 | 
+0034 | torch.set_num_threads(min(4, os.cpu_count() or 1))
+0035 | 
+0036 | SEEDS = [42, 123, 2024]
+0037 | 
+0038 | HIDDEN = 64
+0039 | LAYERS = 2
+0040 | DROPOUT = 0.20
+0041 | LR = 0.001
+0042 | BATCH = 64
+0043 | MAX_EPOCHS = 100
+0044 | PATIENCE = 15
+0045 | AUX_WEIGHT = 0.25
+0046 | 
+0047 | print("=" * 85)
+0048 | print("STEP 26: MATCHED RESIDUAL GRU AND MULTI-TASK LEARNING")
+0049 | print("=" * 85)
+0050 | 
+0051 | print("PyTorch:", torch.__version__)
+0052 | print("Device:", DEVICE)
+0053 | 
+0054 | if DEVICE.type == "cuda":
+0055 |     print("GPU:", torch.cuda.get_device_name(0))
+0056 | 
+0057 | print("Seeds:", SEEDS)
+0058 | print("Hidden units:", HIDDEN)
+0059 | print("Test evaluation: DISABLED")
+0060 | 
+0061 | def set_seed(seed):
+0062 | 
+0063 |     random.seed(seed)
+0064 |     np.random.seed(seed)
+0065 |     torch.manual_seed(seed)
+0066 | 
+0067 |     if torch.cuda.is_available():
+0068 |         torch.cuda.manual_seed_all(seed)
+0069 | 
+0070 |     torch.backends.cudnn.deterministic = True
+0071 |     torch.backends.cudnn.benchmark = False
+0072 |     torch.use_deterministic_algorithms(True)
+0073 | 
+0074 | with np.load(SOURCE, allow_pickle=False) as a:
+0075 | 
+0076 |     train = a["train_mask"].astype(bool)
+0077 |     val = a["val_mask"].astype(bool)
+0078 | 
+0079 |     Xtr = a["X_neural"][train].astype(np.float32)
+0080 |     Xva = a["X_neural"][val].astype(np.float32)
+0081 | 
+0082 |     Dtr = a["Y_delta"][train].astype(np.float32)
+0083 | 
+0084 |     Atr = a["Y_auxiliary"][train].astype(np.float32)
+0085 | 
+0086 |     Ytr = a["Y_primary"][train].astype(float)
+0087 |     Yva = a["Y_primary"][val].astype(float)
+0088 | 
+0089 |     Ptr = a["Y_previous"][train].astype(float)
+0090 |     Pva = a["Y_previous"][val].astype(float)
+0091 | 
+0092 |     countries = a["iso3"][val]
+0093 |     years = a["target_year"][val]
+0094 | 
+0095 |     targets = a["primary_names"].astype(str).tolist()
+0096 |     features = a["feature_names"].astype(str).tolist()
+0097 | 
+0098 | if Xtr.shape != (2488, 5, 36):
+0099 |     raise ValueError("Training dimensions mismatch.")
+0100 | 
+0101 | if Xva.shape != (537, 5, 36):
+0102 |     raise ValueError("Validation dimensions mismatch.")
+0103 | 
+0104 | if set(years) != {2019, 2020, 2021}:
+0105 |     raise ValueError("Validation years mismatch.")
+0106 | 
+0107 | if not np.allclose(
+0108 |     Ptr + Dtr, Ytr,
+0109 |     atol=1e-5,
+0110 |     rtol=0
+0111 | ):
+0112 |     raise ValueError("Residual reconstruction mismatch.")
+0113 | 
+0114 | print("Training:", Xtr.shape)
+0115 | print("Validation:", Xva.shape)
+0116 | 
+0117 | # Training-only target scaling.
+0118 | 
+0119 | d_mean = Dtr.mean(axis=0)
+0120 | d_std = Dtr.std(axis=0)
+0121 | 
+0122 | a_mean = Atr.mean(axis=0)
+0123 | a_std = Atr.std(axis=0)
+0124 | 
+0125 | if (d_std <= 0).any() or (a_std <= 0).any():
+0126 |     raise ValueError("Invalid target scaling.")
+0127 | 
+0128 | Dtr_scaled = (Dtr - d_mean) / d_std
+0129 | Atr_scaled = (Atr - a_mean) / a_std
+0130 | 
+0131 | experiments = {
+0132 |     "M1_History": (
+0133 |         [15, 16, 17], False
+0134 |     ),
+0135 | 
+0136 |     "M2_History_Controls": (
+0137 |         list(range(6, 18)), False
+0138 |     ),
+0139 | 
+0140 |     "M3_All_NoAux": (
+0141 |         list(range(18)), False
+0142 |     ),
+0143 | 
+0144 |     "M4_All_Aux": (
+0145 |         list(range(18)), True
+0146 |     ),
+0147 | 
+0148 |     "M5_History_Controls_Aux": (
+0149 |         list(range(6, 18)), True
+0150 |     )
+0151 | }
+0152 | 
+0153 | class ResidualGRU(nn.Module):
+0154 | 
+0155 |     def __init__(self, input_size):
+0156 | 
+0157 |         super().__init__()
+0158 | 
+0159 |         self.gru = nn.GRU(
+0160 |             input_size=input_size,
+0161 |             hidden_size=HIDDEN,
+0162 |             num_layers=LAYERS,
+0163 |             dropout=DROPOUT,
+0164 |             batch_first=True
+0165 |         )
+0166 | 
+0167 |         self.shared = nn.Sequential(
+0168 |             nn.LayerNorm(HIDDEN),
+0169 |             nn.Linear(HIDDEN, HIDDEN),
+0170 |             nn.ReLU(),
+0171 |             nn.Dropout(DROPOUT)
+0172 |         )
+0173 | 
+0174 |         self.primary = nn.Linear(HIDDEN, 3)
+0175 |         self.auxiliary = nn.Linear(HIDDEN, 3)
+0176 | 
+0177 |     def forward(self, x):
+0178 | 
+0179 |         encoded, _ = self.gru(x)
+0180 | 
+0181 |         representation = self.shared(
+0182 |             encoded[:, -1, :]
+0183 |         )
+0184 | 
+0185 |         return (
+0186 |             self.primary(representation),
+0187 |             self.auxiliary(representation)
+0188 |         )
+0189 | 
+0190 | def evaluate(y, prediction):
+0191 | 
+0192 |     mae = np.mean(
+0193 |         np.abs(y - prediction),
+0194 |         axis=0
+0195 |     )
+0196 | 
+0197 |     rmse = np.sqrt(
+0198 |         np.mean((y - prediction) ** 2, axis=0)
+0199 |     )
+0200 | 
+0201 |     r2 = r2_score(
+0202 |         y, prediction,
+0203 |         multioutput="raw_values"
+0204 |     )
+0205 | 
+0206 |     return mae, rmse, r2
+0207 | 
+0208 | def predict(model, inputs, previous):
+0209 | 
+0210 |     model.eval()
+0211 | 
+0212 |     with torch.no_grad():
+0213 | 
+0214 |         delta, _ = model(inputs)
+0215 | 
+0216 |         delta = delta.cpu().numpy()
+0217 | 
+0218 |     return previous + delta * d_std + d_mean
+0219 | 
+0220 | runs = []
+0221 | curves = []
+0222 | all_predictions = []
+0223 | target_results = []
+0224 | 
+0225 | total = len(experiments) * len(SEEDS)
+0226 | counter = 0
+0227 | 
+0228 | for name, (indices, auxiliary) in experiments.items():
+0229 | 
+0230 |     selected = indices + [
+0231 |         i + 18 for i in indices
+0232 |     ]
+0233 | 
+0234 |     xtr = np.ascontiguousarray(
+0235 |         Xtr[:, :, selected]
+0236 |     )
+0237 | 
+0238 |     xva = np.ascontiguousarray(
+0239 |         Xva[:, :, selected]
+0240 |     )
+0241 | 
+0242 |     print("\n" + "=" * 75)
+0243 |     print("MODEL:", name)
+0244 |     print("Input channels:", len(selected))
+0245 |     print("Auxiliary supervision:", auxiliary)
+0246 | 
+0247 |     for seed in SEEDS:
+0248 | 
+0249 |         counter += 1
+0250 |         set_seed(seed)
+0251 | 
+0252 |         print(
+0253 |             f"\nRun {counter}/{total} | Seed {seed}",
+0254 |             flush=True
+0255 |         )
+0256 | 
+0257 |         dataset = TensorDataset(
+0258 |             torch.from_numpy(xtr),
+0259 |             torch.from_numpy(Dtr_scaled),
+0260 |             torch.from_numpy(Atr_scaled)
+0261 |         )
+0262 | 
+0263 |         generator = torch.Generator()
+0264 |         generator.manual_seed(seed)
+0265 | 
+0266 |         loader = DataLoader(
+0267 |             dataset,
+0268 |             batch_size=BATCH,
+0269 |             shuffle=True,
+0270 |             num_workers=0,
+0271 |             generator=generator
+0272 |         )
+0273 | 
+0274 |         train_tensor = torch.from_numpy(xtr).to(DEVICE)
+0275 |         val_tensor = torch.from_numpy(xva).to(DEVICE)
+0276 | 
+0277 |         model = ResidualGRU(
+0278 |             len(selected)
+0279 |         ).to(DEVICE)
+0280 | 
+0281 |         optimizer = torch.optim.AdamW(
+0282 |             model.parameters(),
+0283 |             lr=LR,
+0284 |             weight_decay=1e-4
+0285 |         )
+0286 | 
+0287 |         criterion = nn.MSELoss()
+0288 | 
+0289 |         parameters = sum(
+0290 |             p.numel() for p in model.parameters()
+0291 |             if p.requires_grad
+0292 |         )
+0293 | 
+0294 |         best_rmse = np.inf
+0295 |         best_epoch = 0
+0296 |         best_state = None
+0297 |         waiting = 0
+0298 | 
+0299 |         for epoch in range(1, MAX_EPOCHS + 1):
+0300 | 
+0301 |             model.train()
+0302 | 
+0303 |             running_loss = 0.0
+0304 | 
+0305 |             for xb, db, ab in loader:
+0306 | 
+0307 |                 xb = xb.to(DEVICE)
+0308 |                 db = db.to(DEVICE)
+0309 |                 ab = ab.to(DEVICE)
+0310 | 
+0311 |                 optimizer.zero_grad(set_to_none=True)
+0312 | 
+0313 |                 delta_pred, aux_pred = model(xb)
+0314 | 
+0315 |                 loss_primary = criterion(delta_pred, db)
+0316 | 
+0317 |                 loss = loss_primary
+0318 | 
+0319 |                 if auxiliary:
+0320 | 
+0321 |                     loss_aux = criterion(aux_pred, ab)
+0322 | 
+0323 |                     loss = (
+0324 |                         loss_primary +
+0325 |                         AUX_WEIGHT * loss_aux
+0326 |                     )
+0327 | 
+0328 |                 if not torch.isfinite(loss):
+0329 |                     raise ValueError("Non-finite training loss.")
+0330 | 
+0331 |                 loss.backward()
+0332 | 
+0333 |                 torch.nn.utils.clip_grad_norm_(
+0334 |                     model.parameters(), 1.0
+0335 |                 )
+0336 | 
+0337 |                 optimizer.step()
+0338 | 
+0339 |                 running_loss += (
+0340 |                     loss.item() * len(xb)
+0341 |                 )
+0342 | 
+0343 |             train_prediction = predict(
+0344 |                 model, train_tensor, Ptr
+0345 |             )
+0346 | 
+0347 |             val_prediction = predict(
+0348 |                 model, val_tensor, Pva
+0349 |             )
+0350 | 
+0351 |             train_mae, train_rmse, _ = evaluate(
+0352 |                 Ytr, train_prediction
+0353 |             )
+0354 | 
+0355 |             val_mae, val_rmse, val_r2 = evaluate(
+0356 |                 Yva, val_prediction
+0357 |             )
+0358 | 
+0359 |             score = float(val_rmse.mean())
+0360 | 
+0361 |             if not np.isfinite(score):
+0362 |                 raise ValueError("Non-finite validation score.")
+0363 | 
+0364 |             curves.append({
+0365 |                 "Model": name,
+0366 |                 "Seed": seed,
+0367 |                 "Epoch": epoch,
+0368 |                 "Training_loss":
+0369 |                     running_loss / len(dataset),
+0370 |                 "Training_RMSE": train_rmse.mean(),
+0371 |                 "Validation_RMSE": score,
+0372 |                 "Training_MAE": train_mae.mean(),
+0373 |                 "Validation_MAE": val_mae.mean(),
+0374 |                 "Validation_R2": val_r2.mean(),
+0375 |                 "Generalisation_gap":
+0376 |                     score - train_rmse.mean()
+0377 |             })
+0378 | 
+0379 |             if score < best_rmse - 1e-6:
+0380 | 
+0381 |                 best_rmse = score
+0382 |                 best_epoch = epoch
+0383 | 
+0384 |                 best_state = {
+0385 |                     k: v.detach().cpu().clone()
+0386 |                     for k, v in model.state_dict().items()
+0387 |                 }
+0388 | 
+0389 |                 waiting = 0
+0390 | 
+0391 |             else:
+0392 |                 waiting += 1
+0393 | 
+0394 |             if epoch == 1 or epoch % 10 == 0:
+0395 | 
+0396 |                 print(
+0397 |                     f"Epoch {epoch:03d} | "
+0398 |                     f"Train RMSE {train_rmse.mean():.6f} | "
+0399 |                     f"Val RMSE {score:.6f} | "
+0400 |                     f"Best {best_rmse:.6f}",
+0401 |                     flush=True
+0402 |                 )
+0403 | 
+0404 |             if waiting >= PATIENCE:
+0405 |                 break
+0406 | 
+0407 |         if best_state is None:
+0408 |             raise ValueError("No valid model checkpoint.")
+0409 | 
+0410 |         model.load_state_dict(best_state)
+0411 | 
+0412 |         prediction = predict(
+0413 |             model, val_tensor, Pva
+0414 |         )
+0415 | 
+0416 |         train_prediction = predict(
+0417 |             model, train_tensor, Ptr
+0418 |         )
+0419 | 
+0420 |         mae, rmse, r2 = evaluate(
+0421 |             Yva, prediction
+0422 |         )
+0423 | 
+0424 |         _, train_rmse, _ = evaluate(
+0425 |             Ytr, train_prediction
+0426 |         )
+0427 | 
+0428 |         checkpoint = {
+0429 |             "model_state": best_state,
+0430 |             "model_name": name,
+0431 |             "seed": seed,
+0432 |             "hidden_size": HIDDEN,
+0433 |             "layers": LAYERS,
+0434 |             "dropout": DROPOUT,
+0435 |             "input_indices": selected,
+0436 |             "auxiliary": auxiliary,
+0437 |             "auxiliary_weight":
+0438 |                 AUX_WEIGHT if auxiliary else 0.0,
+0439 |             "best_epoch": best_epoch,
+0440 |             "delta_mean": d_mean.tolist(),
+0441 |             "delta_std": d_std.tolist(),
+0442 |             "aux_mean": a_mean.tolist(),
+0443 |             "aux_std": a_std.tolist()
+0444 |         }
+0445 | 
+0446 |         torch.save(
+0447 |             checkpoint,
+0448 |             MODELS / f"{name}_seed{seed}.pt"
+0449 |         )
+0450 | 
+0451 |         runs.append({
+0452 |             "Model": name,
+0453 |             "Seed": seed,
+0454 |             "Auxiliary": auxiliary,
+0455 |             "Input_channels": len(selected),
+0456 |             "Parameters": parameters,
+0457 |             "Best_epoch": best_epoch,
+0458 |             "Epochs_run": epoch,
+0459 |             "Training_RMSE": train_rmse.mean(),
+0460 |             "Mean_MAE": mae.mean(),
+0461 |             "Mean_RMSE": rmse.mean(),
+0462 |             "Mean_R2": r2.mean(),
+0463 |             "Generalisation_gap":
+0464 |                 rmse.mean() - train_rmse.mean()
+0465 |         })
+0466 | 
+0467 |         for j, target in enumerate(targets):
+0468 | 
+0469 |             target_results.append({
+0470 |                 "Model": name,
+0471 |                 "Seed": seed,
+0472 |                 "Target": target,
+0473 |                 "N": len(Yva),
+0474 |                 "MAE": mae[j],
+0475 |                 "RMSE": rmse[j],
+0476 |                 "R2": r2[j]
+0477 |             })
+0478 | 
+0479 |             temp = pd.DataFrame({
+0480 |                 "Model": name,
+0481 |                 "Seed": seed,
+0482 |                 "Target": target,
+0483 |                 "iso3": countries,
+0484 |                 "target_year": years,
+0485 |                 "Actual": Yva[:, j],
+0486 |                 "Predicted": prediction[:, j],
+0487 |                 "Previous": Pva[:, j],
+0488 |                 "Actual_change":
+0489 |                     Yva[:, j] - Pva[:, j],
+0490 |                 "Predicted_change":
+0491 |                     prediction[:, j] - Pva[:, j]
+0492 |             })
+0493 | 
+0494 |             all_predictions.append(temp)
+0495 | 
+0496 |         # Save intermediate results after every run.
+0497 | 
+0498 |         pd.DataFrame(runs).to_csv(
+0499 |             OUT / "Step26_Individual_Runs.csv",
+0500 |             index=False
+0501 |         )
+0502 | 
+0503 |         pd.DataFrame(curves).to_csv(
+0504 |             OUT / "Step26_Learning_Curves.csv",
+0505 |             index=False
+0506 |         )
+0507 | 
+0508 |         pd.DataFrame(target_results).to_csv(
+0509 |             OUT / "Step26_Target_Metrics.csv",
+0510 |             index=False
+0511 |         )
+0512 | 
+0513 |         pd.concat(
+0514 |             all_predictions,
+0515 |             ignore_index=True
+0516 |         ).to_csv(
+0517 |             OUT / "Step26_Validation_Predictions.csv",
+0518 |             index=False
+0519 |         )
+0520 | 
+0521 |         print(
+0522 |             f"COMPLETED | Best epoch {best_epoch} | "
+0523 |             f"MAE {mae.mean():.6f} | "
+0524 |             f"RMSE {rmse.mean():.6f} | "
+0525 |             f"R2 {r2.mean():.6f}",
+0526 |             flush=True
+0527 |         )
+0528 | 
+0529 |         del model, optimizer
+0530 | 
+0531 |         if DEVICE.type == "cuda":
+0532 |             torch.cuda.empty_cache()
+0533 | 
+0534 | runs = pd.DataFrame(runs)
+0535 | 
+0536 | summary = (
+0537 |     runs.groupby("Model", as_index=False)
+0538 |     .agg(
+0539 |         Seeds=("Seed", "count"),
+0540 |         Parameters=("Parameters", "first"),
+0541 |         Mean_best_epoch=("Best_epoch", "mean"),
+0542 |         Mean_MAE=("Mean_MAE", "mean"),
+0543 |         SD_MAE=("Mean_MAE", "std"),
+0544 |         Mean_RMSE=("Mean_RMSE", "mean"),
+0545 |         SD_RMSE=("Mean_RMSE", "std"),
+0546 |         Mean_R2=("Mean_R2", "mean"),
+0547 |         SD_R2=("Mean_R2", "std"),
+0548 |         Mean_training_RMSE=("Training_RMSE", "mean"),
+0549 |         Mean_gap=("Generalisation_gap", "mean")
+0550 |     )
+0551 |     .sort_values("Mean_RMSE")
+0552 |     .reset_index(drop=True)
+0553 | )
+0554 | 
+0555 | reference = pd.read_csv(
+0556 |     REV / "06_ML_Benchmarks" /
+0557 |     "Step25_Matched_AR" /
+0558 |     "Step25_Validation_Ranking.csv"
+0559 | )
+0560 | 
+0561 | persistence = reference.loc[
+0562 |     reference["Model"] == "Persistence",
+0563 |     "Mean_RMSE"
+0564 | ].iloc[0]
+0565 | 
+0566 | ridge = reference.loc[
+0567 |     reference["Model"] == "Ridge_Residual_F2_History_Controls",
+0568 |     "Mean_RMSE"
+0569 | ].iloc[0]
+0570 | 
+0571 | ar3 = reference.loc[
+0572 |     reference["Model"] == "AR(3)",
+0573 |     "Mean_RMSE"
+0574 | ].iloc[0]
+0575 | 
+0576 | for label, value in [
+0577 |     ("Persistence", persistence),
+0578 |     ("Ridge", ridge),
+0579 |     ("AR3", ar3)
+0580 | ]:
+0581 | 
+0582 |     summary[f"Gain_vs_{label}_pct"] = (
+0583 |         100 * (value - summary["Mean_RMSE"]) / value
+0584 |     )
+0585 | 
+0586 | summary.to_csv(
+0587 |     OUT / "Step26_Model_Summary.csv",
+0588 |     index=False
+0589 | )
+0590 | 
+0591 | print("\n" + "=" * 90)
+0592 | print("FINAL VALIDATION RESULTS: THREE RANDOM SEEDS")
+0593 | print("=" * 90)
+0594 | 
+0595 | print(summary[[
+0596 |     "Model",
+0597 |     "Mean_MAE",
+0598 |     "Mean_RMSE",
+0599 |     "SD_RMSE",
+0600 |     "Mean_R2",
+0601 |     "Mean_best_epoch"
+0602 | ]].round(7).to_string(index=False))
+0603 | 
+0604 | print("\nREFERENCE MODEL COMPARISON")
+0605 | 
+0606 | print(summary[[
+0607 |     "Model",
+0608 |     "Gain_vs_Persistence_pct",
+0609 |     "Gain_vs_Ridge_pct",
+0610 |     "Gain_vs_AR3_pct"
+0611 | ]].round(6).to_string(index=False))
+0612 | 
+0613 | print("\nTRAINING AND VALIDATION GAP")
+0614 | 
+0615 | print(summary[[
+0616 |     "Model",
+0617 |     "Parameters",
+0618 |     "Mean_training_RMSE",
+0619 |     "Mean_RMSE",
+0620 |     "Mean_gap"
+0621 | ]].round(6).to_string(index=False))
+0622 | 
+0623 | comparisons = []
+0624 | 
+0625 | for baseline, extended in [
+0626 |     ("M3_All_NoAux", "M4_All_Aux"),
+0627 |     ("M2_History_Controls", "M5_History_Controls_Aux"),
+0628 |     ("M2_History_Controls", "M3_All_NoAux"),
+0629 |     ("M1_History", "M2_History_Controls")
+0630 | ]:
+0631 | 
+0632 |     first = runs[
+0633 |         runs["Model"] == baseline
+0634 |     ].set_index("Seed")
+0635 | 
+0636 |     second = runs[
+0637 |         runs["Model"] == extended
+0638 |     ].set_index("Seed")
+0639 | 
+0640 |     difference = (
+0641 |         first["Mean_RMSE"] - second["Mean_RMSE"]
+0642 |     )
+0643 | 
+0644 |     comparisons.append({
+0645 |         "Baseline": baseline,
+0646 |         "Extended": extended,
+0647 |         "Mean_RMSE_difference": difference.mean(),
+0648 |         "SD_difference": difference.std(ddof=1),
+0649 |         "Mean_gain_pct":
+0650 |             100 * difference.mean() /
+0651 |             first["Mean_RMSE"].mean(),
+0652 |         "Seeds_improved": int((difference > 0).sum())
+0653 |     })
+0654 | 
+0655 | comparisons = pd.DataFrame(comparisons)
+0656 | 
+0657 | comparisons.to_csv(
+0658 |     OUT / "Step26_Matched_Comparisons.csv",
+0659 |     index=False
+0660 | )
+0661 | 
+0662 | print("\nMATCHED ARCHITECTURE COMPARISONS")
+0663 | 
+0664 | print(
+0665 |     comparisons.round(7).to_string(index=False)
+0666 | )
+0667 | 
+0668 | print("\nSUMMARY")
+0669 | 
+0670 | print("Training runs completed:", len(runs))
+0671 | print("Architectures evaluated:", len(summary))
+0672 | print("Best neural configuration:", summary.iloc[0]["Model"])
+0673 | print("Best neural RMSE:", summary.iloc[0]["Mean_RMSE"])
+0674 | print("Persistence RMSE:", persistence)
+0675 | print("Best Ridge RMSE:", ridge)
+0676 | print("AR(3) RMSE:", ar3)
+0677 | print("Test observations evaluated: 0")
+0678 | 
+0679 | print("\nResults saved:", OUT)
+0680 | print("Checkpoints saved:", MODELS)
+0681 | 
+0682 | print("=" * 90)
+0683 | print("STEP 26 COMPLETED")
+0684 | print("=" * 90)

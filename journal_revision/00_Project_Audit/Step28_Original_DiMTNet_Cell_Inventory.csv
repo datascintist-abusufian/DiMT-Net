@@ -1,0 +1,14 @@
+Notebook,Cell,Characters,Keyword_count,Keywords
+Haque_Dissertation_Analysis-2.ipynb,4,5907,1,y_primary_scaled_train
+Haque_Dissertation_Analysis-2.ipynb,5,8127,1,y_primary_scaled_train
+Haque_Dissertation_Analysis-2.ipynb,6,8141,2,"early_stopping, y_primary_scaled_train"
+Haque_Dissertation_Analysis-2.ipynb,7,15414,10,"hidden_dim, nn.mseloss, adamw, torch.optim.adam, weight_decay, batch_size, patience, max_epochs, dropout, y_primary_scaled_train"
+Haque_Dissertation_Analysis-2.ipynb,8,17048,14,"nn.gru, hidden_size, hidden_dim, nn.mseloss, adamw, torch.optim.adam, weight_decay, batch_size, patience, max_epochs, dropout, layernorm, clip_grad_norm, y_primary_scaled_train"
+Haque_Dissertation_Analysis-2.ipynb,9,30013,17,"class dimt, nn.gru, hidden_size, hidden_dim, aux_weight, auxiliary_loss, nn.mseloss, adamw, torch.optim.adam, weight_decay, batch_size, patience, max_epochs, dropout, dimtnet_best, layernorm, clip_grad_norm"
+Haque_Dissertation_Analysis-2.ipynb,10,18453,19,"class dimt, nn.gru, hidden_size, hidden_dim, aux_weight, auxiliary_loss, nn.mseloss, adamw, torch.optim.adam, weight_decay, batch_size, patience, max_epochs, dropout, use_attention, use_gate, ablation, layernorm, clip_grad_norm"
+Haque_Dissertation_Analysis-2.ipynb,11,15579,16,"nn.gru, hidden_size, hidden_dim, aux_weight, nn.mseloss, adamw, torch.optim.adam, weight_decay, batch_size, patience, max_epochs, dropout, nogate, use_attention, layernorm, clip_grad_norm"
+Haque_Dissertation_Analysis-2.ipynb,12,19014,15,"nn.gru, hidden_size, hidden_dim, aux_weight, nn.mseloss, adamw, torch.optim.adam, weight_decay, batch_size, early_stopping, dropout, final06_dimtnet, layernorm, clip_grad_norm, y_primary_scaled_train"
+Haque_Dissertation_Analysis-2.ipynb,13,21310,6,"nn.gru, hidden_size, hidden_dim, dropout, final06_dimtnet, layernorm"
+Haque_Dissertation_Analysis-2.ipynb,16,7675,3,"dropout, ablation, layernorm"
+Haque_Dissertation_Analysis-2.ipynb,17,5717,3,"dropout, ablation, layernorm"
+Haque_Dissertation_Analysis-2.ipynb,19,7867,1,ablation

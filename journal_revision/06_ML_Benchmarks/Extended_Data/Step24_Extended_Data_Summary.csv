@@ -1,0 +1,4 @@
+Split,Sequences,Countries,First_year,Last_year,Window,Neural_channels,Tabular_features
+Train,2488,179,2005,2018,5,36,180
+Validation,537,179,2019,2021,5,36,180
+Test,536,179,2022,2024,5,36,180

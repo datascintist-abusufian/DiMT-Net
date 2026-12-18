@@ -1,0 +1,498 @@
+0001 | import numpy as np
+0002 | import pandas as pd
+0003 | import statsmodels.api as sm
+0004 | 
+0005 | from pathlib import Path
+0006 | from scipy.stats import t
+0007 | from statsmodels.stats.sandwich_covariance import cov_cluster_2groups
+0008 | from statsmodels.stats.multitest import multipletests
+0009 | 
+0010 | BASE = Path(r"E:\Haque-Dissertation")
+0011 | REV = BASE / "DiMT-Net_Journal_Revision"
+0012 | OUT = REV / "05_Joint_Regression_Models"
+0013 | 
+0014 | df = pd.read_csv(
+0015 |     BASE / "analysis_outputs" /
+0016 |     "panel_analysis_sample_2000_2024.csv",
+0017 |     low_memory=False
+0018 | )
+0019 | 
+0020 | sample = pd.read_csv(
+0021 |     REV / "03_Econometric_Analysis" /
+0022 |     "Step09_Primary_Estimation_Sample.csv"
+0023 | )
+0024 | 
+0025 | indices = pd.read_csv(
+0026 |     REV / "02_Index_Validation" /
+0027 |     "Step16_Alternative_Indices.csv"
+0028 | )
+0029 | 
+0030 | reference = pd.read_csv(
+0031 |     REV / "02_Index_Validation" /
+0032 |     "Step14_Index_Sensitivity_Regression.csv"
+0033 | )
+0034 | 
+0035 | reference = reference[
+0036 |     reference["Index"] == "A2_Corrected"
+0037 | ].set_index("Outcome")
+0038 | 
+0039 | data = sample.merge(
+0040 |     df,
+0041 |     on=["iso3", "year"],
+0042 |     how="left",
+0043 |     validate="one_to_one"
+0044 | )
+0045 | 
+0046 | data = data.merge(
+0047 |     indices[["iso3", "year", "A2_Corrected"]],
+0048 |     on=["iso3", "year"],
+0049 |     how="left",
+0050 |     validate="one_to_one"
+0051 | )
+0052 | 
+0053 | data["ln_gdp_pc"] = np.log(data["gdp_pc_const"])
+0054 | data["ln_population"] = np.log(data["population"])
+0055 | data["asinh_inflation"] = np.arcsinh(data["inflation"])
+0056 | 
+0057 | outcomes = [
+0058 |     "polar_political",
+0059 |     "polar_society",
+0060 |     "party_hate_speech"
+0061 | ]
+0062 | 
+0063 | mechanisms = [
+0064 |     "disinfo_government",
+0065 |     "disinfo_parties",
+0066 |     "disinfo_foreign"
+0067 | ]
+0068 | 
+0069 | exposure = "A2_Corrected"
+0070 | 
+0071 | predictors = [
+0072 |     exposure,
+0073 |     "internet_users_pct",
+0074 |     "ln_gdp_pc",
+0075 |     "gdp_growth",
+0076 |     "ln_population",
+0077 |     "urban_pct",
+0078 |     "asinh_inflation",
+0079 |     "v2x_polyarchy",
+0080 |     "v2x_corr"
+0081 | ]
+0082 | 
+0083 | required = outcomes + mechanisms + predictors
+0084 | 
+0085 | if not np.isfinite(data[required].to_numpy()).all():
+0086 |     raise ValueError("Missing or invalid model values.")
+0087 | 
+0088 | if (len(data), data["iso3"].nunique(),
+0089 |     data["year"].nunique()) != (3955, 170, 25):
+0090 |     raise ValueError("Primary sample mismatch.")
+0091 | 
+0092 | print("=" * 80)
+0093 | print("STEP 17: FINAL A2 DISINFORMATION PATHWAY ANALYSIS")
+0094 | print("=" * 80)
+0095 | 
+0096 | print("Observations:", len(data))
+0097 | print("Countries:", data["iso3"].nunique())
+0098 | print("Years:", data["year"].nunique())
+0099 | print("Primary index: A2_Corrected")
+0100 | 
+0101 | data["year_centered"] = data["year"] - data["year"].min()
+0102 | 
+0103 | country = pd.get_dummies(
+0104 |     data["iso3"],
+0105 |     prefix="country",
+0106 |     drop_first=True,
+0107 |     dtype=float
+0108 | )
+0109 | 
+0110 | year = pd.get_dummies(
+0111 |     data["year"],
+0112 |     prefix="year",
+0113 |     drop_first=True,
+0114 |     dtype=float
+0115 | )
+0116 | 
+0117 | trends = country.mul(data["year_centered"], axis=0)
+0118 | trends.columns = ["trend_" + c for c in country.columns]
+0119 | 
+0120 | X_base = pd.concat(
+0121 |     [
+0122 |         data[predictors].astype(float),
+0123 |         country,
+0124 |         year,
+0125 |         trends
+0126 |     ],
+0127 |     axis=1
+0128 | )
+0129 | 
+0130 | X_base = sm.add_constant(X_base, has_constant="add")
+0131 | 
+0132 | g1 = pd.Categorical(data["iso3"]).codes.astype(int)
+0133 | g2 = pd.Categorical(data["year"]).codes.astype(int)
+0134 | 
+0135 | df_t = min(len(np.unique(g1)), len(np.unique(g2))) - 1
+0136 | critical = t.ppf(0.975, df_t)
+0137 | 
+0138 | all_results = []
+0139 | diagnostics = []
+0140 | 
+0141 | def fit_model(target, X, model_name, variables):
+0142 | 
+0143 |     model = sm.OLS(data[target], X).fit()
+0144 | 
+0145 |     deficiency = X.shape[1] - model.model.rank
+0146 | 
+0147 |     if deficiency != 0:
+0148 |         raise ValueError(f"Rank deficiency: {model_name}")
+0149 | 
+0150 |     cov, _, _ = cov_cluster_2groups(
+0151 |         model, g1, g2, use_correction=True
+0152 |     )
+0153 | 
+0154 |     diagnostics.append({
+0155 |         "Model": model_name,
+0156 |         "Target": target,
+0157 |         "N": len(data),
+0158 |         "Countries": data["iso3"].nunique(),
+0159 |         "Years": data["year"].nunique(),
+0160 |         "Columns": X.shape[1],
+0161 |         "Rank": model.model.rank,
+0162 |         "Rank_deficiency": deficiency,
+0163 |         "R_squared": model.rsquared,
+0164 |         "Adjusted_R_squared": model.rsquared_adj
+0165 |     })
+0166 | 
+0167 |     estimates = {}
+0168 | 
+0169 |     for variable in variables:
+0170 | 
+0171 |         pos = X.columns.get_loc(variable)
+0172 |         beta = model.params[variable]
+0173 |         variance = cov[pos, pos]
+0174 | 
+0175 |         se = (
+0176 |             np.sqrt(variance)
+0177 |             if np.isfinite(variance) and variance > 0
+0178 |             else np.nan
+0179 |         )
+0180 | 
+0181 |         if variable in [exposure] + mechanisms and not np.isfinite(se):
+0182 |             raise ValueError(
+0183 |                 f"Invalid variance: {model_name}, {variable}"
+0184 |             )
+0185 | 
+0186 |         p = 2 * t.sf(abs(beta / se), df_t)
+0187 | 
+0188 |         entry = {
+0189 |             "Model": model_name,
+0190 |             "Target": target,
+0191 |             "Variable": variable,
+0192 |             "Coefficient": beta,
+0193 |             "TwoWay_SE": se,
+0194 |             "CI95_lower": beta - critical * se,
+0195 |             "CI95_upper": beta + critical * se,
+0196 |             "p_value": p,
+0197 |             "N": len(data),
+0198 |             "Countries": data["iso3"].nunique(),
+0199 |             "Years": data["year"].nunique(),
+0200 |             "df": df_t,
+0201 |             "R_squared": model.rsquared
+0202 |         }
+0203 | 
+0204 |         estimates[variable] = entry
+0205 |         all_results.append(entry)
+0206 | 
+0207 |     return estimates
+0208 | 
+0209 | def corrections(table, column, prefix):
+0210 | 
+0211 |     for method, name in [
+0212 |         ("holm", "Holm"),
+0213 |         ("fdr_bh", "BH"),
+0214 |         ("bonferroni", "Bonferroni")
+0215 |     ]:
+0216 | 
+0217 |         table[f"{prefix}_{name}_p"] = multipletests(
+0218 |             table[column],
+0219 |             method=method
+0220 |         )[1]
+0221 | 
+0222 |     return table
+0223 | 
+0224 | # 1. Primary A2 regression verification
+0225 | 
+0226 | baseline = {}
+0227 | 
+0228 | print("\nPRIMARY A2 MODEL VERIFICATION")
+0229 | 
+0230 | for y in outcomes:
+0231 | 
+0232 |     estimates = fit_model(
+0233 |         y, X_base, "Primary_A2", predictors
+0234 |     )
+0235 | 
+0236 |     b = estimates[exposure]
+0237 | 
+0238 |     for key in ["Coefficient", "TwoWay_SE"]:
+0239 | 
+0240 |         if not np.isclose(
+0241 |             b[key],
+0242 |             reference.loc[y, key],
+0243 |             atol=1e-8,
+0244 |             rtol=0
+0245 |         ):
+0246 |             raise ValueError(f"Reference mismatch: {y}, {key}")
+0247 | 
+0248 |     baseline[y] = b
+0249 | 
+0250 |     print(y, "PASS")
+0251 | 
+0252 | # 2. Platform-to-disinformation models
+0253 | 
+0254 | stage1 = []
+0255 | 
+0256 | for m in mechanisms:
+0257 | 
+0258 |     estimates = fit_model(
+0259 |         m, X_base, "Platform_to_disinformation", predictors
+0260 |     )
+0261 | 
+0262 |     stage1.append(estimates[exposure].copy())
+0263 | 
+0264 | stage1 = pd.DataFrame(stage1)
+0265 | 
+0266 | stage1 = corrections(stage1, "p_value", "Platform")
+0267 | 
+0268 | # 3. Nine individual joint models
+0269 | 
+0270 | joint = []
+0271 | 
+0272 | for m in mechanisms:
+0273 | 
+0274 |     X = pd.concat(
+0275 |         [X_base, data[[m]].astype(float)],
+0276 |         axis=1
+0277 |     )
+0278 | 
+0279 |     for y in outcomes:
+0280 | 
+0281 |         print("Running joint model:", y, "+", m)
+0282 | 
+0283 |         estimates = fit_model(
+0284 |             y, X, "Joint_" + m, predictors + [m]
+0285 |         )
+0286 | 
+0287 |         b = baseline[y]
+0288 |         a = estimates[exposure]
+0289 |         d = estimates[m]
+0290 | 
+0291 |         attenuation = (
+0292 |             100 * (b["Coefficient"] - a["Coefficient"])
+0293 |             / b["Coefficient"]
+0294 |         )
+0295 | 
+0296 |         joint.append({
+0297 |             "Outcome": y,
+0298 |             "Mechanism": m,
+0299 |             "N": len(data),
+0300 |             "Countries": data["iso3"].nunique(),
+0301 |             "Baseline_beta": b["Coefficient"],
+0302 |             "Baseline_SE": b["TwoWay_SE"],
+0303 |             "Adjusted_beta": a["Coefficient"],
+0304 |             "Adjusted_SE": a["TwoWay_SE"],
+0305 |             "Adjusted_CI_lower": a["CI95_lower"],
+0306 |             "Adjusted_CI_upper": a["CI95_upper"],
+0307 |             "Adjusted_p": a["p_value"],
+0308 |             "Disinfo_beta": d["Coefficient"],
+0309 |             "Disinfo_SE": d["TwoWay_SE"],
+0310 |             "Disinfo_CI_lower": d["CI95_lower"],
+0311 |             "Disinfo_CI_upper": d["CI95_upper"],
+0312 |             "Disinfo_p": d["p_value"],
+0313 |             "Attenuation_pct": attenuation,
+0314 |             "R_squared": d["R_squared"]
+0315 |         })
+0316 | 
+0317 | joint = pd.DataFrame(joint)
+0318 | 
+0319 | joint = corrections(joint, "Disinfo_p", "Disinfo")
+0320 | joint = corrections(joint, "Adjusted_p", "Adjusted")
+0321 | 
+0322 | # 4. All three disinformation measures simultaneously
+0323 | 
+0324 | X_all = pd.concat(
+0325 |     [X_base, data[mechanisms].astype(float)],
+0326 |     axis=1
+0327 | )
+0328 | 
+0329 | combined = []
+0330 | 
+0331 | for y in outcomes:
+0332 | 
+0333 |     print("Running simultaneous model:", y)
+0334 | 
+0335 |     estimates = fit_model(
+0336 |         y,
+0337 |         X_all,
+0338 |         "All_disinformation",
+0339 |         predictors + mechanisms
+0340 |     )
+0341 | 
+0342 |     b = baseline[y]["Coefficient"]
+0343 |     a = estimates[exposure]["Coefficient"]
+0344 | 
+0345 |     attenuation = 100 * (b - a) / b
+0346 | 
+0347 |     for variable in [exposure] + mechanisms:
+0348 | 
+0349 |         entry = estimates[variable].copy()
+0350 | 
+0351 |         entry["Baseline_platform_beta"] = b
+0352 |         entry["Combined_attenuation_pct"] = attenuation
+0353 | 
+0354 |         combined.append(entry)
+0355 | 
+0356 | combined = pd.DataFrame(combined)
+0357 | 
+0358 | combined_disinfo = combined[
+0359 |     combined["Variable"].isin(mechanisms)
+0360 | ].copy()
+0361 | 
+0362 | combined_platform = combined[
+0363 |     combined["Variable"] == exposure
+0364 | ].copy()
+0365 | 
+0366 | combined_disinfo = corrections(
+0367 |     combined_disinfo, "p_value", "Combined"
+0368 | )
+0369 | 
+0370 | combined_platform = corrections(
+0371 |     combined_platform, "p_value", "Combined"
+0372 | )
+0373 | 
+0374 | combined = pd.concat(
+0375 |     [combined_platform, combined_disinfo],
+0376 |     ignore_index=True
+0377 | )
+0378 | 
+0379 | # Save all results
+0380 | 
+0381 | stage1.to_csv(
+0382 |     OUT / "Step17_A2_Platform_Disinformation.csv",
+0383 |     index=False
+0384 | )
+0385 | 
+0386 | joint.to_csv(
+0387 |     OUT / "Step17_A2_Nine_Joint_Models.csv",
+0388 |     index=False
+0389 | )
+0390 | 
+0391 | combined.to_csv(
+0392 |     OUT / "Step17_A2_All_Disinformation_Models.csv",
+0393 |     index=False
+0394 | )
+0395 | 
+0396 | pd.DataFrame(all_results).to_csv(
+0397 |     OUT / "Step17_A2_All_Coefficients.csv",
+0398 |     index=False
+0399 | )
+0400 | 
+0401 | diagnostics = pd.DataFrame(diagnostics)
+0402 | 
+0403 | diagnostics.to_csv(
+0404 |     OUT / "Step17_A2_Model_Diagnostics.csv",
+0405 |     index=False
+0406 | )
+0407 | 
+0408 | print("\n" + "=" * 80)
+0409 | print("STAGE 1: PLATFORM TO DISINFORMATION")
+0410 | print("=" * 80)
+0411 | 
+0412 | print(stage1[[
+0413 |     "Target", "Coefficient", "TwoWay_SE",
+0414 |     "CI95_lower", "CI95_upper",
+0415 |     "p_value", "Platform_Holm_p"
+0416 | ]].round(7).to_string(index=False))
+0417 | 
+0418 | print("\n" + "=" * 80)
+0419 | print("STAGE 2: NINE JOINT MODELS")
+0420 | print("=" * 80)
+0421 | 
+0422 | print(joint[[
+0423 |     "Outcome",
+0424 |     "Mechanism",
+0425 |     "Baseline_beta",
+0426 |     "Adjusted_beta",
+0427 |     "Adjusted_p",
+0428 |     "Disinfo_beta",
+0429 |     "Disinfo_p",
+0430 |     "Disinfo_Holm_p",
+0431 |     "Attenuation_pct"
+0432 | ]].round(7).to_string(index=False))
+0433 | 
+0434 | print("\n" + "=" * 80)
+0435 | print("ALL THREE DISINFORMATION VARIABLES SIMULTANEOUSLY")
+0436 | print("=" * 80)
+0437 | 
+0438 | print(combined[[
+0439 |     "Target",
+0440 |     "Variable",
+0441 |     "Coefficient",
+0442 |     "TwoWay_SE",
+0443 |     "CI95_lower",
+0444 |     "CI95_upper",
+0445 |     "p_value",
+0446 |     "Combined_Holm_p",
+0447 |     "Combined_attenuation_pct"
+0448 | ]].round(7).to_string(index=False))
+0449 | 
+0450 | print("\nSUMMARY")
+0451 | 
+0452 | print("Models completed:", len(diagnostics))
+0453 | 
+0454 | print(
+0455 |     "Stage 1 Holm significant:",
+0456 |     (stage1["Platform_Holm_p"] < 0.05).sum(), "/ 3"
+0457 | )
+0458 | 
+0459 | print(
+0460 |     "Joint disinformation Holm significant:",
+0461 |     (joint["Disinfo_Holm_p"] < 0.05).sum(), "/ 9"
+0462 | )
+0463 | 
+0464 | print(
+0465 |     "Adjusted platform Holm significant:",
+0466 |     (joint["Adjusted_Holm_p"] < 0.05).sum(), "/ 9"
+0467 | )
+0468 | 
+0469 | print(
+0470 |     "Joint disinformation Bonferroni significant:",
+0471 |     (joint["Disinfo_Bonferroni_p"] < 0.05).sum(), "/ 9"
+0472 | )
+0473 | 
+0474 | print(
+0475 |     "Combined disinformation Holm significant:",
+0476 |     (combined_disinfo["Combined_Holm_p"] < 0.05).sum(), "/ 9"
+0477 | )
+0478 | 
+0479 | print(
+0480 |     "Minimum individual attenuation:",
+0481 |     round(joint["Attenuation_pct"].min(), 4), "%"
+0482 | )
+0483 | 
+0484 | print(
+0485 |     "Maximum individual attenuation:",
+0486 |     round(joint["Attenuation_pct"].max(), 4), "%"
+0487 | )
+0488 | 
+0489 | print(
+0490 |     "Maximum rank deficiency:",
+0491 |     diagnostics["Rank_deficiency"].max()
+0492 | )
+0493 | 
+0494 | print("\nResults saved:", OUT)
+0495 | 
+0496 | print("=" * 80)
+0497 | print("STEP 17 COMPLETED")
+0498 | print("=" * 80)

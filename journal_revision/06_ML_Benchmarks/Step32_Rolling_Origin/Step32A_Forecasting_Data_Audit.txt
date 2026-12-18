@@ -1,0 +1,311 @@
+==========================================================================================
+STEP 32A: ROLLING-ORIGIN FORECASTING DATA AUDIT
+==========================================================================================
+Training disabled.
+Test performance evaluation disabled.
+
+=====================================================================================
+DIRECTORY: E:\Haque-Dissertation\analysis_outputs\ai_models\splits
+=====================================================================================
+DiMTNet_model_ready_arrays.npz | 0.5846 MB
+DiMTNet_sequences_unscaled.npz | 0.1957 MB
+DiMTNet_temporal_split_metadata.csv | 0.1458 MB
+
+=====================================================================================
+DIRECTORY: E:\Haque-Dissertation\DiMT-Net_Journal_Revision\06_ML_Benchmarks\Extended_Data
+=====================================================================================
+Step24_Extended_Data_Summary.csv | 0.0002 MB
+Step24_Extended_DiMTNet_Arrays.npz | 0.9171 MB
+Step24_Historical_Feature_Coverage.csv | 0.0018 MB
+Step24_Residual_Target_Distribution.csv | 0.0015 MB
+Step24_Training_Only_Scaling.csv | 0.0015 MB
+
+=====================================================================================
+ARRAY FILE: DiMTNet_model_ready_arrays.npz
+=====================================================================================
+X_neural_train | Shape: (2488, 5, 30) | Type: float32
+X_tabular_train | Shape: (2488, 150) | Type: float32
+Y_all_scaled_train | Shape: (2488, 6) | Type: float32
+Y_all_raw_train | Shape: (2488, 6) | Type: float32
+Y_primary_scaled_train | Shape: (2488, 3) | Type: float32
+Y_primary_raw_train | Shape: (2488, 3) | Type: float32
+X_neural_val | Shape: (537, 5, 30) | Type: float32
+X_tabular_val | Shape: (537, 150) | Type: float32
+Y_all_scaled_val | Shape: (537, 6) | Type: float32
+Y_all_raw_val | Shape: (537, 6) | Type: float32
+Y_primary_scaled_val | Shape: (537, 3) | Type: float32
+Y_primary_raw_val | Shape: (537, 3) | Type: float32
+X_neural_test | Shape: (536, 5, 30) | Type: float32
+X_tabular_test | Shape: (536, 150) | Type: float32
+Y_all_scaled_test | Shape: (536, 6) | Type: float32
+Y_all_raw_test | Shape: (536, 6) | Type: float32
+Y_primary_scaled_test | Shape: (536, 3) | Type: float32
+Y_primary_raw_test | Shape: (536, 3) | Type: float32
+feature_mean | Shape: (15,) | Type: float32
+feature_std | Shape: (15,) | Type: float32
+target_mean | Shape: (6,) | Type: float32
+target_std | Shape: (6,) | Type: float32
+feature_names | Shape: (15,) | Type: <U22
+Values: ['online_media_use', 'sm_campaign_use', 'sm_mobilisation_public', 'disinfo_government', 'disinfo_parties', 'disinfo_foreign', 'internet_users_pct', 'mobile_subs_per100', 'ln_gdp_pc', 'gdp_growth', 'ln_population', 'urban_pct', 'asinh_inflation', 'v2x_polyarchy', 'v2x_corr']
+neural_feature_names | Shape: (30,) | Type: <U31
+Values: ['online_media_use', 'sm_campaign_use', 'sm_mobilisation_public', 'disinfo_government', 'disinfo_parties', 'disinfo_foreign', 'internet_users_pct', 'mobile_subs_per100', 'ln_gdp_pc', 'gdp_growth', 'ln_population', 'urban_pct', 'asinh_inflation', 'v2x_polyarchy', 'v2x_corr', 'online_media_use__missing', 'sm_campaign_use__missing', 'sm_mobilisation_public__missing', 'disinfo_government__missing', 'disinfo_parties__missing', 'disinfo_foreign__missing', 'internet_users_pct__missing', 'mobile_subs_per100__missing', 'ln_gdp_pc__missing', 'gdp_growth__missing', 'ln_population__missing', 'urban_pct__missing', 'asinh_inflation__missing', 'v2x_polyarchy__missing', 'v2x_corr__missing']
+tabular_feature_names | Shape: (150,) | Type: <U35
+Values: ['t-5_online_media_use', 't-5_sm_campaign_use', 't-5_sm_mobilisation_public', 't-5_disinfo_government', 't-5_disinfo_parties', 't-5_disinfo_foreign', 't-5_internet_users_pct', 't-5_mobile_subs_per100', 't-5_ln_gdp_pc', 't-5_gdp_growth', 't-5_ln_population', 't-5_urban_pct', 't-5_asinh_inflation', 't-5_v2x_polyarchy', 't-5_v2x_corr', 't-5_online_media_use__missing', 't-5_sm_campaign_use__missing', 't-5_sm_mobilisation_public__missing', 't-5_disinfo_government__missing', 't-5_disinfo_parties__missing', 't-5_disinfo_foreign__missing', 't-5_internet_users_pct__missing', 't-5_mobile_subs_per100__missing', 't-5_ln_gdp_pc__missing', 't-5_gdp_growth__missing', 't-5_ln_population__missing', 't-5_urban_pct__missing', 't-5_asinh_inflation__missing', 't-5_v2x_polyarchy__missing', 't-5_v2x_corr__missing', 't-4_online_media_use', 't-4_sm_campaign_use', 't-4_sm_mobilisation_public', 't-4_disinfo_government', 't-4_disinfo_parties', 't-4_disinfo_foreign', 't-4_internet_users_pct', 't-4_mobile_subs_per100', 't-4_ln_gdp_pc', 't-4_gdp_growth', 't-4_ln_population', 't-4_urban_pct', 't-4_asinh_inflation', 't-4_v2x_polyarchy', 't-4_v2x_corr', 't-4_online_media_use__missing', 't-4_sm_campaign_use__missing', 't-4_sm_mobilisation_public__missing', 't-4_disinfo_government__missing', 't-4_disinfo_parties__missing', 't-4_disinfo_foreign__missing', 't-4_internet_users_pct__missing', 't-4_mobile_subs_per100__missing', 't-4_ln_gdp_pc__missing', 't-4_gdp_growth__missing', 't-4_ln_population__missing', 't-4_urban_pct__missing', 't-4_asinh_inflation__missing', 't-4_v2x_polyarchy__missing', 't-4_v2x_corr__missing', 't-3_online_media_use', 't-3_sm_campaign_use', 't-3_sm_mobilisation_public', 't-3_disinfo_government', 't-3_disinfo_parties', 't-3_disinfo_foreign', 't-3_internet_users_pct', 't-3_mobile_subs_per100', 't-3_ln_gdp_pc', 't-3_gdp_growth', 't-3_ln_population', 't-3_urban_pct', 't-3_asinh_inflation', 't-3_v2x_polyarchy', 't-3_v2x_corr', 't-3_online_media_use__missing', 't-3_sm_campaign_use__missing', 't-3_sm_mobilisation_public__missing', 't-3_disinfo_government__missing', 't-3_disinfo_parties__missing', 't-3_disinfo_foreign__missing', 't-3_internet_users_pct__missing', 't-3_mobile_subs_per100__missing', 't-3_ln_gdp_pc__missing', 't-3_gdp_growth__missing', 't-3_ln_population__missing', 't-3_urban_pct__missing', 't-3_asinh_inflation__missing', 't-3_v2x_polyarchy__missing', 't-3_v2x_corr__missing', 't-2_online_media_use', 't-2_sm_campaign_use', 't-2_sm_mobilisation_public', 't-2_disinfo_government', 't-2_disinfo_parties', 't-2_disinfo_foreign', 't-2_internet_users_pct', 't-2_mobile_subs_per100', 't-2_ln_gdp_pc', 't-2_gdp_growth', 't-2_ln_population', 't-2_urban_pct', 't-2_asinh_inflation', 't-2_v2x_polyarchy', 't-2_v2x_corr', 't-2_online_media_use__missing', 't-2_sm_campaign_use__missing', 't-2_sm_mobilisation_public__missing', 't-2_disinfo_government__missing', 't-2_disinfo_parties__missing', 't-2_disinfo_foreign__missing', 't-2_internet_users_pct__missing', 't-2_mobile_subs_per100__missing', 't-2_ln_gdp_pc__missing', 't-2_gdp_growth__missing', 't-2_ln_population__missing', 't-2_urban_pct__missing', 't-2_asinh_inflation__missing', 't-2_v2x_polyarchy__missing', 't-2_v2x_corr__missing', 't-1_online_media_use', 't-1_sm_campaign_use', 't-1_sm_mobilisation_public', 't-1_disinfo_government', 't-1_disinfo_parties', 't-1_disinfo_foreign', 't-1_internet_users_pct', 't-1_mobile_subs_per100', 't-1_ln_gdp_pc', 't-1_gdp_growth', 't-1_ln_population', 't-1_urban_pct', 't-1_asinh_inflation', 't-1_v2x_polyarchy', 't-1_v2x_corr', 't-1_online_media_use__missing', 't-1_sm_campaign_use__missing', 't-1_sm_mobilisation_public__missing', 't-1_disinfo_government__missing', 't-1_disinfo_parties__missing', 't-1_disinfo_foreign__missing', 't-1_internet_users_pct__missing', 't-1_mobile_subs_per100__missing', 't-1_ln_gdp_pc__missing', 't-1_gdp_growth__missing', 't-1_ln_population__missing', 't-1_urban_pct__missing', 't-1_asinh_inflation__missing', 't-1_v2x_polyarchy__missing', 't-1_v2x_corr__missing']
+target_names | Shape: (6,) | Type: <U18
+Values: ['polar_political', 'polar_society', 'party_hate_speech', 'disinfo_government', 'disinfo_parties', 'disinfo_foreign']
+primary_target_indices | Shape: (3,) | Type: int64
+Values: [0, 1, 2]
+aux_target_indices | Shape: (3,) | Type: int64
+Values: [3, 4, 5]
+
+=====================================================================================
+ARRAY FILE: DiMTNet_sequences_unscaled.npz
+=====================================================================================
+X_imputed | Shape: (3561, 5, 15) | Type: float32
+X_missing_mask | Shape: (3561, 5, 15) | Type: float32
+Y | Shape: (3561, 6) | Type: float32
+target_year | Shape: (3561,) | Type: int16
+Year range: 2005 - 2024
+train_mask | Shape: (3561,) | Type: bool
+val_mask | Shape: (3561,) | Type: bool
+test_mask | Shape: (3561,) | Type: bool
+feature_names | Shape: (15,) | Type: <U22
+Values: ['online_media_use', 'sm_campaign_use', 'sm_mobilisation_public', 'disinfo_government', 'disinfo_parties', 'disinfo_foreign', 'internet_users_pct', 'mobile_subs_per100', 'ln_gdp_pc', 'gdp_growth', 'ln_population', 'urban_pct', 'asinh_inflation', 'v2x_polyarchy', 'v2x_corr']
+target_names | Shape: (6,) | Type: <U18
+Values: ['polar_political', 'polar_society', 'party_hate_speech', 'disinfo_government', 'disinfo_parties', 'disinfo_foreign']
+iso3 | Shape: (3561,) | Type: <U3
+
+=====================================================================================
+ARRAY FILE: Step24_Extended_DiMTNet_Arrays.npz
+=====================================================================================
+X_raw | Shape: (3561, 5, 18) | Type: float64
+X_missing | Shape: (3561, 5, 18) | Type: float32
+X_scaled | Shape: (3561, 5, 18) | Type: float32
+X_neural | Shape: (3561, 5, 36) | Type: float32
+X_tabular | Shape: (3561, 180) | Type: float32
+Y_primary | Shape: (3561, 3) | Type: float64
+Y_auxiliary | Shape: (3561, 3) | Type: float64
+Y_previous | Shape: (3561, 3) | Type: float64
+Y_delta | Shape: (3561, 3) | Type: float64
+iso3 | Shape: (3561,) | Type: <U3
+target_year | Shape: (3561,) | Type: int64
+Year range: 2005 - 2024
+historical_years | Shape: (3561, 5) | Type: int64
+Year range: 2000 - 2023
+train_mask | Shape: (3561,) | Type: bool
+val_mask | Shape: (3561,) | Type: bool
+test_mask | Shape: (3561,) | Type: bool
+feature_names | Shape: (18,) | Type: <U25
+Values: ['online_media_use', 'sm_campaign_use', 'sm_mobilisation_public', 'disinfo_government', 'disinfo_parties', 'disinfo_foreign', 'internet_users_pct', 'mobile_subs_per100', 'ln_gdp_pc', 'gdp_growth', 'ln_population', 'urban_pct', 'asinh_inflation', 'v2x_polyarchy', 'v2x_corr', 'history_polar_political', 'history_polar_society', 'history_party_hate_speech']
+primary_names | Shape: (3,) | Type: <U17
+auxiliary_names | Shape: (3,) | Type: <U18
+training_median | Shape: (18,) | Type: float64
+training_mean | Shape: (18,) | Type: float64
+training_std | Shape: (18,) | Type: float64
+
+=====================================================================================
+METADATA: DiMTNet_temporal_split_metadata.csv
+=====================================================================================
+Dimensions: (3561, 7)
+Columns: ['sample_id', 'country', 'iso3', 'input_start_year', 'input_end_year', 'target_year', 'split']
+
+FIRST THREE ROWS
+ sample_id     country iso3  input_start_year  input_end_year  target_year    split
+         0 Afghanistan  AFG              2000            2004         2005 Training
+         1 Afghanistan  AFG              2001            2005         2006 Training
+         2 Afghanistan  AFG              2002            2006         2007 Training
+
+DEVELOPMENT SEQUENCES BY YEAR
+ target_year  Sequences
+        2005        177
+        2006        177
+        2007        177
+        2008        177
+        2009        177
+        2010        177
+        2011        177
+        2012        178
+        2013        178
+        2014        178
+        2015        178
+        2016        179
+        2017        179
+        2018        179
+        2019        179
+        2020        179
+        2021        179
+
+PROPOSED ROLLING-ORIGIN FOLDS
+ Fold  Train_start  Train_end  Validation_start  Validation_end  Training_N  Validation_N  Temporal_order_valid
+    1         2005       2009              2010            2012         885           532                  True
+    2         2005       2012              2013            2015        1417           534                  True
+    3         2005       2015              2016            2018        1951           537                  True
+    4         2005       2018              2019            2021        2488           537                  True
+
+=====================================================================================
+SOURCE SCRIPT: Step23_Autoregressive_Benchmarks.py
+=====================================================================================
+Total lines: 602
+
+FUNCTIONS AND CLASSES
+Lines 161-172: calculate_metrics
+
+PREPROCESSING AND MODEL INSTRUCTIONS
+0016 | panel = pd.read_csv(
+0022 | metadata = pd.read_csv(
+0028 | original = pd.read_csv(
+0032 | reference = pd.read_csv(
+
+=====================================================================================
+SOURCE SCRIPT: Step24_Historical_Features.py
+=====================================================================================
+Total lines: 582
+
+FUNCTIONS AND CLASSES
+
+PREPROCESSING AND MODEL INSTRUCTIONS
+0018 | panel = pd.read_csv(
+0024 | metadata = pd.read_csv(
+0028 | with np.load(
+0040 |     train_mask = source["train_mask"].astype(bool)
+0041 |     val_mask = source["val_mask"].astype(bool)
+0044 |     feature_names = source["feature_names"].astype(str)
+0045 |     target_names = source["target_names"].astype(str)
+0067 | for i, name in enumerate(feature_names, 1):
+0072 | for i, name in enumerate(target_names, 1):
+0087 | if set(primary).intersection(feature_names):
+0090 | if not set(primary + auxiliary).issubset(set(target_names)):
+0094 |     list(target_names).index(name)
+0099 |     list(target_names).index(name)
+0104 |     "Train": train_mask,
+0105 |     "Validation": val_mask,
+0110 |     train_mask.astype(int)
+0111 |     + val_mask.astype(int)
+0118 |     train_mask,
+0124 |     val_mask,
+0238 | history_years = np.zeros(
+0256 |     history_years[:, position] = historical_year
+0258 | if not (history_years < years[:, None]).all():
+0262 |     history_years[:, -1],
+0322 | history_missing = np.isnan(history).astype(float)
+0330 |     [M_original, history_missing],
+0334 | extended_names = list(feature_names) + [
+0335 |     "history_polar_political",
+0336 |     "history_polar_society",
+0337 |     "history_party_hate_speech"
+0342 | medians = np.nanmedian(
+0343 |     X_extended_raw[train_mask].reshape(-1, 18),
+0357 |     train_mask
+0404 | previous_results = pd.read_csv(
+0453 |         100 * M_extended[train_mask].mean(axis=(0, 1))
+0493 |     OUT / "Step24_Residual_Target_Distribution.csv",
+0505 | np.savez_compressed(
+0521 |     historical_years=history_years,
+0523 |     train_mask=train_mask,
+0524 |     val_mask=val_mask,
+0527 |     feature_names=np.array(extended_names),
+0564 | print("\nOriginal substantive features:", len(feature_names))
+
+=====================================================================================
+SOURCE SCRIPT: Step25_Matched_AR_Benchmarks.py
+=====================================================================================
+Total lines: 554
+
+FUNCTIONS AND CLASSES
+Lines 109-117: select_features
+Lines 119-128: metrics
+Lines 135-193: evaluate
+
+PREPROCESSING AND MODEL INSTRUCTIONS
+0022 | with np.load(
+0028 |     train = arrays["train_mask"].astype(bool)
+0029 |     val = arrays["val_mask"].astype(bool)
+0041 |     history_train = arrays["X_raw"][train, :, 15:18]
+0042 |     history_val = arrays["X_raw"][val, :, 15:18]
+0048 |     features = arrays["feature_names"].astype(str).tolist()
+0071 |     "history_polar_political",
+0072 |     "history_polar_society",
+0073 |     "history_party_hate_speech"
+0088 |     history_val[:, -1, :],
+0102 |     "F2_History_Controls":
+0213 |         xtr = history_train[:, -order:, j][:, ::-1]
+0214 |         xva = history_val[:, -order:, j][:, ::-1]
+0266 |             "Ridge": Ridge(
+0271 |             "RandomForest": RandomForestRegressor(
+0332 | reference = pd.read_csv(
+0396 |         controls = subset.loc["F2_History_Controls"]
+0402 |             "History_RMSE": history["Mean_RMSE"],
+0403 |             "History_controls_RMSE": controls["Mean_RMSE"],
+0406 |             "All_vs_history_gain_pct":
+
+=====================================================================================
+SOURCE SCRIPT: Step26_Residual_GRU.py
+=====================================================================================
+Total lines: 684
+
+FUNCTIONS AND CLASSES
+Lines 61-72: set_seed
+Lines 153-188: ResidualGRU
+Lines 190-206: evaluate
+Lines 208-218: predict
+
+PREPROCESSING AND MODEL INSTRUCTIONS
+0036 | SEEDS = [42, 123, 2024]
+0043 | MAX_EPOCHS = 100
+0044 | PATIENCE = 15
+0045 | AUX_WEIGHT = 0.25
+0074 | with np.load(SOURCE, allow_pickle=False) as a:
+0076 |     train = a["train_mask"].astype(bool)
+0077 |     val = a["val_mask"].astype(bool)
+0096 |     features = a["feature_names"].astype(str).tolist()
+0136 |     "M2_History_Controls": (
+0148 |     "M5_History_Controls_Aux": (
+0161 |             hidden_size=HIDDEN,
+0268 |             batch_size=BATCH,
+0284 |             weight_decay=1e-4
+0299 |         for epoch in range(1, MAX_EPOCHS + 1):
+0325 |                         AUX_WEIGHT * loss_aux
+0404 |             if waiting >= PATIENCE:
+0432 |             "hidden_size": HIDDEN,
+0438 |                 AUX_WEIGHT if auxiliary else 0.0,
+0555 | reference = pd.read_csv(
+0567 |     reference["Model"] == "Ridge_Residual_F2_History_Controls",
+0627 |     ("M2_History_Controls", "M5_History_Controls_Aux"),
+0628 |     ("M2_History_Controls", "M3_All_NoAux"),
+0629 |     ("M1_History", "M2_History_Controls")
+
+=====================================================================================
+ANALYTICAL PANEL VERIFICATION
+=====================================================================================
+Development panel dimensions: (3920, 72)
+Countries: 179
+Years: 2000 - 2021
+Duplicate country-years: 0
+Available variables: 18
+Missing variables: []
+
+DEVELOPMENT VARIABLE MISSINGNESS
+polar_political             0
+polar_society               0
+party_hate_speech           0
+online_media_use            0
+sm_campaign_use             0
+sm_mobilisation_public      0
+disinfo_government          0
+disinfo_parties             0
+disinfo_foreign             0
+internet_users_pct        199
+mobile_subs_per100        121
+gdp_pc_const              143
+gdp_growth                146
+population                 81
+urban_pct                  81
+inflation                 337
+v2x_polyarchy               0
+v2x_corr                    6
+
+==========================================================================================
+STEP 32A COMPLETED
+Models trained: 0
+Test performance evaluated: NO
+==========================================================================================

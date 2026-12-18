@@ -1,0 +1,74 @@
+===========================================================================
+STEP 12: ORIGINAL VARIABLE AND INDEX CONSTRUCTION
+===========================================================================
+Source: E:\Haque-Dissertation\build_panel.py
+Total source lines: 214
+Selected lines: 58
+
+---------------------------------------------------------------------------
+0037 | 
+0038 | VDEM_VARS = [
+0039 |     # --- Outcome block A: political polarization
+0040 |     "v2cacamps", "v2smpolsoc", "v2smpolhate",
+0041 |     # --- Digital platform environment (DSP)
+0042 |     "v2smonex", "v2smonper", "v2smmefra", "v2smcamp", "v2smorgavgact", "v2smorgelitact",
+0043 |     "v2smorgviol", "v2smgovdom", "v2smpardom", "v2smfordom", "v2smforads",
+0044 |     "v2smgovfilprc", "v2smgovsmcenprc", "v2smgovshut", "v2smarrest",
+0045 |     "v2smregcon", "v2smprivcon", "v2smregcap", "v2smgovcapsec", "v2smpolcap",
+0046 |     # --- Political controls
+0047 |     "v2x_polyarchy", "v2x_libdem", "v2x_freexp_altinf", "v2x_regime", "v2x_corr",
+
+---------------------------------------------------------------------------
+0051 | # Direction-harmonised versions: higher value = MORE of the named concept.
+0052 | # (V-Dem DSP items are mostly coded so that higher = "better"/less of the problem.)
+0053 | HARMONISED = {
+0054 |     "polar_political":        ("v2cacamps", +1),
+0055 |     "polar_society":          ("v2smpolsoc", -1),
+0056 |     "party_hate_speech":      ("v2smpolhate", -1),
+0057 |     "online_media_use":       ("v2smonex", +1),
+0058 |     "online_media_fraction":  ("v2smmefra", -1),
+0059 |     "online_media_pluralism": ("v2smonper", +1),
+0060 |     "sm_campaign_use":        ("v2smcamp", +1),
+0061 |     "sm_mobilisation_public": ("v2smorgavgact", +1),
+0062 |     "sm_mobilisation_elite":  ("v2smorgelitact", +1),
+0063 |     "sm_violence_org":        ("v2smorgviol", -1),
+0064 |     "disinfo_government":     ("v2smgovdom", -1),
+0065 |     "disinfo_parties":        ("v2smpardom", -1),
+0066 |     "disinfo_foreign":        ("v2smfordom", -1),
+0067 |     "internet_filtering":     ("v2smgovfilprc", -1),
+0068 |     "sm_censorship":          ("v2smgovsmcenprc", -1),
+0069 |     "internet_shutdowns":     ("v2smgovshut", -1),
+0070 | }
+
+---------------------------------------------------------------------------
+0117 |     for new, (src, sign) in HARMONISED.items():
+0118 |         v[new] = sign * v[src]
+0119 |     # Optional constructed index of platform intensity (mean of z-scores)
+0120 |     comp = ["online_media_use", "sm_campaign_use", "sm_mobilisation_public"]
+0121 |     z = (v[comp] - v[comp].mean()) / v[comp].std()
+0122 |     v["platform_intensity_idx"] = z.mean(axis=1, skipna=False)
+0123 |     return v, cb
+0124 | 
+0125 | 
+0126 | def wb_get(url, params):
+
+---------------------------------------------------------------------------
+0154 |     rows = []
+0155 |     for k, v in ID_VARS.items():
+0156 |         rows.append(("Identifier", v, k, "V-Dem", "", ""))
+0157 |     polar = {"v2cacamps", "v2smpolsoc", "v2smpolhate"}
+0158 |     for c in VDEM_VARS:
+0159 |         name = cb.loc[c, "name"].strip() if c in cb.index else c
+0160 |         q = str(cb.loc[c, "question"]).strip() if c in cb.index else ""
+0161 |         resp = str(cb.loc[c, "responses"]).replace("\n", " ").strip() if c in cb.index else ""
+
+---------------------------------------------------------------------------
+0166 |         block = "Polarization (outcome)" if new.startswith(("polar", "party")) else "Digital platform environment (DSP)"
+0167 |         rows.append((block, new, f"Harmonised {src}", "Derived",
+0168 |                      f"{'+' if sign > 0 else '-'}1 x {src}", "Higher = MORE of the named concept"))
+0169 |     rows.append(("Treatment (constructed)", "platform_intensity_idx",
+0170 |                  "Mean z-score of online_media_use, sm_campaign_use, sm_mobilisation_public",
+0171 |                  "Derived", "Constructed for this project; not an official V-Dem index", "Higher = more intensive platform use"))
+0172 |     if with_wdi:
+0173 |         for code, (name, label) in WDI.items():
+0174 |             rows.append(("World Bank WDI", name, label, f"WDI {code}", "", ""))

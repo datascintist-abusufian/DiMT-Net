@@ -1,0 +1,5 @@
+Fold,Internal_train_start,Internal_train_end,Internal_training_N,Stopping_year,Stopping_N,Complete_refit_N,Outer_validation_start,Outer_validation_end,Outer_validation_N,Temporal_order
+1,2005,2008,708,2009,177,885,2010,2012,532,True
+2,2005,2011,1239,2012,178,1417,2013,2015,534,True
+3,2005,2014,1773,2015,178,1951,2016,2018,537,True
+4,2005,2017,2309,2018,179,2488,2019,2021,537,True

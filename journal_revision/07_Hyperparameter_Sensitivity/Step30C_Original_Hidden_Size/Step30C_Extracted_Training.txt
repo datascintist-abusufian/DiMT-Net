@@ -1,0 +1,239 @@
+
+print("\n" + "=" * 75)
+print("TRAINING SEED:", seed)
+print("=" * 75, flush=True)
+
+set_seed(seed)
+
+start = time.time()
+
+generator = torch.Generator()
+generator.manual_seed(seed)
+
+loader = DataLoader(
+    TensorDataset(
+        X_train_tensor,
+        Y_train_tensor
+    ),
+    batch_size=BATCH_SIZE,
+    shuffle=True,
+    generator=generator
+)
+
+model = FinalDiMTNet(
+    input_dim=X_train_np.shape[2],
+    hidden_dim=HIDDEN_DIM,
+    num_layers=NUM_LAYERS,
+    dropout=DROPOUT,
+    attention_dim=ATTENTION_DIM,
+    use_attention=False
+).to(DEVICE)
+
+optimizer = torch.optim.AdamW(
+    model.parameters(),
+    lr=LEARNING_RATE,
+    weight_decay=WEIGHT_DECAY
+)
+
+total_parameters = sum(
+    p.numel() for p in model.parameters()
+)
+
+active_parameters = sum(
+    p.numel()
+    for name, p in model.named_parameters()
+    if not name.startswith("attention_")
+)
+
+best_rmse = np.inf
+best_epoch = 0
+best_state = None
+patience_counter = 0
+
+for epoch in range(1, MAX_EPOCHS + 1):
+
+    model.train()
+
+    total_loss = 0.0
+
+    for xb, yb_all in loader:
+
+        xb = xb.to(DEVICE)
+        yb_all = yb_all.to(DEVICE)
+
+        y_primary = yb_all[:, primary_idx]
+        y_aux = yb_all[:, aux_idx]
+
+        optimizer.zero_grad()
+
+        pred_primary, pred_aux = model(xb)
+
+        primary_loss = criterion(
+            pred_primary,
+            y_primary
+        )
+
+        auxiliary_loss = criterion(
+            pred_aux,
+            y_aux
+        )
+
+        loss = (
+            primary_loss +
+            AUX_WEIGHT * auxiliary_loss
+        )
+
+        if not torch.isfinite(loss):
+            raise ValueError("Non-finite training loss.")
+
+        loss.backward()
+
+        torch.nn.utils.clip_grad_norm_(
+            model.parameters(),
+            max_norm=1.0
+        )
+
+        optimizer.step()
+
+        total_loss += loss.item() * len(xb)
+
+    model.eval()
+
+    with torch.no_grad():
+
+        pred_scaled, _ = model(X_val_tensor)
+
+        pred_raw = inverse_primary(
+            pred_scaled.cpu().numpy()
+        )
+
+    rmses = []
+
+    for j in range(3):
+
+        rmse = np.sqrt(
+            mean_squared_error(
+                Y_val_primary_raw[:, j],
+                pred_raw[:, j]
+            )
+        )
+
+        rmses.append(rmse)
+
+    mean_rmse = float(np.mean(rmses))
+
+    curves.append({
+        "Seed": seed,
+        "Epoch": epoch,
+        "Training_loss": total_loss / len(loader.dataset),
+        "Validation_RMSE": mean_rmse
+    })
+
+    if mean_rmse < best_rmse - 1e-5:
+
+        best_rmse = mean_rmse
+        best_epoch = epoch
+
+        best_state = copy.deepcopy(
+            model.state_dict()
+        )
+
+        patience_counter = 0
+
+    else:
+        patience_counter += 1
+
+    if epoch == 1 or epoch % 25 == 0:
+
+        print(
+            f"Epoch {epoch:03d} | "
+            f"Validation RMSE {mean_rmse:.7f} | "
+            f"Best {best_rmse:.7f}",
+            flush=True
+        )
+
+    if patience_counter >= PATIENCE:
+        break
+
+if best_state is None:
+    raise ValueError("Training produced no checkpoint.")
+
+model.load_state_dict(best_state)
+model.eval()
+
+with torch.no_grad():
+
+    pred_scaled, _ = model(X_val_tensor)
+
+    pred_raw = inverse_primary(
+        pred_scaled.cpu().numpy()
+    )
+
+    train_scaled, _ = model(
+        X_train_tensor.to(DEVICE)
+    )
+
+    train_raw = inverse_primary(
+        train_scaled.cpu().numpy()
+    )
+
+maes = []
+rmses = []
+r2s = []
+training_rmses = []
+
+for j, target in enumerate(primary_names):
+
+    mae = mean_absolute_error(
+        Y_val_primary_raw[:, j],
+        pred_raw[:, j]
+    )
+
+    rmse = np.sqrt(
+        mean_squared_error(
+            Y_val_primary_raw[:, j],
+            pred_raw[:, j]
+        )
+    )
+
+    r2 = r2_score(
+        Y_val_primary_raw[:, j],
+        pred_raw[:, j]
+    )
+
+    training_rmse = np.sqrt(
+        mean_squared_error(
+            Y_train_primary_raw[:, j],
+            train_raw[:, j]
+        )
+    )
+
+    maes.append(mae)
+    rmses.append(rmse)
+    r2s.append(r2)
+    training_rmses.append(training_rmse)
+
+    target_records.append({
+        "Seed": seed,
+        "Target": target,
+        "MAE": mae,
+        "RMSE": rmse,
+        "R2": r2,
+        "Training_RMSE": training_rmse
+    })
+
+    predictions.append(
+        pd.DataFrame({
+            "Seed": seed,
+            "Target": target,
+            "Validation_position":
+                np.arange(len(pred_raw)),
+            "Actual": Y_val_primary_raw[:, j],
+            "Predicted": pred_raw[:, j]
+        })
+    )
+
+observed_rmse = float(np.mean(rmses))
+observed_mae = float(np.mean(maes))
+observed_r2 = float(np.mean(r2s))
+

@@ -1,0 +1,9949 @@
+
+=====================================================================================
+NOTEBOOK: Haque_Dissertation_Analysis-2.ipynb
+CELL: 4
+=====================================================================================
+# ============================================================
+# DiMT-Net - STEP 5
+# Benchmark 1: Multi-output Ridge Regression
+# Tune on validation only - test remains untouched
+# ============================================================
+
+import numpy as np
+import pandas as pd
+import joblib
+
+from sklearn.linear_model import Ridge
+from sklearn.metrics import (
+    mean_absolute_error,
+    mean_squared_error,
+    r2_score
+)
+
+# ------------------------------------------------------------
+# Load model-ready arrays
+# ------------------------------------------------------------
+
+processed_path = (
+    AI_SPLIT_DIR /
+    "DiMTNet_model_ready_arrays.npz"
+)
+
+data = np.load(
+    processed_path,
+    allow_pickle=True
+)
+
+X_train = data["X_tabular_train"]
+X_val = data["X_tabular_val"]
+
+y_train_scaled = data["Y_primary_scaled_train"]
+y_val_scaled = data["Y_primary_scaled_val"]
+
+y_train_raw = data["Y_primary_raw_train"]
+y_val_raw = data["Y_primary_raw_val"]
+
+target_mean_all = data["target_mean"]
+target_std_all = data["target_std"]
+
+primary_idx = data["primary_target_indices"]
+
+primary_target_mean = target_mean_all[primary_idx]
+primary_target_std = target_std_all[primary_idx]
+
+primary_names = np.array(PRIMARY_TARGETS)
+
+# ------------------------------------------------------------
+# Helper: convert predictions back to original target scale
+# ------------------------------------------------------------
+
+def inverse_primary_targets(y_scaled):
+    return (
+        y_scaled * primary_target_std[None, :]
+        + primary_target_mean[None, :]
+    )
+
+# ------------------------------------------------------------
+# Hyperparameter grid
+# ------------------------------------------------------------
+
+alpha_grid = [
+    0.001,
+    0.01,
+    0.1,
+    1.0,
+    10.0,
+    100.0,
+    1000.0
+]
+
+tuning_rows = []
+models = {}
+
+print("=" * 90)
+print("RIDGE REGRESSION HYPERPARAMETER TUNING")
+print("=" * 90)
+
+for alpha in alpha_grid:
+
+    model = Ridge(
+        alpha=alpha,
+        fit_intercept=True
+    )
+
+    model.fit(
+        X_train,
+        y_train_scaled
+    )
+
+    pred_val_scaled = model.predict(X_val)
+
+    pred_val_raw = inverse_primary_targets(
+        pred_val_scaled
+    )
+
+    per_target_rmse = []
+
+    row = {
+        "alpha": alpha
+    }
+
+    for j, target in enumerate(primary_names):
+
+        rmse = np.sqrt(
+            mean_squared_error(
+                y_val_raw[:, j],
+                pred_val_raw[:, j]
+            )
+        )
+
+        mae = mean_absolute_error(
+            y_val_raw[:, j],
+            pred_val_raw[:, j]
+        )
+
+        r2 = r2_score(
+            y_val_raw[:, j],
+            pred_val_raw[:, j]
+        )
+
+        row[f"{target}_RMSE"] = rmse
+        row[f"{target}_MAE"] = mae
+        row[f"{target}_R2"] = r2
+
+        per_target_rmse.append(rmse)
+
+    row["Mean_RMSE"] = np.mean(
+        per_target_rmse
+    )
+
+    tuning_rows.append(row)
+    models[alpha] = model
+
+# ------------------------------------------------------------
+# Tuning table
+# ------------------------------------------------------------
+
+ridge_tuning = pd.DataFrame(
+    tuning_rows
+).sort_values(
+    "Mean_RMSE"
+).reset_index(drop=True)
+
+best_alpha = float(
+    ridge_tuning.loc[0, "alpha"]
+)
+
+best_model = models[best_alpha]
+
+print(
+    ridge_tuning.round(4).to_string(
+        index=False
+    )
+)
+
+print("\n" + "=" * 90)
+print("SELECTED RIDGE MODEL")
+print("=" * 90)
+
+print("Best alpha:", best_alpha)
+print(
+    "Best mean validation RMSE:",
+    round(
+        ridge_tuning.loc[0, "Mean_RMSE"],
+        4
+    )
+)
+
+# ------------------------------------------------------------
+# Detailed validation performance for selected model
+# ------------------------------------------------------------
+
+best_val_scaled = best_model.predict(
+    X_val
+)
+
+best_val_raw = inverse_primary_targets(
+    best_val_scaled
+)
+
+validation_rows = []
+
+for j, target in enumerate(primary_names):
+
+    mae = mean_absolute_error(
+        y_val_raw[:, j],
+        best_val_raw[:, j]
+    )
+
+    rmse = np.sqrt(
+        mean_squared_error(
+            y_val_raw[:, j],
+            best_val_raw[:, j]
+        )
+    )
+
+    r2 = r2_score(
+        y_val_raw[:, j],
+        best_val_raw[:, j]
+    )
+
+    validation_rows.append({
+        "Model": "Ridge Regression",
+        "Target": target,
+        "MAE": mae,
+        "RMSE": rmse,
+        "R2": r2
+    })
+
+ridge_validation = pd.DataFrame(
+    validation_rows
+)
+
+print("\n" + "=" * 90)
+print("RIDGE VALIDATION PERFORMANCE")
+print("=" * 90)
+
+print(
+    ridge_validation.round(4).to_string(
+        index=False
+    )
+)
+
+print("\nMean validation metrics:")
+
+print(
+    "MAE :",
+    round(
+        ridge_validation["MAE"].mean(),
+        4
+    )
+)
+
+print(
+    "RMSE:",
+    round(
+        ridge_validation["RMSE"].mean(),
+        4
+    )
+)
+
+print(
+    "R²  :",
+    round(
+        ridge_validation["R2"].mean(),
+        4
+    )
+)
+
+# ------------------------------------------------------------
+# Save tuning results and selected model
+# ------------------------------------------------------------
+
+tuning_path = (
+    AI_TABLE_DIR /
+    "Benchmark01_Ridge_validation_tuning.csv"
+)
+
+validation_path = (
+    AI_TABLE_DIR /
+    "Benchmark01_Ridge_validation_metrics.csv"
+)
+
+model_path = (
+    AI_MODEL_DIR /
+    "Benchmark01_Ridge_best.joblib"
+)
+
+ridge_tuning.to_csv(
+    tuning_path,
+    index=False
+)
+
+ridge_validation.to_csv(
+    validation_path,
+    index=False
+)
+
+joblib.dump(
+    {
+        "model": best_model,
+        "best_alpha": best_alpha,
+        "primary_targets": list(primary_names),
+        "input_type": "5-year flattened temporal sequence",
+        "n_predictors": X_train.shape[1],
+        "test_set_used": False
+    },
+    model_path
+)
+
+print("\n" + "=" * 90)
+print("SAVED OUTPUTS")
+print("=" * 90)
+
+print(tuning_path)
+print(validation_path)
+print(model_path)
+
+print("\nIMPORTANT: 2022-2024 TEST SET HAS NOT BEEN EVALUATED.")
+print("\nSTEP 5 COMPLETE")
+
+
+=====================================================================================
+NOTEBOOK: Haque_Dissertation_Analysis-2.ipynb
+CELL: 5
+=====================================================================================
+# ============================================================
+# DiMT-Net - STEP 6
+# Benchmark 2: Multi-output Random Forest
+# Validation-only tuning - test set remains untouched
+# ============================================================
+
+import numpy as np
+import pandas as pd
+import joblib
+import time
+
+from itertools import product
+
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.metrics import (
+    mean_absolute_error,
+    mean_squared_error,
+    r2_score
+)
+
+# ------------------------------------------------------------
+# Reload model-ready arrays
+# ------------------------------------------------------------
+
+processed_path = (
+    AI_SPLIT_DIR /
+    "DiMTNet_model_ready_arrays.npz"
+)
+
+data = np.load(
+    processed_path,
+    allow_pickle=True
+)
+
+X_train = data["X_tabular_train"]
+X_val = data["X_tabular_val"]
+
+y_train_scaled = data["Y_primary_scaled_train"]
+y_val_raw = data["Y_primary_raw_val"]
+
+target_mean_all = data["target_mean"]
+target_std_all = data["target_std"]
+
+primary_idx = data["primary_target_indices"]
+
+primary_target_mean = target_mean_all[primary_idx]
+primary_target_std = target_std_all[primary_idx]
+
+primary_names = np.array(PRIMARY_TARGETS)
+
+# ------------------------------------------------------------
+# Helper: inverse-transform predictions
+# ------------------------------------------------------------
+
+def inverse_primary_targets(y_scaled):
+    return (
+        y_scaled * primary_target_std[None, :]
+        + primary_target_mean[None, :]
+    )
+
+# ------------------------------------------------------------
+# Hyperparameter grid
+#
+# Deliberately moderate because dataset is only ~2,500
+# training sequences.
+# ------------------------------------------------------------
+
+n_estimators_grid = [300]
+
+max_depth_grid = [
+    8,
+    12,
+    None
+]
+
+min_samples_leaf_grid = [
+    1,
+    3,
+    5
+]
+
+max_features_grid = [
+    "sqrt",
+    0.5
+]
+
+parameter_combinations = list(
+    product(
+        n_estimators_grid,
+        max_depth_grid,
+        min_samples_leaf_grid,
+        max_features_grid
+    )
+)
+
+print("=" * 95)
+print("RANDOM FOREST HYPERPARAMETER TUNING")
+print("=" * 95)
+
+print(
+    "Number of configurations:",
+    len(parameter_combinations)
+)
+
+print(
+    "Training samples:",
+    X_train.shape[0]
+)
+
+print(
+    "Predictors:",
+    X_train.shape[1]
+)
+
+# ------------------------------------------------------------
+# Tune models
+# ------------------------------------------------------------
+
+tuning_rows = []
+best_model = None
+best_mean_rmse = np.inf
+best_params = None
+
+start_total = time.time()
+
+for run_id, (
+    n_estimators,
+    max_depth,
+    min_samples_leaf,
+    max_features
+) in enumerate(
+    parameter_combinations,
+    start=1
+):
+
+    start_run = time.time()
+
+    model = RandomForestRegressor(
+        n_estimators=n_estimators,
+        max_depth=max_depth,
+        min_samples_leaf=min_samples_leaf,
+        max_features=max_features,
+        random_state=42,
+        n_jobs=-1
+    )
+
+    model.fit(
+        X_train,
+        y_train_scaled
+    )
+
+    pred_val_scaled = model.predict(
+        X_val
+    )
+
+    pred_val_raw = inverse_primary_targets(
+        pred_val_scaled
+    )
+
+    row = {
+        "run": run_id,
+        "n_estimators": n_estimators,
+        "max_depth": (
+            "None"
+            if max_depth is None
+            else max_depth
+        ),
+        "min_samples_leaf": min_samples_leaf,
+        "max_features": max_features
+    }
+
+    target_rmses = []
+
+    for j, target in enumerate(primary_names):
+
+        mae = mean_absolute_error(
+            y_val_raw[:, j],
+            pred_val_raw[:, j]
+        )
+
+        rmse = np.sqrt(
+            mean_squared_error(
+                y_val_raw[:, j],
+                pred_val_raw[:, j]
+            )
+        )
+
+        r2 = r2_score(
+            y_val_raw[:, j],
+            pred_val_raw[:, j]
+        )
+
+        row[f"{target}_MAE"] = mae
+        row[f"{target}_RMSE"] = rmse
+        row[f"{target}_R2"] = r2
+
+        target_rmses.append(rmse)
+
+    row["Mean_RMSE"] = np.mean(
+        target_rmses
+    )
+
+    row["Runtime_seconds"] = (
+        time.time() - start_run
+    )
+
+    tuning_rows.append(row)
+
+    if row["Mean_RMSE"] < best_mean_rmse:
+
+        best_mean_rmse = row["Mean_RMSE"]
+
+        best_model = model
+
+        best_params = {
+            "n_estimators": n_estimators,
+            "max_depth": max_depth,
+            "min_samples_leaf": min_samples_leaf,
+            "max_features": max_features
+        }
+
+    print(
+        f"Run {run_id:02d}/{len(parameter_combinations)} "
+        f"| depth={max_depth} "
+        f"| leaf={min_samples_leaf} "
+        f"| features={max_features} "
+        f"| Mean RMSE={row['Mean_RMSE']:.4f}"
+    )
+
+# ------------------------------------------------------------
+# Tuning table
+# ------------------------------------------------------------
+
+rf_tuning = (
+    pd.DataFrame(tuning_rows)
+    .sort_values("Mean_RMSE")
+    .reset_index(drop=True)
+)
+
+print("\n" + "=" * 95)
+print("RANDOM FOREST TUNING RESULTS")
+print("=" * 95)
+
+display_columns = [
+    "run",
+    "n_estimators",
+    "max_depth",
+    "min_samples_leaf",
+    "max_features",
+    "Mean_RMSE"
+]
+
+print(
+    rf_tuning[
+        display_columns
+    ]
+    .round(4)
+    .to_string(index=False)
+)
+
+# ------------------------------------------------------------
+# Selected model
+# ------------------------------------------------------------
+
+print("\n" + "=" * 95)
+print("SELECTED RANDOM FOREST")
+print("=" * 95)
+
+print(
+    "Best parameters:",
+    best_params
+)
+
+print(
+    "Best mean validation RMSE:",
+    round(
+        best_mean_rmse,
+        4
+    )
+)
+
+# ------------------------------------------------------------
+# Detailed selected-model validation results
+# ------------------------------------------------------------
+
+best_val_scaled = best_model.predict(
+    X_val
+)
+
+best_val_raw = inverse_primary_targets(
+    best_val_scaled
+)
+
+validation_rows = []
+
+for j, target in enumerate(primary_names):
+
+    mae = mean_absolute_error(
+        y_val_raw[:, j],
+        best_val_raw[:, j]
+    )
+
+    rmse = np.sqrt(
+        mean_squared_error(
+            y_val_raw[:, j],
+            best_val_raw[:, j]
+        )
+    )
+
+    r2 = r2_score(
+        y_val_raw[:, j],
+        best_val_raw[:, j]
+    )
+
+    validation_rows.append({
+        "Model": "Random Forest",
+        "Target": target,
+        "MAE": mae,
+        "RMSE": rmse,
+        "R2": r2
+    })
+
+rf_validation = pd.DataFrame(
+    validation_rows
+)
+
+print("\n" + "=" * 95)
+print("RANDOM FOREST VALIDATION PERFORMANCE")
+print("=" * 95)
+
+print(
+    rf_validation
+    .round(4)
+    .to_string(index=False)
+)
+
+print("\nMean validation metrics:")
+
+print(
+    "MAE :",
+    round(
+        rf_validation["MAE"].mean(),
+        4
+    )
+)
+
+print(
+    "RMSE:",
+    round(
+        rf_validation["RMSE"].mean(),
+        4
+    )
+)
+
+print(
+    "R²  :",
+    round(
+        rf_validation["R2"].mean(),
+        4
+    )
+)
+
+print(
+    "Total tuning time (seconds):",
+    round(
+        time.time() - start_total,
+        2
+    )
+)
+
+# ------------------------------------------------------------
+# Save outputs
+# ------------------------------------------------------------
+
+tuning_path = (
+    AI_TABLE_DIR /
+    "Benchmark02_RandomForest_validation_tuning.csv"
+)
+
+validation_path = (
+    AI_TABLE_DIR /
+    "Benchmark02_RandomForest_validation_metrics.csv"
+)
+
+model_path = (
+    AI_MODEL_DIR /
+    "Benchmark02_RandomForest_best.joblib"
+)
+
+rf_tuning.to_csv(
+    tuning_path,
+    index=False
+)
+
+rf_validation.to_csv(
+    validation_path,
+    index=False
+)
+
+joblib.dump(
+    {
+        "model": best_model,
+        "best_params": best_params,
+        "primary_targets": list(primary_names),
+        "input_type":
+            "5-year flattened temporal sequence",
+        "n_predictors": X_train.shape[1],
+        "test_set_used": False,
+        "random_state": 42
+    },
+    model_path
+)
+
+print("\n" + "=" * 95)
+print("SAVED OUTPUTS")
+print("=" * 95)
+
+print(tuning_path)
+print(validation_path)
+print(model_path)
+
+print(
+    "\nIMPORTANT: 2022-2024 TEST SET "
+    "HAS NOT BEEN EVALUATED."
+)
+
+print("\nSTEP 6 COMPLETE")
+
+
+=====================================================================================
+NOTEBOOK: Haque_Dissertation_Analysis-2.ipynb
+CELL: 6
+=====================================================================================
+# ============================================================
+# DiMT-Net - STEP 7
+# Benchmark 3: HistGradientBoosting
+# Validation-only tuning - test remains untouched
+# ============================================================
+
+import numpy as np
+import pandas as pd
+import joblib
+import time
+
+from itertools import product
+
+from sklearn.ensemble import HistGradientBoostingRegressor
+from sklearn.multioutput import MultiOutputRegressor
+from sklearn.metrics import (
+    mean_absolute_error,
+    mean_squared_error,
+    r2_score
+)
+
+# ------------------------------------------------------------
+# Load model-ready data
+# ------------------------------------------------------------
+
+processed_path = (
+    AI_SPLIT_DIR /
+    "DiMTNet_model_ready_arrays.npz"
+)
+
+data = np.load(
+    processed_path,
+    allow_pickle=True
+)
+
+X_train = data["X_tabular_train"]
+X_val = data["X_tabular_val"]
+
+y_train_scaled = data["Y_primary_scaled_train"]
+y_val_raw = data["Y_primary_raw_val"]
+
+target_mean_all = data["target_mean"]
+target_std_all = data["target_std"]
+
+primary_idx = data["primary_target_indices"]
+
+primary_target_mean = target_mean_all[primary_idx]
+primary_target_std = target_std_all[primary_idx]
+
+primary_names = np.array(PRIMARY_TARGETS)
+
+# ------------------------------------------------------------
+# Inverse scaling
+# ------------------------------------------------------------
+
+def inverse_primary_targets(y_scaled):
+    return (
+        y_scaled * primary_target_std[None, :]
+        + primary_target_mean[None, :]
+    )
+
+# ------------------------------------------------------------
+# Hyperparameter grid
+# ------------------------------------------------------------
+
+learning_rate_grid = [
+    0.03,
+    0.05,
+    0.10
+]
+
+max_leaf_nodes_grid = [
+    15,
+    31
+]
+
+l2_grid = [
+    0.0,
+    1.0
+]
+
+parameter_combinations = list(
+    product(
+        learning_rate_grid,
+        max_leaf_nodes_grid,
+        l2_grid
+    )
+)
+
+print("=" * 95)
+print("HISTGRADIENTBOOSTING HYPERPARAMETER TUNING")
+print("=" * 95)
+
+print(
+    "Number of configurations:",
+    len(parameter_combinations)
+)
+
+print(
+    "Training samples:",
+    X_train.shape[0]
+)
+
+print(
+    "Predictors:",
+    X_train.shape[1]
+)
+
+# ------------------------------------------------------------
+# Tune
+# ------------------------------------------------------------
+
+tuning_rows = []
+
+best_model = None
+best_params = None
+best_mean_rmse = np.inf
+
+start_total = time.time()
+
+for run_id, (
+    learning_rate,
+    max_leaf_nodes,
+    l2_regularization
+) in enumerate(
+    parameter_combinations,
+    start=1
+):
+
+    start_run = time.time()
+
+    base_model = HistGradientBoostingRegressor(
+        learning_rate=learning_rate,
+        max_iter=300,
+        max_leaf_nodes=max_leaf_nodes,
+        l2_regularization=l2_regularization,
+        min_samples_leaf=20,
+        early_stopping=False,
+        random_state=42
+    )
+
+    model = MultiOutputRegressor(
+        base_model,
+        n_jobs=-1
+    )
+
+    model.fit(
+        X_train,
+        y_train_scaled
+    )
+
+    pred_val_scaled = model.predict(
+        X_val
+    )
+
+    pred_val_raw = inverse_primary_targets(
+        pred_val_scaled
+    )
+
+    row = {
+        "run": run_id,
+        "learning_rate": learning_rate,
+        "max_iter": 300,
+        "max_leaf_nodes": max_leaf_nodes,
+        "min_samples_leaf": 20,
+        "l2_regularization": l2_regularization
+    }
+
+    target_rmses = []
+
+    for j, target in enumerate(primary_names):
+
+        mae = mean_absolute_error(
+            y_val_raw[:, j],
+            pred_val_raw[:, j]
+        )
+
+        rmse = np.sqrt(
+            mean_squared_error(
+                y_val_raw[:, j],
+                pred_val_raw[:, j]
+            )
+        )
+
+        r2 = r2_score(
+            y_val_raw[:, j],
+            pred_val_raw[:, j]
+        )
+
+        row[f"{target}_MAE"] = mae
+        row[f"{target}_RMSE"] = rmse
+        row[f"{target}_R2"] = r2
+
+        target_rmses.append(rmse)
+
+    row["Mean_RMSE"] = np.mean(
+        target_rmses
+    )
+
+    row["Runtime_seconds"] = (
+        time.time() - start_run
+    )
+
+    tuning_rows.append(row)
+
+    if row["Mean_RMSE"] < best_mean_rmse:
+
+        best_mean_rmse = row["Mean_RMSE"]
+
+        best_model = model
+
+        best_params = {
+            "learning_rate": learning_rate,
+            "max_iter": 300,
+            "max_leaf_nodes": max_leaf_nodes,
+            "min_samples_leaf": 20,
+            "l2_regularization": l2_regularization
+        }
+
+    print(
+        f"Run {run_id:02d}/{len(parameter_combinations)} "
+        f"| lr={learning_rate} "
+        f"| leaves={max_leaf_nodes} "
+        f"| l2={l2_regularization} "
+        f"| Mean RMSE={row['Mean_RMSE']:.4f}"
+    )
+
+# ------------------------------------------------------------
+# Tuning table
+# ------------------------------------------------------------
+
+hgb_tuning = (
+    pd.DataFrame(tuning_rows)
+    .sort_values("Mean_RMSE")
+    .reset_index(drop=True)
+)
+
+print("\n" + "=" * 95)
+print("HISTGRADIENTBOOSTING TUNING RESULTS")
+print("=" * 95)
+
+display_columns = [
+    "run",
+    "learning_rate",
+    "max_leaf_nodes",
+    "l2_regularization",
+    "Mean_RMSE"
+]
+
+print(
+    hgb_tuning[
+        display_columns
+    ]
+    .round(4)
+    .to_string(index=False)
+)
+
+# ------------------------------------------------------------
+# Selected model
+# ------------------------------------------------------------
+
+print("\n" + "=" * 95)
+print("SELECTED HISTGRADIENTBOOSTING")
+print("=" * 95)
+
+print(
+    "Best parameters:",
+    best_params
+)
+
+print(
+    "Best mean validation RMSE:",
+    round(
+        best_mean_rmse,
+        4
+    )
+)
+
+# ------------------------------------------------------------
+# Detailed validation performance
+# ------------------------------------------------------------
+
+best_val_scaled = best_model.predict(
+    X_val
+)
+
+best_val_raw = inverse_primary_targets(
+    best_val_scaled
+)
+
+validation_rows = []
+
+for j, target in enumerate(primary_names):
+
+    mae = mean_absolute_error(
+        y_val_raw[:, j],
+        best_val_raw[:, j]
+    )
+
+    rmse = np.sqrt(
+        mean_squared_error(
+            y_val_raw[:, j],
+            best_val_raw[:, j]
+        )
+    )
+
+    r2 = r2_score(
+        y_val_raw[:, j],
+        best_val_raw[:, j]
+    )
+
+    validation_rows.append({
+        "Model": "HistGradientBoosting",
+        "Target": target,
+        "MAE": mae,
+        "RMSE": rmse,
+        "R2": r2
+    })
+
+hgb_validation = pd.DataFrame(
+    validation_rows
+)
+
+print("\n" + "=" * 95)
+print("HISTGRADIENTBOOSTING VALIDATION PERFORMANCE")
+print("=" * 95)
+
+print(
+    hgb_validation
+    .round(4)
+    .to_string(index=False)
+)
+
+print("\nMean validation metrics:")
+
+print(
+    "MAE :",
+    round(
+        hgb_validation["MAE"].mean(),
+        4
+    )
+)
+
+print(
+    "RMSE:",
+    round(
+        hgb_validation["RMSE"].mean(),
+        4
+    )
+)
+
+print(
+    "R²  :",
+    round(
+        hgb_validation["R2"].mean(),
+        4
+    )
+)
+
+print(
+    "Total tuning time (seconds):",
+    round(
+        time.time() - start_total,
+        2
+    )
+)
+
+# ------------------------------------------------------------
+# Save
+# ------------------------------------------------------------
+
+tuning_path = (
+    AI_TABLE_DIR /
+    "Benchmark03_HistGradientBoosting_validation_tuning.csv"
+)
+
+validation_path = (
+    AI_TABLE_DIR /
+    "Benchmark03_HistGradientBoosting_validation_metrics.csv"
+)
+
+model_path = (
+    AI_MODEL_DIR /
+    "Benchmark03_HistGradientBoosting_best.joblib"
+)
+
+hgb_tuning.to_csv(
+    tuning_path,
+    index=False
+)
+
+hgb_validation.to_csv(
+    validation_path,
+    index=False
+)
+
+joblib.dump(
+    {
+        "model": best_model,
+        "best_params": best_params,
+        "primary_targets": list(primary_names),
+        "input_type":
+            "5-year flattened temporal sequence",
+        "n_predictors": X_train.shape[1],
+        "test_set_used": False,
+        "random_state": 42
+    },
+    model_path
+)
+
+print("\n" + "=" * 95)
+print("SAVED OUTPUTS")
+print("=" * 95)
+
+print(tuning_path)
+print(validation_path)
+print(model_path)
+
+print(
+    "\nIMPORTANT: 2022-2024 TEST SET "
+    "HAS NOT BEEN EVALUATED."
+)
+
+print("\nSTEP 7 COMPLETE")
+
+
+=====================================================================================
+NOTEBOOK: Haque_Dissertation_Analysis-2.ipynb
+CELL: 7
+=====================================================================================
+# ============================================================
+# DiMT-Net - STEP 8
+# Benchmark 4: Multi-Layer Perceptron (MLP)
+# Validation-only tuning + early stopping
+# Test set remains untouched
+# ============================================================
+
+import numpy as np
+import pandas as pd
+import torch
+import torch.nn as nn
+
+from torch.utils.data import (
+    TensorDataset,
+    DataLoader
+)
+
+import copy
+import random
+import time
+
+from sklearn.metrics import (
+    mean_absolute_error,
+    mean_squared_error,
+    r2_score
+)
+
+# ------------------------------------------------------------
+# Reproducibility
+# ------------------------------------------------------------
+
+SEED = 42
+
+random.seed(SEED)
+np.random.seed(SEED)
+torch.manual_seed(SEED)
+
+if torch.cuda.is_available():
+    torch.cuda.manual_seed_all(SEED)
+
+DEVICE = torch.device(
+    "cuda" if torch.cuda.is_available()
+    else "cpu"
+)
+
+print("=" * 95)
+print("MLP BENCHMARK")
+print("=" * 95)
+
+print("PyTorch version:", torch.__version__)
+print("Device:", DEVICE)
+
+if torch.cuda.is_available():
+    print(
+        "GPU:",
+        torch.cuda.get_device_name(0)
+    )
+
+# ------------------------------------------------------------
+# Load prepared arrays
+# ------------------------------------------------------------
+
+processed_path = (
+    AI_SPLIT_DIR /
+    "DiMTNet_model_ready_arrays.npz"
+)
+
+data = np.load(
+    processed_path,
+    allow_pickle=True
+)
+
+X_train_np = data[
+    "X_tabular_train"
+].astype(np.float32)
+
+X_val_np = data[
+    "X_tabular_val"
+].astype(np.float32)
+
+y_train_np = data[
+    "Y_primary_scaled_train"
+].astype(np.float32)
+
+y_val_scaled_np = data[
+    "Y_primary_scaled_val"
+].astype(np.float32)
+
+y_val_raw = data[
+    "Y_primary_raw_val"
+].astype(np.float32)
+
+target_mean_all = data[
+    "target_mean"
+]
+
+target_std_all = data[
+    "target_std"
+]
+
+primary_idx = data[
+    "primary_target_indices"
+]
+
+primary_target_mean = (
+    target_mean_all[primary_idx]
+)
+
+primary_target_std = (
+    target_std_all[primary_idx]
+)
+
+primary_names = np.asarray(
+    PRIMARY_TARGETS
+)
+
+# ------------------------------------------------------------
+# Torch datasets
+# ------------------------------------------------------------
+
+X_train_tensor = torch.tensor(
+    X_train_np,
+    dtype=torch.float32
+)
+
+y_train_tensor = torch.tensor(
+    y_train_np,
+    dtype=torch.float32
+)
+
+X_val_tensor = torch.tensor(
+    X_val_np,
+    dtype=torch.float32,
+    device=DEVICE
+)
+
+# ------------------------------------------------------------
+# Helpers
+# ------------------------------------------------------------
+
+def inverse_primary_targets(
+    y_scaled
+):
+    return (
+        y_scaled
+        * primary_target_std[None, :]
+        + primary_target_mean[None, :]
+    )
+
+
+def set_seed(seed=42):
+
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+
+
+# ------------------------------------------------------------
+# MLP definition
+# ------------------------------------------------------------
+
+class MLPRegressor(nn.Module):
+
+    def __init__(
+        self,
+        input_dim,
+        hidden_dims,
+        dropout
+    ):
+        super().__init__()
+
+        layers = []
+
+        previous_dim = input_dim
+
+        for hidden_dim in hidden_dims:
+
+            layers.extend([
+                nn.Linear(
+                    previous_dim,
+                    hidden_dim
+                ),
+                nn.ReLU(),
+                nn.Dropout(dropout)
+            ])
+
+            previous_dim = hidden_dim
+
+        layers.append(
+            nn.Linear(
+                previous_dim,
+                3
+            )
+        )
+
+        self.network = nn.Sequential(
+            *layers
+        )
+
+    def forward(self, x):
+        return self.network(x)
+
+
+# ------------------------------------------------------------
+# Six restrained configurations
+# ------------------------------------------------------------
+
+configs = [
+    {
+        "hidden_dims": [64, 32],
+        "dropout": 0.10,
+        "lr": 1e-3,
+        "weight_decay": 1e-4
+    },
+    {
+        "hidden_dims": [64, 32],
+        "dropout": 0.30,
+        "lr": 1e-3,
+        "weight_decay": 1e-4
+    },
+    {
+        "hidden_dims": [128, 64],
+        "dropout": 0.10,
+        "lr": 1e-3,
+        "weight_decay": 1e-4
+    },
+    {
+        "hidden_dims": [128, 64],
+        "dropout": 0.30,
+        "lr": 1e-3,
+        "weight_decay": 1e-4
+    },
+    {
+        "hidden_dims": [256, 128],
+        "dropout": 0.20,
+        "lr": 3e-4,
+        "weight_decay": 1e-4
+    },
+    {
+        "hidden_dims": [128, 64, 32],
+        "dropout": 0.20,
+        "lr": 3e-4,
+        "weight_decay": 1e-3
+    }
+]
+
+# ------------------------------------------------------------
+# Training settings
+# ------------------------------------------------------------
+
+BATCH_SIZE = 64
+MAX_EPOCHS = 250
+PATIENCE = 25
+
+criterion = nn.MSELoss()
+
+tuning_rows = []
+
+global_best_rmse = np.inf
+global_best_state = None
+global_best_config = None
+global_best_epoch = None
+
+start_total = time.time()
+
+# ------------------------------------------------------------
+# Tune configurations
+# ------------------------------------------------------------
+
+for config_id, config in enumerate(
+    configs,
+    start=1
+):
+
+    set_seed(
+        SEED + config_id
+    )
+
+    generator = torch.Generator()
+    generator.manual_seed(
+        SEED + config_id
+    )
+
+    train_loader = DataLoader(
+        TensorDataset(
+            X_train_tensor,
+            y_train_tensor
+        ),
+        batch_size=BATCH_SIZE,
+        shuffle=True,
+        generator=generator
+    )
+
+    model = MLPRegressor(
+        input_dim=X_train_np.shape[1],
+        hidden_dims=config[
+            "hidden_dims"
+        ],
+        dropout=config[
+            "dropout"
+        ]
+    ).to(DEVICE)
+
+    optimizer = torch.optim.AdamW(
+        model.parameters(),
+        lr=config["lr"],
+        weight_decay=config[
+            "weight_decay"
+        ]
+    )
+
+    best_config_rmse = np.inf
+    best_config_epoch = 0
+    best_config_state = None
+
+    epochs_without_improvement = 0
+
+    start_run = time.time()
+
+    for epoch in range(
+        1,
+        MAX_EPOCHS + 1
+    ):
+
+        # -----------------------------
+        # Training
+        # -----------------------------
+
+        model.train()
+
+        for xb, yb in train_loader:
+
+            xb = xb.to(DEVICE)
+            yb = yb.to(DEVICE)
+
+            optimizer.zero_grad()
+
+            predictions = model(xb)
+
+            loss = criterion(
+                predictions,
+                yb
+            )
+
+            loss.backward()
+
+            optimizer.step()
+
+        # -----------------------------
+        # Validation
+        # -----------------------------
+
+        model.eval()
+
+        with torch.no_grad():
+
+            val_pred_scaled = (
+                model(
+                    X_val_tensor
+                )
+                .cpu()
+                .numpy()
+            )
+
+        val_pred_raw = (
+            inverse_primary_targets(
+                val_pred_scaled
+            )
+        )
+
+        target_rmses = []
+
+        for j in range(3):
+
+            rmse = np.sqrt(
+                mean_squared_error(
+                    y_val_raw[:, j],
+                    val_pred_raw[:, j]
+                )
+            )
+
+            target_rmses.append(
+                rmse
+            )
+
+        mean_rmse = float(
+            np.mean(
+                target_rmses
+            )
+        )
+
+        # -----------------------------
+        # Early stopping
+        # -----------------------------
+
+        if (
+            mean_rmse
+            < best_config_rmse - 1e-5
+        ):
+
+            best_config_rmse = (
+                mean_rmse
+            )
+
+            best_config_epoch = epoch
+
+            best_config_state = (
+                copy.deepcopy(
+                    model.state_dict()
+                )
+            )
+
+            epochs_without_improvement = 0
+
+        else:
+
+            epochs_without_improvement += 1
+
+        if (
+            epochs_without_improvement
+            >= PATIENCE
+        ):
+            break
+
+    # --------------------------------------------------------
+    # Restore best epoch
+    # --------------------------------------------------------
+
+    model.load_state_dict(
+        best_config_state
+    )
+
+    model.eval()
+
+    with torch.no_grad():
+
+        val_pred_scaled = (
+            model(
+                X_val_tensor
+            )
+            .cpu()
+            .numpy()
+        )
+
+    val_pred_raw = (
+        inverse_primary_targets(
+            val_pred_scaled
+        )
+    )
+
+    row = {
+        "config_id": config_id,
+        "hidden_dims":
+            "-".join(
+                map(
+                    str,
+                    config["hidden_dims"]
+                )
+            ),
+        "dropout": config[
+            "dropout"
+        ],
+        "learning_rate": config[
+            "lr"
+        ],
+        "weight_decay": config[
+            "weight_decay"
+        ],
+        "best_epoch":
+            best_config_epoch
+    }
+
+    target_rmses = []
+
+    for j, target in enumerate(
+        primary_names
+    ):
+
+        mae = mean_absolute_error(
+            y_val_raw[:, j],
+            val_pred_raw[:, j]
+        )
+
+        rmse = np.sqrt(
+            mean_squared_error(
+                y_val_raw[:, j],
+                val_pred_raw[:, j]
+            )
+        )
+
+        r2 = r2_score(
+            y_val_raw[:, j],
+            val_pred_raw[:, j]
+        )
+
+        row[
+            f"{target}_MAE"
+        ] = mae
+
+        row[
+            f"{target}_RMSE"
+        ] = rmse
+
+        row[
+            f"{target}_R2"
+        ] = r2
+
+        target_rmses.append(
+            rmse
+        )
+
+    row["Mean_RMSE"] = np.mean(
+        target_rmses
+    )
+
+    row["Runtime_seconds"] = (
+        time.time() - start_run
+    )
+
+    tuning_rows.append(
+        row
+    )
+
+    # --------------------------------------------------------
+    # Global best
+    # --------------------------------------------------------
+
+    if (
+        row["Mean_RMSE"]
+        < global_best_rmse
+    ):
+
+        global_best_rmse = (
+            row["Mean_RMSE"]
+        )
+
+        global_best_state = (
+            copy.deepcopy(
+                best_config_state
+            )
+        )
+
+        global_best_config = (
+            copy.deepcopy(
+                config
+            )
+        )
+
+        global_best_epoch = (
+            best_config_epoch
+        )
+
+    print(
+        f"Config {config_id}/"
+        f"{len(configs)}"
+        f" | hidden={config['hidden_dims']}"
+        f" | dropout={config['dropout']}"
+        f" | lr={config['lr']}"
+        f" | epoch={best_config_epoch}"
+        f" | Mean RMSE="
+        f"{row['Mean_RMSE']:.4f}"
+    )
+
+# ------------------------------------------------------------
+# Tuning results
+# ------------------------------------------------------------
+
+mlp_tuning = (
+    pd.DataFrame(
+        tuning_rows
+    )
+    .sort_values(
+        "Mean_RMSE"
+    )
+    .reset_index(
+        drop=True
+    )
+)
+
+print(
+    "\n" + "=" * 95
+)
+
+print(
+    "MLP TUNING RESULTS"
+)
+
+print(
+    "=" * 95
+)
+
+display_columns = [
+    "config_id",
+    "hidden_dims",
+    "dropout",
+    "learning_rate",
+    "weight_decay",
+    "best_epoch",
+    "Mean_RMSE"
+]
+
+print(
+    mlp_tuning[
+        display_columns
+    ]
+    .round(4)
+    .to_string(
+        index=False
+    )
+)
+
+# ------------------------------------------------------------
+# Rebuild globally selected model
+# ------------------------------------------------------------
+
+best_model = MLPRegressor(
+    input_dim=X_train_np.shape[1],
+    hidden_dims=global_best_config[
+        "hidden_dims"
+    ],
+    dropout=global_best_config[
+        "dropout"
+    ]
+).to(DEVICE)
+
+best_model.load_state_dict(
+    global_best_state
+)
+
+best_model.eval()
+
+with torch.no_grad():
+
+    best_val_scaled = (
+        best_model(
+            X_val_tensor
+        )
+        .cpu()
+        .numpy()
+    )
+
+best_val_raw = (
+    inverse_primary_targets(
+        best_val_scaled
+    )
+)
+
+# ------------------------------------------------------------
+# Detailed validation metrics
+# ------------------------------------------------------------
+
+validation_rows = []
+
+for j, target in enumerate(
+    primary_names
+):
+
+    mae = mean_absolute_error(
+        y_val_raw[:, j],
+        best_val_raw[:, j]
+    )
+
+    rmse = np.sqrt(
+        mean_squared_error(
+            y_val_raw[:, j],
+            best_val_raw[:, j]
+        )
+    )
+
+    r2 = r2_score(
+        y_val_raw[:, j],
+        best_val_raw[:, j]
+    )
+
+    validation_rows.append({
+        "Model":
+            "MLP Neural Network",
+        "Target": target,
+        "MAE": mae,
+        "RMSE": rmse,
+        "R2": r2
+    })
+
+mlp_validation = pd.DataFrame(
+    validation_rows
+)
+
+print(
+    "\n" + "=" * 95
+)
+
+print(
+    "SELECTED MLP MODEL"
+)
+
+print(
+    "=" * 95
+)
+
+print(
+    "Best configuration:",
+    global_best_config
+)
+
+print(
+    "Best epoch:",
+    global_best_epoch
+)
+
+print(
+    "Best mean validation RMSE:",
+    round(
+        global_best_rmse,
+        4
+    )
+)
+
+print(
+    "\n" + "=" * 95
+)
+
+print(
+    "MLP VALIDATION PERFORMANCE"
+)
+
+print(
+    "=" * 95
+)
+
+print(
+    mlp_validation
+    .round(4)
+    .to_string(
+        index=False
+    )
+)
+
+print(
+    "\nMean validation metrics:"
+)
+
+print(
+    "MAE :",
+    round(
+        mlp_validation[
+            "MAE"
+        ].mean(),
+        4
+    )
+)
+
+print(
+    "RMSE:",
+    round(
+        mlp_validation[
+            "RMSE"
+        ].mean(),
+        4
+    )
+)
+
+print(
+    "R²  :",
+    round(
+        mlp_validation[
+            "R2"
+        ].mean(),
+        4
+    )
+)
+
+print(
+    "Total tuning time (seconds):",
+    round(
+        time.time()
+        - start_total,
+        2
+    )
+)
+
+# ------------------------------------------------------------
+# Save outputs
+# ------------------------------------------------------------
+
+tuning_path = (
+    AI_TABLE_DIR /
+    "Benchmark04_MLP_validation_tuning.csv"
+)
+
+validation_path = (
+    AI_TABLE_DIR /
+    "Benchmark04_MLP_validation_metrics.csv"
+)
+
+model_path = (
+    AI_MODEL_DIR /
+    "Benchmark04_MLP_best.pt"
+)
+
+mlp_tuning.to_csv(
+    tuning_path,
+    index=False
+)
+
+mlp_validation.to_csv(
+    validation_path,
+    index=False
+)
+
+torch.save(
+    {
+        "model_state_dict":
+            global_best_state,
+
+        "input_dim":
+            X_train_np.shape[1],
+
+        "hidden_dims":
+            global_best_config[
+                "hidden_dims"
+            ],
+
+        "dropout":
+            global_best_config[
+                "dropout"
+            ],
+
+        "learning_rate":
+            global_best_config[
+                "lr"
+            ],
+
+        "weight_decay":
+            global_best_config[
+                "weight_decay"
+            ],
+
+        "best_epoch":
+            global_best_epoch,
+
+        "primary_targets":
+            list(primary_names),
+
+        "input_type":
+            "5-year flattened temporal sequence",
+
+        "test_set_used":
+            False,
+
+        "random_seed":
+            SEED
+    },
+    model_path
+)
+
+print(
+    "\n" + "=" * 95
+)
+
+print(
+    "SAVED OUTPUTS"
+)
+
+print(
+    "=" * 95
+)
+
+print(tuning_path)
+print(validation_path)
+print(model_path)
+
+print(
+    "\nIMPORTANT: 2022-2024 TEST SET "
+    "HAS NOT BEEN EVALUATED."
+)
+
+print(
+    "\nSTEP 8 COMPLETE"
+)
+
+
+=====================================================================================
+NOTEBOOK: Haque_Dissertation_Analysis-2.ipynb
+CELL: 8
+=====================================================================================
+# ============================================================
+# DiMT-Net - STEP 9
+# Benchmark 5: GRU Temporal Neural Network
+# Direct 5-year sequence input
+# Validation-only tuning + early stopping
+# Test set remains untouched
+# ============================================================
+
+import numpy as np
+import pandas as pd
+import torch
+import torch.nn as nn
+
+from torch.utils.data import (
+    TensorDataset,
+    DataLoader
+)
+
+import copy
+import random
+import time
+
+from sklearn.metrics import (
+    mean_absolute_error,
+    mean_squared_error,
+    r2_score
+)
+
+# ------------------------------------------------------------
+# Reproducibility
+# ------------------------------------------------------------
+
+SEED = 42
+
+def set_seed(seed=42):
+
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+
+    if torch.backends.cudnn.is_available():
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.benchmark = False
+
+
+set_seed(SEED)
+
+DEVICE = torch.device(
+    "cuda" if torch.cuda.is_available()
+    else "cpu"
+)
+
+print("=" * 95)
+print("GRU TEMPORAL BENCHMARK")
+print("=" * 95)
+
+print("PyTorch version:", torch.__version__)
+print("Device:", DEVICE)
+
+if torch.cuda.is_available():
+    print(
+        "GPU:",
+        torch.cuda.get_device_name(0)
+    )
+
+# ------------------------------------------------------------
+# Load model-ready arrays
+# ------------------------------------------------------------
+
+processed_path = (
+    AI_SPLIT_DIR /
+    "DiMTNet_model_ready_arrays.npz"
+)
+
+data = np.load(
+    processed_path,
+    allow_pickle=True
+)
+
+X_train_np = data[
+    "X_neural_train"
+].astype(np.float32)
+
+X_val_np = data[
+    "X_neural_val"
+].astype(np.float32)
+
+y_train_np = data[
+    "Y_primary_scaled_train"
+].astype(np.float32)
+
+y_val_raw = data[
+    "Y_primary_raw_val"
+].astype(np.float32)
+
+target_mean_all = data[
+    "target_mean"
+]
+
+target_std_all = data[
+    "target_std"
+]
+
+primary_idx = data[
+    "primary_target_indices"
+]
+
+primary_target_mean = (
+    target_mean_all[primary_idx]
+)
+
+primary_target_std = (
+    target_std_all[primary_idx]
+)
+
+primary_names = np.asarray(
+    PRIMARY_TARGETS
+)
+
+# ------------------------------------------------------------
+# Shapes
+# ------------------------------------------------------------
+
+print(
+    "\nTraining sequence shape:",
+    X_train_np.shape
+)
+
+print(
+    "Validation sequence shape:",
+    X_val_np.shape
+)
+
+print(
+    "Input channels per year:",
+    X_train_np.shape[2]
+)
+
+# ------------------------------------------------------------
+# Torch tensors
+# ------------------------------------------------------------
+
+X_train_tensor = torch.tensor(
+    X_train_np,
+    dtype=torch.float32
+)
+
+y_train_tensor = torch.tensor(
+    y_train_np,
+    dtype=torch.float32
+)
+
+X_val_tensor = torch.tensor(
+    X_val_np,
+    dtype=torch.float32,
+    device=DEVICE
+)
+
+# ------------------------------------------------------------
+# Helpers
+# ------------------------------------------------------------
+
+def inverse_primary_targets(
+    y_scaled
+):
+    return (
+        y_scaled
+        * primary_target_std[None, :]
+        + primary_target_mean[None, :]
+    )
+
+# ------------------------------------------------------------
+# Plain GRU benchmark
+#
+# Important:
+# - no attention
+# - no feature gate
+# - no auxiliary disinformation outputs
+#
+# This makes it a clean temporal comparator for DiMT-Net.
+# ------------------------------------------------------------
+
+class GRUBenchmark(nn.Module):
+
+    def __init__(
+        self,
+        input_dim,
+        hidden_dim,
+        num_layers,
+        dropout
+    ):
+
+        super().__init__()
+
+        effective_dropout = (
+            dropout
+            if num_layers > 1
+            else 0.0
+        )
+
+        self.gru = nn.GRU(
+            input_size=input_dim,
+            hidden_size=hidden_dim,
+            num_layers=num_layers,
+            batch_first=True,
+            dropout=effective_dropout
+        )
+
+        self.norm = nn.LayerNorm(
+            hidden_dim
+        )
+
+        self.output = nn.Linear(
+            hidden_dim,
+            3
+        )
+
+    def forward(self, x):
+
+        sequence_output, hidden = self.gru(x)
+
+        # Final hidden representation
+        h_last = hidden[-1]
+
+        h_last = self.norm(
+            h_last
+        )
+
+        return self.output(
+            h_last
+        )
+
+# ------------------------------------------------------------
+# Hyperparameter configurations
+# ------------------------------------------------------------
+
+configs = [
+    {
+        "hidden_dim": 32,
+        "num_layers": 1,
+        "dropout": 0.0,
+        "lr": 1e-3,
+        "weight_decay": 1e-4
+    },
+    {
+        "hidden_dim": 64,
+        "num_layers": 1,
+        "dropout": 0.0,
+        "lr": 1e-3,
+        "weight_decay": 1e-4
+    },
+    {
+        "hidden_dim": 128,
+        "num_layers": 1,
+        "dropout": 0.0,
+        "lr": 1e-3,
+        "weight_decay": 1e-4
+    },
+    {
+        "hidden_dim": 64,
+        "num_layers": 2,
+        "dropout": 0.10,
+        "lr": 1e-3,
+        "weight_decay": 1e-4
+    },
+    {
+        "hidden_dim": 64,
+        "num_layers": 2,
+        "dropout": 0.30,
+        "lr": 5e-4,
+        "weight_decay": 1e-4
+    },
+    {
+        "hidden_dim": 128,
+        "num_layers": 2,
+        "dropout": 0.20,
+        "lr": 5e-4,
+        "weight_decay": 1e-4
+    }
+]
+
+# ------------------------------------------------------------
+# Training settings
+# ------------------------------------------------------------
+
+BATCH_SIZE = 64
+MAX_EPOCHS = 250
+PATIENCE = 25
+
+criterion = nn.MSELoss()
+
+tuning_rows = []
+
+global_best_rmse = np.inf
+global_best_state = None
+global_best_config = None
+global_best_epoch = None
+
+start_total = time.time()
+
+# ------------------------------------------------------------
+# Tune configurations
+# ------------------------------------------------------------
+
+for config_id, config in enumerate(
+    configs,
+    start=1
+):
+
+    set_seed(
+        SEED + config_id
+    )
+
+    generator = torch.Generator()
+
+    generator.manual_seed(
+        SEED + config_id
+    )
+
+    train_loader = DataLoader(
+        TensorDataset(
+            X_train_tensor,
+            y_train_tensor
+        ),
+        batch_size=BATCH_SIZE,
+        shuffle=True,
+        generator=generator
+    )
+
+    model = GRUBenchmark(
+        input_dim=X_train_np.shape[2],
+        hidden_dim=config[
+            "hidden_dim"
+        ],
+        num_layers=config[
+            "num_layers"
+        ],
+        dropout=config[
+            "dropout"
+        ]
+    ).to(DEVICE)
+
+    optimizer = torch.optim.AdamW(
+        model.parameters(),
+        lr=config["lr"],
+        weight_decay=config[
+            "weight_decay"
+        ]
+    )
+
+    best_config_rmse = np.inf
+    best_config_epoch = 0
+    best_config_state = None
+
+    epochs_without_improvement = 0
+
+    start_run = time.time()
+
+    for epoch in range(
+        1,
+        MAX_EPOCHS + 1
+    ):
+
+        # ----------------------------------------------------
+        # Training
+        # ----------------------------------------------------
+
+        model.train()
+
+        for xb, yb in train_loader:
+
+            xb = xb.to(DEVICE)
+            yb = yb.to(DEVICE)
+
+            optimizer.zero_grad()
+
+            predictions = model(
+                xb
+            )
+
+            loss = criterion(
+                predictions,
+                yb
+            )
+
+            loss.backward()
+
+            # Helps prevent unstable recurrent gradients
+            torch.nn.utils.clip_grad_norm_(
+                model.parameters(),
+                max_norm=1.0
+            )
+
+            optimizer.step()
+
+        # ----------------------------------------------------
+        # Validation
+        # ----------------------------------------------------
+
+        model.eval()
+
+        with torch.no_grad():
+
+            val_pred_scaled = (
+                model(
+                    X_val_tensor
+                )
+                .cpu()
+                .numpy()
+            )
+
+        val_pred_raw = (
+            inverse_primary_targets(
+                val_pred_scaled
+            )
+        )
+
+        target_rmses = []
+
+        for j in range(3):
+
+            rmse = np.sqrt(
+                mean_squared_error(
+                    y_val_raw[:, j],
+                    val_pred_raw[:, j]
+                )
+            )
+
+            target_rmses.append(
+                rmse
+            )
+
+        mean_rmse = float(
+            np.mean(
+                target_rmses
+            )
+        )
+
+        # ----------------------------------------------------
+        # Early stopping
+        # ----------------------------------------------------
+
+        if (
+            mean_rmse
+            < best_config_rmse - 1e-5
+        ):
+
+            best_config_rmse = (
+                mean_rmse
+            )
+
+            best_config_epoch = (
+                epoch
+            )
+
+            best_config_state = (
+                copy.deepcopy(
+                    model.state_dict()
+                )
+            )
+
+            epochs_without_improvement = 0
+
+        else:
+
+            epochs_without_improvement += 1
+
+        if (
+            epochs_without_improvement
+            >= PATIENCE
+        ):
+            break
+
+    # --------------------------------------------------------
+    # Restore best state
+    # --------------------------------------------------------
+
+    model.load_state_dict(
+        best_config_state
+    )
+
+    model.eval()
+
+    with torch.no_grad():
+
+        val_pred_scaled = (
+            model(
+                X_val_tensor
+            )
+            .cpu()
+            .numpy()
+        )
+
+    val_pred_raw = (
+        inverse_primary_targets(
+            val_pred_scaled
+        )
+    )
+
+    # --------------------------------------------------------
+    # Validation metrics
+    # --------------------------------------------------------
+
+    row = {
+        "config_id":
+            config_id,
+
+        "hidden_dim":
+            config["hidden_dim"],
+
+        "num_layers":
+            config["num_layers"],
+
+        "dropout":
+            config["dropout"],
+
+        "learning_rate":
+            config["lr"],
+
+        "weight_decay":
+            config["weight_decay"],
+
+        "best_epoch":
+            best_config_epoch
+    }
+
+    target_rmses = []
+
+    for j, target in enumerate(
+        primary_names
+    ):
+
+        mae = mean_absolute_error(
+            y_val_raw[:, j],
+            val_pred_raw[:, j]
+        )
+
+        rmse = np.sqrt(
+            mean_squared_error(
+                y_val_raw[:, j],
+                val_pred_raw[:, j]
+            )
+        )
+
+        r2 = r2_score(
+            y_val_raw[:, j],
+            val_pred_raw[:, j]
+        )
+
+        row[
+            f"{target}_MAE"
+        ] = mae
+
+        row[
+            f"{target}_RMSE"
+        ] = rmse
+
+        row[
+            f"{target}_R2"
+        ] = r2
+
+        target_rmses.append(
+            rmse
+        )
+
+    row["Mean_RMSE"] = np.mean(
+        target_rmses
+    )
+
+    row["Runtime_seconds"] = (
+        time.time() - start_run
+    )
+
+    tuning_rows.append(
+        row
+    )
+
+    # --------------------------------------------------------
+    # Overall best configuration
+    # --------------------------------------------------------
+
+    if (
+        row["Mean_RMSE"]
+        < global_best_rmse
+    ):
+
+        global_best_rmse = (
+            row["Mean_RMSE"]
+        )
+
+        global_best_state = (
+            copy.deepcopy(
+                best_config_state
+            )
+        )
+
+        global_best_config = (
+            copy.deepcopy(
+                config
+            )
+        )
+
+        global_best_epoch = (
+            best_config_epoch
+        )
+
+    print(
+        f"Config {config_id}/"
+        f"{len(configs)}"
+        f" | hidden={config['hidden_dim']}"
+        f" | layers={config['num_layers']}"
+        f" | dropout={config['dropout']}"
+        f" | lr={config['lr']}"
+        f" | epoch={best_config_epoch}"
+        f" | Mean RMSE="
+        f"{row['Mean_RMSE']:.4f}"
+    )
+
+# ------------------------------------------------------------
+# Tuning table
+# ------------------------------------------------------------
+
+gru_tuning = (
+    pd.DataFrame(
+        tuning_rows
+    )
+    .sort_values(
+        "Mean_RMSE"
+    )
+    .reset_index(
+        drop=True
+    )
+)
+
+print(
+    "\n" + "=" * 95
+)
+
+print(
+    "GRU TUNING RESULTS"
+)
+
+print(
+    "=" * 95
+)
+
+display_columns = [
+    "config_id",
+    "hidden_dim",
+    "num_layers",
+    "dropout",
+    "learning_rate",
+    "weight_decay",
+    "best_epoch",
+    "Mean_RMSE"
+]
+
+print(
+    gru_tuning[
+        display_columns
+    ]
+    .round(4)
+    .to_string(
+        index=False
+    )
+)
+
+# ------------------------------------------------------------
+# Rebuild selected GRU
+# ------------------------------------------------------------
+
+best_model = GRUBenchmark(
+    input_dim=X_train_np.shape[2],
+    hidden_dim=global_best_config[
+        "hidden_dim"
+    ],
+    num_layers=global_best_config[
+        "num_layers"
+    ],
+    dropout=global_best_config[
+        "dropout"
+    ]
+).to(DEVICE)
+
+best_model.load_state_dict(
+    global_best_state
+)
+
+best_model.eval()
+
+with torch.no_grad():
+
+    best_val_scaled = (
+        best_model(
+            X_val_tensor
+        )
+        .cpu()
+        .numpy()
+    )
+
+best_val_raw = (
+    inverse_primary_targets(
+        best_val_scaled
+    )
+)
+
+# ------------------------------------------------------------
+# Detailed validation metrics
+# ------------------------------------------------------------
+
+validation_rows = []
+
+for j, target in enumerate(
+    primary_names
+):
+
+    mae = mean_absolute_error(
+        y_val_raw[:, j],
+        best_val_raw[:, j]
+    )
+
+    rmse = np.sqrt(
+        mean_squared_error(
+            y_val_raw[:, j],
+            best_val_raw[:, j]
+        )
+    )
+
+    r2 = r2_score(
+        y_val_raw[:, j],
+        best_val_raw[:, j]
+    )
+
+    validation_rows.append({
+        "Model":
+            "GRU",
+
+        "Target":
+            target,
+
+        "MAE":
+            mae,
+
+        "RMSE":
+            rmse,
+
+        "R2":
+            r2
+    })
+
+gru_validation = pd.DataFrame(
+    validation_rows
+)
+
+print(
+    "\n" + "=" * 95
+)
+
+print(
+    "SELECTED GRU MODEL"
+)
+
+print(
+    "=" * 95
+)
+
+print(
+    "Best configuration:",
+    global_best_config
+)
+
+print(
+    "Best epoch:",
+    global_best_epoch
+)
+
+print(
+    "Best mean validation RMSE:",
+    round(
+        global_best_rmse,
+        4
+    )
+)
+
+print(
+    "\n" + "=" * 95
+)
+
+print(
+    "GRU VALIDATION PERFORMANCE"
+)
+
+print(
+    "=" * 95
+)
+
+print(
+    gru_validation
+    .round(4)
+    .to_string(
+        index=False
+    )
+)
+
+print(
+    "\nMean validation metrics:"
+)
+
+print(
+    "MAE :",
+    round(
+        gru_validation[
+            "MAE"
+        ].mean(),
+        4
+    )
+)
+
+print(
+    "RMSE:",
+    round(
+        gru_validation[
+            "RMSE"
+        ].mean(),
+        4
+    )
+)
+
+print(
+    "R²  :",
+    round(
+        gru_validation[
+            "R2"
+        ].mean(),
+        4
+    )
+)
+
+print(
+    "Total tuning time (seconds):",
+    round(
+        time.time()
+        - start_total,
+        2
+    )
+)
+
+# ------------------------------------------------------------
+# Save outputs
+# ------------------------------------------------------------
+
+tuning_path = (
+    AI_TABLE_DIR /
+    "Benchmark05_GRU_validation_tuning.csv"
+)
+
+validation_path = (
+    AI_TABLE_DIR /
+    "Benchmark05_GRU_validation_metrics.csv"
+)
+
+model_path = (
+    AI_MODEL_DIR /
+    "Benchmark05_GRU_best.pt"
+)
+
+gru_tuning.to_csv(
+    tuning_path,
+    index=False
+)
+
+gru_validation.to_csv(
+    validation_path,
+    index=False
+)
+
+torch.save(
+    {
+        "model_state_dict":
+            global_best_state,
+
+        "input_dim":
+            X_train_np.shape[2],
+
+        "hidden_dim":
+            global_best_config[
+                "hidden_dim"
+            ],
+
+        "num_layers":
+            global_best_config[
+                "num_layers"
+            ],
+
+        "dropout":
+            global_best_config[
+                "dropout"
+            ],
+
+        "learning_rate":
+            global_best_config[
+                "lr"
+            ],
+
+        "weight_decay":
+            global_best_config[
+                "weight_decay"
+            ],
+
+        "best_epoch":
+            global_best_epoch,
+
+        "primary_targets":
+            list(primary_names),
+
+        "architecture":
+            "Plain GRU benchmark",
+
+        "attention":
+            False,
+
+        "feature_gating":
+            False,
+
+        "auxiliary_tasks":
+            False,
+
+        "test_set_used":
+            False,
+
+        "random_seed":
+            SEED
+    },
+    model_path
+)
+
+print(
+    "\n" + "=" * 95
+)
+
+print(
+    "SAVED OUTPUTS"
+)
+
+print(
+    "=" * 95
+)
+
+print(tuning_path)
+print(validation_path)
+print(model_path)
+
+print(
+    "\nIMPORTANT: 2022-2024 TEST SET "
+    "HAS NOT BEEN EVALUATED."
+)
+
+print(
+    "\nSTEP 9 COMPLETE"
+)
+
+
+=====================================================================================
+NOTEBOOK: Haque_Dissertation_Analysis-2.ipynb
+CELL: 9
+=====================================================================================
+# ============================================================
+# DiMT-Net - STEP 10
+# Proposed model:
+# Feature Gating + GRU + Temporal Attention +
+# Multi-task Polarization + Disinformation Prediction
+#
+# Validation-only tuning
+# 2022-2024 test set remains untouched
+# ============================================================
+
+import numpy as np
+import pandas as pd
+import torch
+import torch.nn as nn
+
+from torch.utils.data import (
+    TensorDataset,
+    DataLoader
+)
+
+import copy
+import random
+import time
+
+from sklearn.metrics import (
+    mean_absolute_error,
+    mean_squared_error,
+    r2_score
+)
+
+# ------------------------------------------------------------
+# Reproducibility
+# ------------------------------------------------------------
+
+SEED = 42
+
+def set_seed(seed=42):
+
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+
+    if torch.backends.cudnn.is_available():
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.benchmark = False
+
+
+set_seed(SEED)
+
+DEVICE = torch.device(
+    "cuda" if torch.cuda.is_available()
+    else "cpu"
+)
+
+print("=" * 100)
+print("DiMT-Net: DISINFORMATION MULTI-TASK TEMPORAL ATTENTION NETWORK")
+print("=" * 100)
+
+print("PyTorch version:", torch.__version__)
+print("Device:", DEVICE)
+
+if torch.cuda.is_available():
+    print(
+        "GPU:",
+        torch.cuda.get_device_name(0)
+    )
+
+# ------------------------------------------------------------
+# Load model-ready arrays
+# ------------------------------------------------------------
+
+processed_path = (
+    AI_SPLIT_DIR /
+    "DiMTNet_model_ready_arrays.npz"
+)
+
+data = np.load(
+    processed_path,
+    allow_pickle=True
+)
+
+X_train_np = data[
+    "X_neural_train"
+].astype(np.float32)
+
+X_val_np = data[
+    "X_neural_val"
+].astype(np.float32)
+
+Y_train_all_scaled = data[
+    "Y_all_scaled_train"
+].astype(np.float32)
+
+Y_val_all_raw = data[
+    "Y_all_raw_val"
+].astype(np.float32)
+
+target_mean_all = data[
+    "target_mean"
+].astype(np.float32)
+
+target_std_all = data[
+    "target_std"
+].astype(np.float32)
+
+target_names = data[
+    "target_names"
+].astype(str)
+
+primary_idx = data[
+    "primary_target_indices"
+].astype(int)
+
+aux_idx = data[
+    "aux_target_indices"
+].astype(int)
+
+primary_names = target_names[
+    primary_idx
+]
+
+aux_names = target_names[
+    aux_idx
+]
+
+primary_target_mean = target_mean_all[
+    primary_idx
+]
+
+primary_target_std = target_std_all[
+    primary_idx
+]
+
+aux_target_mean = target_mean_all[
+    aux_idx
+]
+
+aux_target_std = target_std_all[
+    aux_idx
+]
+
+Y_val_primary_raw = (
+    Y_val_all_raw[:, primary_idx]
+)
+
+Y_val_aux_raw = (
+    Y_val_all_raw[:, aux_idx]
+)
+
+# ------------------------------------------------------------
+# Verify input design
+#
+# First 15 channels:
+# standardized substantive features
+#
+# Last 15 channels:
+# missingness indicators
+# ------------------------------------------------------------
+
+N_SUBSTANTIVE_FEATURES = 15
+N_MISSINGNESS_FEATURES = 15
+
+assert (
+    X_train_np.shape[2]
+    ==
+    N_SUBSTANTIVE_FEATURES
+    +
+    N_MISSINGNESS_FEATURES
+)
+
+print(
+    "\nTraining sequences:",
+    X_train_np.shape
+)
+
+print(
+    "Validation sequences:",
+    X_val_np.shape
+)
+
+print(
+    "Primary targets:",
+    list(primary_names)
+)
+
+print(
+    "Auxiliary targets:",
+    list(aux_names)
+)
+
+# ------------------------------------------------------------
+# Torch datasets
+# ------------------------------------------------------------
+
+X_train_tensor = torch.tensor(
+    X_train_np,
+    dtype=torch.float32
+)
+
+Y_train_tensor = torch.tensor(
+    Y_train_all_scaled,
+    dtype=torch.float32
+)
+
+X_val_tensor = torch.tensor(
+    X_val_np,
+    dtype=torch.float32,
+    device=DEVICE
+)
+
+# ------------------------------------------------------------
+# Inverse-scaling helpers
+# ------------------------------------------------------------
+
+def inverse_primary(
+    values_scaled
+):
+
+    return (
+        values_scaled
+        * primary_target_std[None, :]
+        + primary_target_mean[None, :]
+    )
+
+
+def inverse_aux(
+    values_scaled
+):
+
+    return (
+        values_scaled
+        * aux_target_std[None, :]
+        + aux_target_mean[None, :]
+    )
+
+# ------------------------------------------------------------
+# DiMT-Net architecture
+# ------------------------------------------------------------
+
+class DiMTNet(nn.Module):
+
+    def __init__(
+        self,
+        substantive_dim=15,
+        mask_dim=15,
+        hidden_dim=128,
+        num_layers=1,
+        dropout=0.1,
+        attention_dim=32
+    ):
+
+        super().__init__()
+
+        self.substantive_dim = (
+            substantive_dim
+        )
+
+        self.mask_dim = (
+            mask_dim
+        )
+
+        # ----------------------------------------------------
+        # 1. Feature-gating network
+        #
+        # Uses both observed standardized values and missingness
+        # indicators to learn a gate for each substantive feature.
+        # ----------------------------------------------------
+
+        self.feature_gate = nn.Sequential(
+
+            nn.Linear(
+                substantive_dim + mask_dim,
+                substantive_dim
+            ),
+
+            nn.Sigmoid()
+        )
+
+        # ----------------------------------------------------
+        # 2. GRU temporal encoder
+        # ----------------------------------------------------
+
+        effective_dropout = (
+            dropout
+            if num_layers > 1
+            else 0.0
+        )
+
+        self.gru = nn.GRU(
+            input_size=
+                substantive_dim
+                + mask_dim,
+
+            hidden_size=
+                hidden_dim,
+
+            num_layers=
+                num_layers,
+
+            batch_first=True,
+
+            dropout=
+                effective_dropout
+        )
+
+        # ----------------------------------------------------
+        # 3. Temporal attention
+        # ----------------------------------------------------
+
+        self.attention_projection = (
+            nn.Linear(
+                hidden_dim,
+                attention_dim
+            )
+        )
+
+        self.attention_score = (
+            nn.Linear(
+                attention_dim,
+                1,
+                bias=False
+            )
+        )
+
+        # ----------------------------------------------------
+        # 4. Shared latent representation
+        # ----------------------------------------------------
+
+        self.shared = nn.Sequential(
+
+            nn.LayerNorm(
+                hidden_dim
+            ),
+
+            nn.Linear(
+                hidden_dim,
+                hidden_dim
+            ),
+
+            nn.ReLU(),
+
+            nn.Dropout(
+                dropout
+            )
+        )
+
+        # ----------------------------------------------------
+        # 5. Primary polarization head
+        # ----------------------------------------------------
+
+        self.primary_head = nn.Linear(
+            hidden_dim,
+            3
+        )
+
+        # ----------------------------------------------------
+        # 6. Auxiliary disinformation head
+        # ----------------------------------------------------
+
+        self.auxiliary_head = nn.Linear(
+            hidden_dim,
+            3
+        )
+
+    def forward(
+        self,
+        x,
+        return_interpretability=False
+    ):
+
+        # ---------------------------------------------
+        # Split substantive values and missingness mask
+        # ---------------------------------------------
+
+        values = x[
+            :,
+            :,
+            :self.substantive_dim
+        ]
+
+        missing_mask = x[
+            :,
+            :,
+            self.substantive_dim:
+        ]
+
+        # ---------------------------------------------
+        # Feature gating
+        # ---------------------------------------------
+
+        gate_input = torch.cat(
+            [
+                values,
+                missing_mask
+            ],
+            dim=-1
+        )
+
+        feature_gates = (
+            self.feature_gate(
+                gate_input
+            )
+        )
+
+        gated_values = (
+            values
+            * feature_gates
+        )
+
+        # Preserve missingness indicators explicitly
+        gru_input = torch.cat(
+            [
+                gated_values,
+                missing_mask
+            ],
+            dim=-1
+        )
+
+        # ---------------------------------------------
+        # Temporal encoding
+        # ---------------------------------------------
+
+        sequence_output, _ = (
+            self.gru(
+                gru_input
+            )
+        )
+
+        # ---------------------------------------------
+        # Temporal attention
+        # ---------------------------------------------
+
+        attention_hidden = torch.tanh(
+            self.attention_projection(
+                sequence_output
+            )
+        )
+
+        attention_logits = (
+            self.attention_score(
+                attention_hidden
+            )
+            .squeeze(-1)
+        )
+
+        attention_weights = (
+            torch.softmax(
+                attention_logits,
+                dim=1
+            )
+        )
+
+        context = torch.sum(
+
+            sequence_output
+            * attention_weights.unsqueeze(-1),
+
+            dim=1
+        )
+
+        # ---------------------------------------------
+        # Shared representation
+        # ---------------------------------------------
+
+        representation = (
+            self.shared(
+                context
+            )
+        )
+
+        # ---------------------------------------------
+        # Multi-task outputs
+        # ---------------------------------------------
+
+        primary_output = (
+            self.primary_head(
+                representation
+            )
+        )
+
+        auxiliary_output = (
+            self.auxiliary_head(
+                representation
+            )
+        )
+
+        if return_interpretability:
+
+            return (
+                primary_output,
+                auxiliary_output,
+                feature_gates,
+                attention_weights
+            )
+
+        return (
+            primary_output,
+            auxiliary_output
+        )
+
+# ------------------------------------------------------------
+# Candidate configurations
+#
+# aux_weight controls how strongly auxiliary disinformation
+# prediction contributes to training.
+# ------------------------------------------------------------
+
+configs = [
+
+    {
+        "hidden_dim": 64,
+        "num_layers": 1,
+        "dropout": 0.10,
+        "attention_dim": 32,
+        "lr": 1e-3,
+        "weight_decay": 1e-4,
+        "aux_weight": 0.10
+    },
+
+    {
+        "hidden_dim": 128,
+        "num_layers": 1,
+        "dropout": 0.10,
+        "attention_dim": 32,
+        "lr": 1e-3,
+        "weight_decay": 1e-4,
+        "aux_weight": 0.10
+    },
+
+    {
+        "hidden_dim": 128,
+        "num_layers": 1,
+        "dropout": 0.20,
+        "attention_dim": 32,
+        "lr": 5e-4,
+        "weight_decay": 1e-4,
+        "aux_weight": 0.25
+    },
+
+    {
+        "hidden_dim": 128,
+        "num_layers": 1,
+        "dropout": 0.10,
+        "attention_dim": 64,
+        "lr": 1e-3,
+        "weight_decay": 1e-4,
+        "aux_weight": 0.50
+    },
+
+    {
+        "hidden_dim": 64,
+        "num_layers": 2,
+        "dropout": 0.20,
+        "attention_dim": 32,
+        "lr": 1e-3,
+        "weight_decay": 1e-4,
+        "aux_weight": 0.25
+    },
+
+    {
+        "hidden_dim": 128,
+        "num_layers": 2,
+        "dropout": 0.20,
+        "attention_dim": 64,
+        "lr": 5e-4,
+        "weight_decay": 1e-4,
+        "aux_weight": 0.25
+    }
+]
+
+# ------------------------------------------------------------
+# Training settings
+# ------------------------------------------------------------
+
+BATCH_SIZE = 64
+MAX_EPOCHS = 300
+PATIENCE = 30
+
+criterion = nn.MSELoss()
+
+tuning_rows = []
+
+global_best_rmse = np.inf
+global_best_state = None
+global_best_config = None
+global_best_epoch = None
+
+start_total = time.time()
+
+# ------------------------------------------------------------
+# Tune DiMT-Net
+# ------------------------------------------------------------
+
+for config_id, config in enumerate(
+    configs,
+    start=1
+):
+
+    set_seed(
+        SEED + config_id
+    )
+
+    generator = torch.Generator()
+
+    generator.manual_seed(
+        SEED + config_id
+    )
+
+    train_loader = DataLoader(
+        TensorDataset(
+            X_train_tensor,
+            Y_train_tensor
+        ),
+        batch_size=BATCH_SIZE,
+        shuffle=True,
+        generator=generator
+    )
+
+    model = DiMTNet(
+
+        substantive_dim=
+            N_SUBSTANTIVE_FEATURES,
+
+        mask_dim=
+            N_MISSINGNESS_FEATURES,
+
+        hidden_dim=
+            config["hidden_dim"],
+
+        num_layers=
+            config["num_layers"],
+
+        dropout=
+            config["dropout"],
+
+        attention_dim=
+            config["attention_dim"]
+
+    ).to(DEVICE)
+
+    optimizer = torch.optim.AdamW(
+
+        model.parameters(),
+
+        lr=
+            config["lr"],
+
+        weight_decay=
+            config["weight_decay"]
+    )
+
+    best_config_rmse = np.inf
+    best_config_epoch = 0
+    best_config_state = None
+
+    epochs_without_improvement = 0
+
+    start_run = time.time()
+
+    for epoch in range(
+        1,
+        MAX_EPOCHS + 1
+    ):
+
+        # ----------------------------------------------------
+        # Training
+        # ----------------------------------------------------
+
+        model.train()
+
+        for xb, yb_all in train_loader:
+
+            xb = xb.to(
+                DEVICE
+            )
+
+            yb_all = yb_all.to(
+                DEVICE
+            )
+
+            yb_primary = yb_all[
+                :,
+                primary_idx
+            ]
+
+            yb_aux = yb_all[
+                :,
+                aux_idx
+            ]
+
+            optimizer.zero_grad()
+
+            (
+                pred_primary,
+                pred_aux
+            ) = model(
+                xb
+            )
+
+            primary_loss = criterion(
+                pred_primary,
+                yb_primary
+            )
+
+            auxiliary_loss = criterion(
+                pred_aux,
+                yb_aux
+            )
+
+            total_loss = (
+                primary_loss
+                +
+                config["aux_weight"]
+                * auxiliary_loss
+            )
+
+            total_loss.backward()
+
+            torch.nn.utils.clip_grad_norm_(
+                model.parameters(),
+                max_norm=1.0
+            )
+
+            optimizer.step()
+
+        # ----------------------------------------------------
+        # Validation
+        # ----------------------------------------------------
+
+        model.eval()
+
+        with torch.no_grad():
+
+            (
+                val_primary_scaled,
+                val_aux_scaled
+            ) = model(
+                X_val_tensor
+            )
+
+            val_primary_scaled = (
+                val_primary_scaled
+                .cpu()
+                .numpy()
+            )
+
+            val_aux_scaled = (
+                val_aux_scaled
+                .cpu()
+                .numpy()
+            )
+
+        val_primary_raw = (
+            inverse_primary(
+                val_primary_scaled
+            )
+        )
+
+        target_rmses = []
+
+        for j in range(3):
+
+            rmse = np.sqrt(
+                mean_squared_error(
+                    Y_val_primary_raw[:, j],
+                    val_primary_raw[:, j]
+                )
+            )
+
+            target_rmses.append(
+                rmse
+            )
+
+        mean_rmse = float(
+            np.mean(
+                target_rmses
+            )
+        )
+
+        # ----------------------------------------------------
+        # Early stopping based ONLY on primary outcomes
+        # ----------------------------------------------------
+
+        if (
+            mean_rmse
+            < best_config_rmse - 1e-5
+        ):
+
+            best_config_rmse = (
+                mean_rmse
+            )
+
+            best_config_epoch = (
+                epoch
+            )
+
+            best_config_state = (
+                copy.deepcopy(
+                    model.state_dict()
+                )
+            )
+
+            epochs_without_improvement = 0
+
+        else:
+
+            epochs_without_improvement += 1
+
+        if (
+            epochs_without_improvement
+            >= PATIENCE
+        ):
+            break
+
+    # --------------------------------------------------------
+    # Restore best epoch
+    # --------------------------------------------------------
+
+    model.load_state_dict(
+        best_config_state
+    )
+
+    model.eval()
+
+    with torch.no_grad():
+
+        (
+            val_primary_scaled,
+            val_aux_scaled
+        ) = model(
+            X_val_tensor
+        )
+
+        val_primary_scaled = (
+            val_primary_scaled
+            .cpu()
+            .numpy()
+        )
+
+        val_aux_scaled = (
+            val_aux_scaled
+            .cpu()
+            .numpy()
+        )
+
+    val_primary_raw = (
+        inverse_primary(
+            val_primary_scaled
+        )
+    )
+
+    val_aux_raw = (
+        inverse_aux(
+            val_aux_scaled
+        )
+    )
+
+    # --------------------------------------------------------
+    # Primary metrics
+    # --------------------------------------------------------
+
+    row = {
+
+        "config_id":
+            config_id,
+
+        "hidden_dim":
+            config["hidden_dim"],
+
+        "num_layers":
+            config["num_layers"],
+
+        "dropout":
+            config["dropout"],
+
+        "attention_dim":
+            config["attention_dim"],
+
+        "learning_rate":
+            config["lr"],
+
+        "weight_decay":
+            config["weight_decay"],
+
+        "aux_weight":
+            config["aux_weight"],
+
+        "best_epoch":
+            best_config_epoch
+    }
+
+    primary_rmses = []
+
+    for j, target in enumerate(
+        primary_names
+    ):
+
+        mae = mean_absolute_error(
+            Y_val_primary_raw[:, j],
+            val_primary_raw[:, j]
+        )
+
+        rmse = np.sqrt(
+            mean_squared_error(
+                Y_val_primary_raw[:, j],
+                val_primary_raw[:, j]
+            )
+        )
+
+        r2 = r2_score(
+            Y_val_primary_raw[:, j],
+            val_primary_raw[:, j]
+        )
+
+        row[
+            f"{target}_MAE"
+        ] = mae
+
+        row[
+            f"{target}_RMSE"
+        ] = rmse
+
+        row[
+            f"{target}_R2"
+        ] = r2
+
+        primary_rmses.append(
+            rmse
+        )
+
+    row["Mean_RMSE"] = np.mean(
+        primary_rmses
+    )
+
+    # --------------------------------------------------------
+    # Auxiliary metrics
+    # --------------------------------------------------------
+
+    auxiliary_rmses = []
+
+    for j, target in enumerate(
+        aux_names
+    ):
+
+        rmse = np.sqrt(
+            mean_squared_error(
+                Y_val_aux_raw[:, j],
+                val_aux_raw[:, j]
+            )
+        )
+
+        r2 = r2_score(
+            Y_val_aux_raw[:, j],
+            val_aux_raw[:, j]
+        )
+
+        row[
+            f"{target}_RMSE"
+        ] = rmse
+
+        row[
+            f"{target}_R2"
+        ] = r2
+
+        auxiliary_rmses.append(
+            rmse
+        )
+
+    row[
+        "Auxiliary_Mean_RMSE"
+    ] = np.mean(
+        auxiliary_rmses
+    )
+
+    row["Runtime_seconds"] = (
+        time.time()
+        - start_run
+    )
+
+    tuning_rows.append(
+        row
+    )
+
+    # --------------------------------------------------------
+    # Overall best based ONLY on primary RMSE
+    # --------------------------------------------------------
+
+    if (
+        row["Mean_RMSE"]
+        < global_best_rmse
+    ):
+
+        global_best_rmse = (
+            row["Mean_RMSE"]
+        )
+
+        global_best_state = (
+            copy.deepcopy(
+                best_config_state
+            )
+        )
+
+        global_best_config = (
+            copy.deepcopy(
+                config
+            )
+        )
+
+        global_best_epoch = (
+            best_config_epoch
+        )
+
+    print(
+        f"Config {config_id}/"
+        f"{len(configs)}"
+        f" | hidden={config['hidden_dim']}"
+        f" | layers={config['num_layers']}"
+        f" | attn={config['attention_dim']}"
+        f" | aux={config['aux_weight']}"
+        f" | epoch={best_config_epoch}"
+        f" | Primary Mean RMSE="
+        f"{row['Mean_RMSE']:.4f}"
+        f" | Aux Mean RMSE="
+        f"{row['Auxiliary_Mean_RMSE']:.4f}"
+    )
+
+# ------------------------------------------------------------
+# Tuning results
+# ------------------------------------------------------------
+
+dimt_tuning = (
+    pd.DataFrame(
+        tuning_rows
+    )
+    .sort_values(
+        "Mean_RMSE"
+    )
+    .reset_index(
+        drop=True
+    )
+)
+
+print(
+    "\n" + "=" * 100
+)
+
+print(
+    "DiMT-Net TUNING RESULTS"
+)
+
+print(
+    "=" * 100
+)
+
+display_columns = [
+    "config_id",
+    "hidden_dim",
+    "num_layers",
+    "dropout",
+    "attention_dim",
+    "aux_weight",
+    "best_epoch",
+    "Mean_RMSE",
+    "Auxiliary_Mean_RMSE"
+]
+
+print(
+    dimt_tuning[
+        display_columns
+    ]
+    .round(4)
+    .to_string(
+        index=False
+    )
+)
+
+# ------------------------------------------------------------
+# Rebuild selected DiMT-Net
+# ------------------------------------------------------------
+
+best_model = DiMTNet(
+
+    substantive_dim=
+        N_SUBSTANTIVE_FEATURES,
+
+    mask_dim=
+        N_MISSINGNESS_FEATURES,
+
+    hidden_dim=
+        global_best_config[
+            "hidden_dim"
+        ],
+
+    num_layers=
+        global_best_config[
+            "num_layers"
+        ],
+
+    dropout=
+        global_best_config[
+            "dropout"
+        ],
+
+    attention_dim=
+        global_best_config[
+            "attention_dim"
+        ]
+
+).to(DEVICE)
+
+best_model.load_state_dict(
+    global_best_state
+)
+
+best_model.eval()
+
+# ------------------------------------------------------------
+# Final validation prediction + interpretability values
+# ------------------------------------------------------------
+
+with torch.no_grad():
+
+    (
+        best_primary_scaled,
+        best_aux_scaled,
+        validation_feature_gates,
+        validation_attention
+    ) = best_model(
+        X_val_tensor,
+        return_interpretability=True
+    )
+
+    best_primary_scaled = (
+        best_primary_scaled
+        .cpu()
+        .numpy()
+    )
+
+    best_aux_scaled = (
+        best_aux_scaled
+        .cpu()
+        .numpy()
+    )
+
+    validation_feature_gates = (
+        validation_feature_gates
+        .cpu()
+        .numpy()
+    )
+
+    validation_attention = (
+        validation_attention
+        .cpu()
+        .numpy()
+    )
+
+best_primary_raw = (
+    inverse_primary(
+        best_primary_scaled
+    )
+)
+
+best_aux_raw = (
+    inverse_aux(
+        best_aux_scaled
+    )
+)
+
+# ------------------------------------------------------------
+# Detailed primary validation metrics
+# ------------------------------------------------------------
+
+validation_rows = []
+
+for j, target in enumerate(
+    primary_names
+):
+
+    mae = mean_absolute_error(
+        Y_val_primary_raw[:, j],
+        best_primary_raw[:, j]
+    )
+
+    rmse = np.sqrt(
+        mean_squared_error(
+            Y_val_primary_raw[:, j],
+            best_primary_raw[:, j]
+        )
+    )
+
+    r2 = r2_score(
+        Y_val_primary_raw[:, j],
+        best_primary_raw[:, j]
+    )
+
+    validation_rows.append({
+        "Model":
+            "DiMT-Net",
+
+        "Target":
+            target,
+
+        "MAE":
+            mae,
+
+        "RMSE":
+            rmse,
+
+        "R2":
+            r2
+    })
+
+dimt_validation = pd.DataFrame(
+    validation_rows
+)
+
+# ------------------------------------------------------------
+# Auxiliary validation metrics
+# ------------------------------------------------------------
+
+aux_rows = []
+
+for j, target in enumerate(
+    aux_names
+):
+
+    mae = mean_absolute_error(
+        Y_val_aux_raw[:, j],
+        best_aux_raw[:, j]
+    )
+
+    rmse = np.sqrt(
+        mean_squared_error(
+            Y_val_aux_raw[:, j],
+            best_aux_raw[:, j]
+        )
+    )
+
+    r2 = r2_score(
+        Y_val_aux_raw[:, j],
+        best_aux_raw[:, j]
+    )
+
+    aux_rows.append({
+        "Model":
+            "DiMT-Net auxiliary",
+
+        "Target":
+            target,
+
+        "MAE":
+            mae,
+
+        "RMSE":
+            rmse,
+
+        "R2":
+            r2
+    })
+
+dimt_aux_validation = (
+    pd.DataFrame(
+        aux_rows
+    )
+)
+
+# ------------------------------------------------------------
+# Simple learned gate summary
+#
+# This is NOT causal feature importance.
+# It is only a descriptive summary of the learned gates.
+# ------------------------------------------------------------
+
+substantive_names = data[
+    "feature_names"
+].astype(str)
+
+mean_feature_gate = (
+    validation_feature_gates
+    .mean(axis=(0, 1))
+)
+
+gate_summary = pd.DataFrame({
+    "Feature":
+        substantive_names,
+
+    "Mean_validation_gate":
+        mean_feature_gate
+})
+
+gate_summary = (
+    gate_summary
+    .sort_values(
+        "Mean_validation_gate",
+        ascending=False
+    )
+    .reset_index(
+        drop=True
+    )
+)
+
+# ------------------------------------------------------------
+# Temporal attention summary
+# ------------------------------------------------------------
+
+attention_summary = pd.DataFrame({
+    "Input_year_position": [
+        "t-5",
+        "t-4",
+        "t-3",
+        "t-2",
+        "t-1"
+    ],
+
+    "Mean_attention_weight":
+        validation_attention.mean(
+            axis=0
+        )
+})
+
+# ------------------------------------------------------------
+# Display selected model
+# ------------------------------------------------------------
+
+print(
+    "\n" + "=" * 100
+)
+
+print(
+    "SELECTED DiMT-Net"
+)
+
+print(
+    "=" * 100
+)
+
+print(
+    "Best configuration:",
+    global_best_config
+)
+
+print(
+    "Best epoch:",
+    global_best_epoch
+)
+
+print(
+    "Best mean validation RMSE:",
+    round(
+        global_best_rmse,
+        4
+    )
+)
+
+print(
+    "\n" + "=" * 100
+)
+
+print(
+    "DiMT-Net PRIMARY VALIDATION PERFORMANCE"
+)
+
+print(
+    "=" * 100
+)
+
+print(
+    dimt_validation
+    .round(4)
+    .to_string(
+        index=False
+    )
+)
+
+print(
+    "\nMean primary validation metrics:"
+)
+
+print(
+    "MAE :",
+    round(
+        dimt_validation[
+            "MAE"
+        ].mean(),
+        4
+    )
+)
+
+print(
+    "RMSE:",
+    round(
+        dimt_validation[
+            "RMSE"
+        ].mean(),
+        4
+    )
+)
+
+print(
+    "R²  :",
+    round(
+        dimt_validation[
+            "R2"
+        ].mean(),
+        4
+    )
+)
+
+print(
+    "\n" + "=" * 100
+)
+
+print(
+    "DiMT-Net AUXILIARY VALIDATION PERFORMANCE"
+)
+
+print(
+    "=" * 100
+)
+
+print(
+    dimt_aux_validation
+    .round(4)
+    .to_string(
+        index=False
+    )
+)
+
+print(
+    "\n" + "=" * 100
+)
+
+print(
+    "LEARNED FEATURE GATES"
+)
+
+print(
+    "=" * 100
+)
+
+print(
+    gate_summary
+    .round(4)
+    .to_string(
+        index=False
+    )
+)
+
+print(
+    "\n" + "=" * 100
+)
+
+print(
+    "TEMPORAL ATTENTION"
+)
+
+print(
+    "=" * 100
+)
+
+print(
+    attention_summary
+    .round(4)
+    .to_string(
+        index=False
+    )
+)
+
+print(
+    "\nTotal tuning time (seconds):",
+    round(
+        time.time()
+        - start_total,
+        2
+    )
+)
+
+# ------------------------------------------------------------
+# Save outputs
+# ------------------------------------------------------------
+
+tuning_path = (
+    AI_TABLE_DIR /
+    "DiMTNet_validation_tuning.csv"
+)
+
+validation_path = (
+    AI_TABLE_DIR /
+    "DiMTNet_primary_validation_metrics.csv"
+)
+
+aux_validation_path = (
+    AI_TABLE_DIR /
+    "DiMTNet_auxiliary_validation_metrics.csv"
+)
+
+gate_path = (
+    AI_TABLE_DIR /
+    "DiMTNet_validation_feature_gates.csv"
+)
+
+attention_path = (
+    AI_TABLE_DIR /
+    "DiMTNet_validation_temporal_attention.csv"
+)
+
+model_path = (
+    AI_MODEL_DIR /
+    "DiMTNet_best.pt"
+)
+
+dimt_tuning.to_csv(
+    tuning_path,
+    index=False
+)
+
+dimt_validation.to_csv(
+    validation_path,
+    index=False
+)
+
+dimt_aux_validation.to_csv(
+    aux_validation_path,
+    index=False
+)
+
+gate_summary.to_csv(
+    gate_path,
+    index=False
+)
+
+attention_summary.to_csv(
+    attention_path,
+    index=False
+)
+
+torch.save(
+    {
+        "model_state_dict":
+            global_best_state,
+
+        "substantive_dim":
+            N_SUBSTANTIVE_FEATURES,
+
+        "mask_dim":
+            N_MISSINGNESS_FEATURES,
+
+        "hidden_dim":
+            global_best_config[
+                "hidden_dim"
+            ],
+
+        "num_layers":
+            global_best_config[
+                "num_layers"
+            ],
+
+        "dropout":
+            global_best_config[
+                "dropout"
+            ],
+
+        "attention_dim":
+            global_best_config[
+                "attention_dim"
+            ],
+
+        "learning_rate":
+            global_best_config[
+                "lr"
+            ],
+
+        "weight_decay":
+            global_best_config[
+                "weight_decay"
+            ],
+
+        "aux_weight":
+            global_best_config[
+                "aux_weight"
+            ],
+
+        "best_epoch":
+            global_best_epoch,
+
+        "primary_targets":
+            list(primary_names),
+
+        "auxiliary_targets":
+            list(aux_names),
+
+        "architecture":
+            (
+                "Feature gating + GRU + "
+                "temporal attention + "
+                "multi-task output heads"
+            ),
+
+        "test_set_used":
+            False,
+
+        "random_seed":
+            SEED
+    },
+    model_path
+)
+
+print(
+    "\n" + "=" * 100
+)
+
+print(
+    "SAVED OUTPUTS"
+)
+
+print(
+    "=" * 100
+)
+
+print(tuning_path)
+print(validation_path)
+print(aux_validation_path)
+print(gate_path)
+print(attention_path)
+print(model_path)
+
+print(
+    "\nIMPORTANT: 2022-2024 TEST SET "
+    "HAS STILL NOT BEEN EVALUATED."
+)
+
+print(
+    "\nSTEP 10 COMPLETE"
+)
+
+
+=====================================================================================
+NOTEBOOK: Haque_Dissertation_Analysis-2.ipynb
+CELL: 10
+=====================================================================================
+# ============================================================
+# DiMT-Net - STEP 11
+# Validation-only ablation study
+#
+# Tests whether the proposed components contribute:
+#   1. Full DiMT-Net
+#   2. No feature gating
+#   3. No temporal attention
+#   4. No auxiliary disinformation task
+#   5. Backbone only
+#
+# Three seeds per variant.
+# TEST SET REMAINS UNTOUCHED.
+# ============================================================
+
+import numpy as np
+import pandas as pd
+import torch
+import torch.nn as nn
+
+from torch.utils.data import (
+    TensorDataset,
+    DataLoader
+)
+
+import copy
+import random
+import time
+
+from sklearn.metrics import (
+    mean_absolute_error,
+    mean_squared_error,
+    r2_score
+)
+
+# ------------------------------------------------------------
+# Device
+# ------------------------------------------------------------
+
+DEVICE = torch.device(
+    "cuda" if torch.cuda.is_available()
+    else "cpu"
+)
+
+print("=" * 100)
+print("DiMT-Net ABLATION STUDY")
+print("=" * 100)
+
+print("Device:", DEVICE)
+
+if torch.cuda.is_available():
+    print(
+        "GPU:",
+        torch.cuda.get_device_name(0)
+    )
+
+# ------------------------------------------------------------
+# Load model-ready arrays
+# ------------------------------------------------------------
+
+processed_path = (
+    AI_SPLIT_DIR /
+    "DiMTNet_model_ready_arrays.npz"
+)
+
+data = np.load(
+    processed_path,
+    allow_pickle=True
+)
+
+X_train_np = data[
+    "X_neural_train"
+].astype(np.float32)
+
+X_val_np = data[
+    "X_neural_val"
+].astype(np.float32)
+
+Y_train_all_scaled = data[
+    "Y_all_scaled_train"
+].astype(np.float32)
+
+Y_val_all_raw = data[
+    "Y_all_raw_val"
+].astype(np.float32)
+
+target_mean_all = data[
+    "target_mean"
+].astype(np.float32)
+
+target_std_all = data[
+    "target_std"
+].astype(np.float32)
+
+target_names = data[
+    "target_names"
+].astype(str)
+
+primary_idx = data[
+    "primary_target_indices"
+].astype(int)
+
+aux_idx = data[
+    "aux_target_indices"
+].astype(int)
+
+primary_names = target_names[
+    primary_idx
+]
+
+primary_target_mean = target_mean_all[
+    primary_idx
+]
+
+primary_target_std = target_std_all[
+    primary_idx
+]
+
+Y_val_primary_raw = (
+    Y_val_all_raw[:, primary_idx]
+)
+
+# ------------------------------------------------------------
+# Torch data
+# ------------------------------------------------------------
+
+X_train_tensor = torch.tensor(
+    X_train_np,
+    dtype=torch.float32
+)
+
+Y_train_tensor = torch.tensor(
+    Y_train_all_scaled,
+    dtype=torch.float32
+)
+
+X_val_tensor = torch.tensor(
+    X_val_np,
+    dtype=torch.float32,
+    device=DEVICE
+)
+
+# ------------------------------------------------------------
+# Reproducibility
+# ------------------------------------------------------------
+
+def set_seed(seed):
+
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+
+    if torch.backends.cudnn.is_available():
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.benchmark = False
+
+
+# ------------------------------------------------------------
+# Inverse transform
+# ------------------------------------------------------------
+
+def inverse_primary(
+    y_scaled
+):
+
+    return (
+        y_scaled
+        * primary_target_std[None, :]
+        + primary_target_mean[None, :]
+    )
+
+
+# ------------------------------------------------------------
+# Ablation-capable DiMT-Net
+# ------------------------------------------------------------
+
+class DiMTNetAblation(nn.Module):
+
+    def __init__(
+        self,
+        substantive_dim=15,
+        mask_dim=15,
+        hidden_dim=128,
+        num_layers=2,
+        dropout=0.20,
+        attention_dim=64,
+        use_gate=True,
+        use_attention=True
+    ):
+
+        super().__init__()
+
+        self.substantive_dim = substantive_dim
+        self.mask_dim = mask_dim
+
+        self.use_gate = use_gate
+        self.use_attention = use_attention
+
+        # ---------------------------------------------
+        # Feature gate
+        # ---------------------------------------------
+
+        self.feature_gate = nn.Sequential(
+            nn.Linear(
+                substantive_dim + mask_dim,
+                substantive_dim
+            ),
+            nn.Sigmoid()
+        )
+
+        # ---------------------------------------------
+        # GRU
+        # ---------------------------------------------
+
+        self.gru = nn.GRU(
+            input_size=
+                substantive_dim + mask_dim,
+
+            hidden_size=
+                hidden_dim,
+
+            num_layers=
+                num_layers,
+
+            batch_first=True,
+
+            dropout=
+                dropout if num_layers > 1 else 0.0
+        )
+
+        # ---------------------------------------------
+        # Temporal attention
+        # ---------------------------------------------
+
+        self.attention_projection = nn.Linear(
+            hidden_dim,
+            attention_dim
+        )
+
+        self.attention_score = nn.Linear(
+            attention_dim,
+            1,
+            bias=False
+        )
+
+        # ---------------------------------------------
+        # Shared representation
+        # ---------------------------------------------
+
+        self.shared = nn.Sequential(
+            nn.LayerNorm(hidden_dim),
+            nn.Linear(
+                hidden_dim,
+                hidden_dim
+            ),
+            nn.ReLU(),
+            nn.Dropout(dropout)
+        )
+
+        # ---------------------------------------------
+        # Output heads
+        # ---------------------------------------------
+
+        self.primary_head = nn.Linear(
+            hidden_dim,
+            3
+        )
+
+        self.auxiliary_head = nn.Linear(
+            hidden_dim,
+            3
+        )
+
+
+    def forward(self, x):
+
+        values = x[
+            :,
+            :,
+            :self.substantive_dim
+        ]
+
+        missing_mask = x[
+            :,
+            :,
+            self.substantive_dim:
+        ]
+
+        # ---------------------------------------------
+        # Optional feature gating
+        # ---------------------------------------------
+
+        if self.use_gate:
+
+            gate_input = torch.cat(
+                [
+                    values,
+                    missing_mask
+                ],
+                dim=-1
+            )
+
+            gates = self.feature_gate(
+                gate_input
+            )
+
+            gated_values = (
+                values * gates
+            )
+
+        else:
+
+            gated_values = values
+
+        gru_input = torch.cat(
+            [
+                gated_values,
+                missing_mask
+            ],
+            dim=-1
+        )
+
+        # ---------------------------------------------
+        # GRU
+        # ---------------------------------------------
+
+        sequence_output, hidden = (
+            self.gru(
+                gru_input
+            )
+        )
+
+        # ---------------------------------------------
+        # Optional temporal attention
+        # ---------------------------------------------
+
+        if self.use_attention:
+
+            attention_hidden = torch.tanh(
+                self.attention_projection(
+                    sequence_output
+                )
+            )
+
+            attention_logits = (
+                self.attention_score(
+                    attention_hidden
+                )
+                .squeeze(-1)
+            )
+
+            attention_weights = torch.softmax(
+                attention_logits,
+                dim=1
+            )
+
+            context = torch.sum(
+                sequence_output
+                * attention_weights.unsqueeze(-1),
+                dim=1
+            )
+
+        else:
+
+            # Last hidden state
+            context = hidden[-1]
+
+        representation = self.shared(
+            context
+        )
+
+        primary_output = self.primary_head(
+            representation
+        )
+
+        auxiliary_output = self.auxiliary_head(
+            representation
+        )
+
+        return (
+            primary_output,
+            auxiliary_output
+        )
+
+
+# ------------------------------------------------------------
+# Selected DiMT-Net hyperparameters are FIXED
+# ------------------------------------------------------------
+
+HIDDEN_DIM = 128
+NUM_LAYERS = 2
+DROPOUT = 0.20
+ATTENTION_DIM = 64
+
+LEARNING_RATE = 5e-4
+WEIGHT_DECAY = 1e-4
+
+FULL_AUX_WEIGHT = 0.25
+
+BATCH_SIZE = 64
+MAX_EPOCHS = 300
+PATIENCE = 30
+
+criterion = nn.MSELoss()
+
+# ------------------------------------------------------------
+# Ablation variants
+# ------------------------------------------------------------
+
+variants = [
+
+    {
+        "name": "Full DiMT-Net",
+        "use_gate": True,
+        "use_attention": True,
+        "use_auxiliary": True
+    },
+
+    {
+        "name": "No feature gate",
+        "use_gate": False,
+        "use_attention": True,
+        "use_auxiliary": True
+    },
+
+    {
+        "name": "No temporal attention",
+        "use_gate": True,
+        "use_attention": False,
+        "use_auxiliary": True
+    },
+
+    {
+        "name": "No auxiliary task",
+        "use_gate": True,
+        "use_attention": True,
+        "use_auxiliary": False
+    },
+
+    {
+        "name": "Backbone only",
+        "use_gate": False,
+        "use_attention": False,
+        "use_auxiliary": False
+    }
+]
+
+SEEDS = [
+    42,
+    123,
+    2026
+]
+
+# ------------------------------------------------------------
+# Training/evaluation
+# ------------------------------------------------------------
+
+result_rows = []
+
+start_total = time.time()
+
+for variant in variants:
+
+    for seed in SEEDS:
+
+        set_seed(seed)
+
+        generator = torch.Generator()
+        generator.manual_seed(seed)
+
+        train_loader = DataLoader(
+            TensorDataset(
+                X_train_tensor,
+                Y_train_tensor
+            ),
+            batch_size=BATCH_SIZE,
+            shuffle=True,
+            generator=generator
+        )
+
+        model = DiMTNetAblation(
+            substantive_dim=15,
+            mask_dim=15,
+            hidden_dim=HIDDEN_DIM,
+            num_layers=NUM_LAYERS,
+            dropout=DROPOUT,
+            attention_dim=ATTENTION_DIM,
+            use_gate=variant[
+                "use_gate"
+            ],
+            use_attention=variant[
+                "use_attention"
+            ]
+        ).to(DEVICE)
+
+        optimizer = torch.optim.AdamW(
+            model.parameters(),
+            lr=LEARNING_RATE,
+            weight_decay=WEIGHT_DECAY
+        )
+
+        best_rmse = np.inf
+        best_epoch = 0
+        best_state = None
+
+        no_improvement = 0
+
+        run_start = time.time()
+
+        # ----------------------------------------------------
+        # Training
+        # ----------------------------------------------------
+
+        for epoch in range(
+            1,
+            MAX_EPOCHS + 1
+        ):
+
+            model.train()
+
+            for xb, yb_all in train_loader:
+
+                xb = xb.to(DEVICE)
+                yb_all = yb_all.to(DEVICE)
+
+                y_primary = yb_all[
+                    :,
+                    primary_idx
+                ]
+
+                y_aux = yb_all[
+                    :,
+                    aux_idx
+                ]
+
+                optimizer.zero_grad()
+
+                (
+                    pred_primary,
+                    pred_aux
+                ) = model(xb)
+
+                primary_loss = criterion(
+                    pred_primary,
+                    y_primary
+                )
+
+                if variant[
+                    "use_auxiliary"
+                ]:
+
+                    auxiliary_loss = criterion(
+                        pred_aux,
+                        y_aux
+                    )
+
+                    loss = (
+                        primary_loss
+                        +
+                        FULL_AUX_WEIGHT
+                        * auxiliary_loss
+                    )
+
+                else:
+
+                    loss = primary_loss
+
+                loss.backward()
+
+                torch.nn.utils.clip_grad_norm_(
+                    model.parameters(),
+                    max_norm=1.0
+                )
+
+                optimizer.step()
+
+            # ------------------------------------------------
+            # Validation
+            # ------------------------------------------------
+
+            model.eval()
+
+            with torch.no_grad():
+
+                val_pred_scaled, _ = model(
+                    X_val_tensor
+                )
+
+                val_pred_scaled = (
+                    val_pred_scaled
+                    .cpu()
+                    .numpy()
+                )
+
+            val_pred_raw = inverse_primary(
+                val_pred_scaled
+            )
+
+            target_rmses = []
+
+            for j in range(3):
+
+                rmse = np.sqrt(
+                    mean_squared_error(
+                        Y_val_primary_raw[:, j],
+                        val_pred_raw[:, j]
+                    )
+                )
+
+                target_rmses.append(
+                    rmse
+                )
+
+            mean_rmse = float(
+                np.mean(
+                    target_rmses
+                )
+            )
+
+            # ------------------------------------------------
+            # Early stopping
+            # ------------------------------------------------
+
+            if (
+                mean_rmse
+                < best_rmse - 1e-5
+            ):
+
+                best_rmse = mean_rmse
+                best_epoch = epoch
+
+                best_state = copy.deepcopy(
+                    model.state_dict()
+                )
+
+                no_improvement = 0
+
+            else:
+
+                no_improvement += 1
+
+            if no_improvement >= PATIENCE:
+                break
+
+        # ----------------------------------------------------
+        # Restore best state
+        # ----------------------------------------------------
+
+        model.load_state_dict(
+            best_state
+        )
+
+        model.eval()
+
+        with torch.no_grad():
+
+            val_pred_scaled, _ = model(
+                X_val_tensor
+            )
+
+            val_pred_scaled = (
+                val_pred_scaled
+                .cpu()
+                .numpy()
+            )
+
+        val_pred_raw = inverse_primary(
+            val_pred_scaled
+        )
+
+        # ----------------------------------------------------
+        # Metrics
+        # ----------------------------------------------------
+
+        row = {
+            "Variant":
+                variant["name"],
+
+            "Seed":
+                seed,
+
+            "Best_epoch":
+                best_epoch
+        }
+
+        target_rmses = []
+        target_maes = []
+        target_r2s = []
+
+        for j, target in enumerate(
+            primary_names
+        ):
+
+            mae = mean_absolute_error(
+                Y_val_primary_raw[:, j],
+                val_pred_raw[:, j]
+            )
+
+            rmse = np.sqrt(
+                mean_squared_error(
+                    Y_val_primary_raw[:, j],
+                    val_pred_raw[:, j]
+                )
+            )
+
+            r2 = r2_score(
+                Y_val_primary_raw[:, j],
+                val_pred_raw[:, j]
+            )
+
+            row[
+                f"{target}_MAE"
+            ] = mae
+
+            row[
+                f"{target}_RMSE"
+            ] = rmse
+
+            row[
+                f"{target}_R2"
+            ] = r2
+
+            target_maes.append(mae)
+            target_rmses.append(rmse)
+            target_r2s.append(r2)
+
+        row["Mean_MAE"] = np.mean(
+            target_maes
+        )
+
+        row["Mean_RMSE"] = np.mean(
+            target_rmses
+        )
+
+        row["Mean_R2"] = np.mean(
+            target_r2s
+        )
+
+        row["Runtime_seconds"] = (
+            time.time()
+            - run_start
+        )
+
+        result_rows.append(
+            row
+        )
+
+        print(
+            f"{variant['name']:24s}"
+            f" | seed={seed}"
+            f" | epoch={best_epoch:3d}"
+            f" | RMSE={row['Mean_RMSE']:.4f}"
+            f" | R2={row['Mean_R2']:.4f}"
+        )
+
+# ------------------------------------------------------------
+# Raw results
+# ------------------------------------------------------------
+
+ablation_runs = pd.DataFrame(
+    result_rows
+)
+
+# ------------------------------------------------------------
+# Aggregate across seeds
+# ------------------------------------------------------------
+
+ablation_summary = (
+    ablation_runs
+    .groupby(
+        "Variant",
+        as_index=False
+    )
+    .agg(
+        Mean_RMSE=(
+            "Mean_RMSE",
+            "mean"
+        ),
+
+        SD_RMSE=(
+            "Mean_RMSE",
+            "std"
+        ),
+
+        Mean_MAE=(
+            "Mean_MAE",
+            "mean"
+        ),
+
+        SD_MAE=(
+            "Mean_MAE",
+            "std"
+        ),
+
+        Mean_R2=(
+            "Mean_R2",
+            "mean"
+        ),
+
+        SD_R2=(
+            "Mean_R2",
+            "std"
+        ),
+
+        Mean_best_epoch=(
+            "Best_epoch",
+            "mean"
+        )
+    )
+    .sort_values(
+        "Mean_RMSE"
+    )
+    .reset_index(
+        drop=True
+    )
+)
+
+# ------------------------------------------------------------
+# Display
+# ------------------------------------------------------------
+
+print(
+    "\n" + "=" * 100
+)
+
+print(
+    "ABLATION SUMMARY ACROSS THREE SEEDS"
+)
+
+print(
+    "=" * 100
+)
+
+print(
+    ablation_summary
+    .round(4)
+    .to_string(
+        index=False
+    )
+)
+
+print(
+    "\nCurrent frozen GRU benchmark "
+    "validation RMSE = 0.5540"
+)
+
+print(
+    "\nTotal ablation runtime (seconds):",
+    round(
+        time.time()
+        - start_total,
+        2
+    )
+)
+
+# ------------------------------------------------------------
+# Save
+# ------------------------------------------------------------
+
+runs_path = (
+    AI_TABLE_DIR /
+    "DiMTNet_ablation_validation_runs.csv"
+)
+
+summary_path = (
+    AI_TABLE_DIR /
+    "DiMTNet_ablation_validation_summary.csv"
+)
+
+ablation_runs.to_csv(
+    runs_path,
+    index=False
+)
+
+ablation_summary.to_csv(
+    summary_path,
+    index=False
+)
+
+print(
+    "\n" + "=" * 100
+)
+
+print(
+    "SAVED OUTPUTS"
+)
+
+print(
+    "=" * 100
+)
+
+print(runs_path)
+print(summary_path)
+
+print(
+    "\nIMPORTANT: 2022-2024 TEST SET "
+    "HAS STILL NOT BEEN EVALUATED."
+)
+
+print(
+    "\nSTEP 11 COMPLETE"
+)
+
+
+=====================================================================================
+NOTEBOOK: Haque_Dissertation_Analysis-2.ipynb
+CELL: 11
+=====================================================================================
+# ============================================================
+# DiMT-Net - STEP 12
+# FINAL ARCHITECTURE CHECK
+#
+# No feature gate in either model.
+# Compare:
+#   A. Temporal attention + auxiliary disinformation
+#   B. No attention + auxiliary disinformation
+#
+# Three seeds.
+# TEST SET REMAINS UNTOUCHED.
+# ============================================================
+
+import numpy as np
+import pandas as pd
+import torch
+import torch.nn as nn
+import random
+import copy
+import time
+
+from torch.utils.data import TensorDataset, DataLoader
+from sklearn.metrics import (
+    mean_absolute_error,
+    mean_squared_error,
+    r2_score
+)
+
+# ------------------------------------------------------------
+# Reproducibility
+# ------------------------------------------------------------
+
+DEVICE = torch.device(
+    "cuda" if torch.cuda.is_available()
+    else "cpu"
+)
+
+def set_seed(seed):
+
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+
+    if torch.backends.cudnn.is_available():
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.benchmark = False
+
+
+print("=" * 100)
+print("FINAL DiMT-Net ATTENTION CHECK")
+print("=" * 100)
+
+print("Device:", DEVICE)
+
+if torch.cuda.is_available():
+    print(
+        "GPU:",
+        torch.cuda.get_device_name(0)
+    )
+
+# ------------------------------------------------------------
+# Reload data
+# ------------------------------------------------------------
+
+processed_path = (
+    AI_SPLIT_DIR /
+    "DiMTNet_model_ready_arrays.npz"
+)
+
+data = np.load(
+    processed_path,
+    allow_pickle=True
+)
+
+X_train_np = data[
+    "X_neural_train"
+].astype(np.float32)
+
+X_val_np = data[
+    "X_neural_val"
+].astype(np.float32)
+
+Y_train_all = data[
+    "Y_all_scaled_train"
+].astype(np.float32)
+
+Y_val_all_raw = data[
+    "Y_all_raw_val"
+].astype(np.float32)
+
+target_mean = data[
+    "target_mean"
+].astype(np.float32)
+
+target_std = data[
+    "target_std"
+].astype(np.float32)
+
+target_names = data[
+    "target_names"
+].astype(str)
+
+primary_idx = data[
+    "primary_target_indices"
+].astype(int)
+
+aux_idx = data[
+    "aux_target_indices"
+].astype(int)
+
+primary_names = target_names[
+    primary_idx
+]
+
+primary_mean = target_mean[
+    primary_idx
+]
+
+primary_std = target_std[
+    primary_idx
+]
+
+Y_val_primary_raw = (
+    Y_val_all_raw[:, primary_idx]
+)
+
+# ------------------------------------------------------------
+# Torch tensors
+# ------------------------------------------------------------
+
+X_train_tensor = torch.tensor(
+    X_train_np,
+    dtype=torch.float32
+)
+
+Y_train_tensor = torch.tensor(
+    Y_train_all,
+    dtype=torch.float32
+)
+
+X_val_tensor = torch.tensor(
+    X_val_np,
+    dtype=torch.float32,
+    device=DEVICE
+)
+
+# ------------------------------------------------------------
+# Inverse transform
+# ------------------------------------------------------------
+
+def inverse_primary(y):
+
+    return (
+        y * primary_std[None, :]
+        + primary_mean[None, :]
+    )
+
+# ------------------------------------------------------------
+# Final candidate architecture
+#
+# Feature gating REMOVED.
+# Auxiliary disinformation retained.
+# Attention can be switched on/off.
+# ------------------------------------------------------------
+
+class FinalDiMTNet(nn.Module):
+
+    def __init__(
+        self,
+        input_dim=30,
+        hidden_dim=128,
+        num_layers=2,
+        dropout=0.20,
+        attention_dim=64,
+        use_attention=True
+    ):
+
+        super().__init__()
+
+        self.use_attention = (
+            use_attention
+        )
+
+        self.gru = nn.GRU(
+            input_size=input_dim,
+            hidden_size=hidden_dim,
+            num_layers=num_layers,
+            batch_first=True,
+            dropout=dropout
+        )
+
+        self.attention_projection = nn.Linear(
+            hidden_dim,
+            attention_dim
+        )
+
+        self.attention_score = nn.Linear(
+            attention_dim,
+            1,
+            bias=False
+        )
+
+        self.shared = nn.Sequential(
+            nn.LayerNorm(hidden_dim),
+            nn.Linear(
+                hidden_dim,
+                hidden_dim
+            ),
+            nn.ReLU(),
+            nn.Dropout(dropout)
+        )
+
+        self.primary_head = nn.Linear(
+            hidden_dim,
+            3
+        )
+
+        self.auxiliary_head = nn.Linear(
+            hidden_dim,
+            3
+        )
+
+    def forward(
+        self,
+        x,
+        return_attention=False
+    ):
+
+        sequence_output, hidden = (
+            self.gru(x)
+        )
+
+        if self.use_attention:
+
+            attention_hidden = torch.tanh(
+                self.attention_projection(
+                    sequence_output
+                )
+            )
+
+            logits = (
+                self.attention_score(
+                    attention_hidden
+                )
+                .squeeze(-1)
+            )
+
+            weights = torch.softmax(
+                logits,
+                dim=1
+            )
+
+            context = torch.sum(
+                sequence_output
+                * weights.unsqueeze(-1),
+                dim=1
+            )
+
+        else:
+
+            context = hidden[-1]
+
+            weights = torch.zeros(
+                x.shape[0],
+                x.shape[1],
+                device=x.device
+            )
+
+        representation = self.shared(
+            context
+        )
+
+        primary = self.primary_head(
+            representation
+        )
+
+        auxiliary = self.auxiliary_head(
+            representation
+        )
+
+        if return_attention:
+
+            return (
+                primary,
+                auxiliary,
+                weights
+            )
+
+        return (
+            primary,
+            auxiliary
+        )
+
+# ------------------------------------------------------------
+# Fixed hyperparameters from selected DiMT-Net
+# ------------------------------------------------------------
+
+HIDDEN_DIM = 128
+NUM_LAYERS = 2
+DROPOUT = 0.20
+ATTENTION_DIM = 64
+
+LEARNING_RATE = 5e-4
+WEIGHT_DECAY = 1e-4
+AUX_WEIGHT = 0.25
+
+BATCH_SIZE = 64
+MAX_EPOCHS = 300
+PATIENCE = 30
+
+SEEDS = [
+    42,
+    123,
+    2026
+]
+
+variants = [
+    {
+        "Variant":
+            "Attention + auxiliary",
+        "use_attention":
+            True
+    },
+    {
+        "Variant":
+            "No attention + auxiliary",
+        "use_attention":
+            False
+    }
+]
+
+criterion = nn.MSELoss()
+
+results = []
+
+best_attention_seed42_state = None
+best_attention_seed42_epoch = None
+
+start_total = time.time()
+
+# ------------------------------------------------------------
+# Train
+# ------------------------------------------------------------
+
+for variant in variants:
+
+    for seed in SEEDS:
+
+        set_seed(seed)
+
+        generator = torch.Generator()
+        generator.manual_seed(seed)
+
+        train_loader = DataLoader(
+            TensorDataset(
+                X_train_tensor,
+                Y_train_tensor
+            ),
+            batch_size=BATCH_SIZE,
+            shuffle=True,
+            generator=generator
+        )
+
+        model = FinalDiMTNet(
+            input_dim=
+                X_train_np.shape[2],
+
+            hidden_dim=
+                HIDDEN_DIM,
+
+            num_layers=
+                NUM_LAYERS,
+
+            dropout=
+                DROPOUT,
+
+            attention_dim=
+                ATTENTION_DIM,
+
+            use_attention=
+                variant["use_attention"]
+        ).to(DEVICE)
+
+        optimizer = torch.optim.AdamW(
+            model.parameters(),
+            lr=LEARNING_RATE,
+            weight_decay=WEIGHT_DECAY
+        )
+
+        best_rmse = np.inf
+        best_epoch = 0
+        best_state = None
+        patience_counter = 0
+
+        for epoch in range(
+            1,
+            MAX_EPOCHS + 1
+        ):
+
+            # ---------------------------------------------
+            # Train
+            # ---------------------------------------------
+
+            model.train()
+
+            for xb, yb_all in train_loader:
+
+                xb = xb.to(DEVICE)
+                yb_all = yb_all.to(
+                    DEVICE
+                )
+
+                y_primary = yb_all[
+                    :,
+                    primary_idx
+                ]
+
+                y_aux = yb_all[
+                    :,
+                    aux_idx
+                ]
+
+                optimizer.zero_grad()
+
+                (
+                    pred_primary,
+                    pred_aux
+                ) = model(xb)
+
+                primary_loss = criterion(
+                    pred_primary,
+                    y_primary
+                )
+
+                aux_loss = criterion(
+                    pred_aux,
+                    y_aux
+                )
+
+                loss = (
+                    primary_loss
+                    + AUX_WEIGHT
+                    * aux_loss
+                )
+
+                loss.backward()
+
+                torch.nn.utils.clip_grad_norm_(
+                    model.parameters(),
+                    max_norm=1.0
+                )
+
+                optimizer.step()
+
+            # ---------------------------------------------
+            # Validation
+            # ---------------------------------------------
+
+            model.eval()
+
+            with torch.no_grad():
+
+                pred_scaled, _ = model(
+                    X_val_tensor
+                )
+
+                pred_scaled = (
+                    pred_scaled
+                    .cpu()
+                    .numpy()
+                )
+
+            pred_raw = inverse_primary(
+                pred_scaled
+            )
+
+            rmses = []
+
+            for j in range(3):
+
+                rmse = np.sqrt(
+                    mean_squared_error(
+                        Y_val_primary_raw[:, j],
+                        pred_raw[:, j]
+                    )
+                )
+
+                rmses.append(rmse)
+
+            mean_rmse = float(
+                np.mean(rmses)
+            )
+
+            if (
+                mean_rmse
+                < best_rmse - 1e-5
+            ):
+
+                best_rmse = mean_rmse
+                best_epoch = epoch
+
+                best_state = copy.deepcopy(
+                    model.state_dict()
+                )
+
+                patience_counter = 0
+
+            else:
+
+                patience_counter += 1
+
+            if (
+                patience_counter
+                >= PATIENCE
+            ):
+                break
+
+        # ---------------------------------------------
+        # Restore best
+        # ---------------------------------------------
+
+        model.load_state_dict(
+            best_state
+        )
+
+        model.eval()
+
+        with torch.no_grad():
+
+            pred_scaled, _ = model(
+                X_val_tensor
+            )
+
+            pred_scaled = (
+                pred_scaled
+                .cpu()
+                .numpy()
+            )
+
+        pred_raw = inverse_primary(
+            pred_scaled
+        )
+
+        maes = []
+        rmses = []
+        r2s = []
+
+        row = {
+            "Variant":
+                variant["Variant"],
+
+            "Seed":
+                seed,
+
+            "Best_epoch":
+                best_epoch
+        }
+
+        for j, target in enumerate(
+            primary_names
+        ):
+
+            mae = mean_absolute_error(
+                Y_val_primary_raw[:, j],
+                pred_raw[:, j]
+            )
+
+            rmse = np.sqrt(
+                mean_squared_error(
+                    Y_val_primary_raw[:, j],
+                    pred_raw[:, j]
+                )
+            )
+
+            r2 = r2_score(
+                Y_val_primary_raw[:, j],
+                pred_raw[:, j]
+            )
+
+            row[
+                f"{target}_MAE"
+            ] = mae
+
+            row[
+                f"{target}_RMSE"
+            ] = rmse
+
+            row[
+                f"{target}_R2"
+            ] = r2
+
+            maes.append(mae)
+            rmses.append(rmse)
+            r2s.append(r2)
+
+        row["Mean_MAE"] = np.mean(
+            maes
+        )
+
+        row["Mean_RMSE"] = np.mean(
+            rmses
+        )
+
+        row["Mean_R2"] = np.mean(
+            r2s
+        )
+
+        results.append(row)
+
+        # Save seed-42 attention model candidate
+        if (
+            variant["use_attention"]
+            and seed == 42
+        ):
+
+            best_attention_seed42_state = (
+                copy.deepcopy(
+                    best_state
+                )
+            )
+
+            best_attention_seed42_epoch = (
+                best_epoch
+            )
+
+        print(
+            f"{variant['Variant']:28s}"
+            f" | seed={seed}"
+            f" | epoch={best_epoch:3d}"
+            f" | RMSE={row['Mean_RMSE']:.4f}"
+            f" | R2={row['Mean_R2']:.4f}"
+        )
+
+# ------------------------------------------------------------
+# Aggregate
+# ------------------------------------------------------------
+
+attention_runs = pd.DataFrame(
+    results
+)
+
+attention_summary = (
+    attention_runs
+    .groupby(
+        "Variant",
+        as_index=False
+    )
+    .agg(
+        Mean_RMSE=(
+            "Mean_RMSE",
+            "mean"
+        ),
+        SD_RMSE=(
+            "Mean_RMSE",
+            "std"
+        ),
+        Mean_MAE=(
+            "Mean_MAE",
+            "mean"
+        ),
+        SD_MAE=(
+            "Mean_MAE",
+            "std"
+        ),
+        Mean_R2=(
+            "Mean_R2",
+            "mean"
+        ),
+        SD_R2=(
+            "Mean_R2",
+            "std"
+        ),
+        Mean_best_epoch=(
+            "Best_epoch",
+            "mean"
+        )
+    )
+    .sort_values(
+        "Mean_RMSE"
+    )
+    .reset_index(
+        drop=True
+    )
+)
+
+print("\n" + "=" * 100)
+print("FINAL ATTENTION COMPARISON")
+print("=" * 100)
+
+print(
+    attention_summary
+    .round(4)
+    .to_string(
+        index=False
+    )
+)
+
+# ------------------------------------------------------------
+# Save
+# ------------------------------------------------------------
+
+runs_path = (
+    AI_TABLE_DIR /
+    "DiMTNet_final_attention_check_runs.csv"
+)
+
+summary_path = (
+    AI_TABLE_DIR /
+    "DiMTNet_final_attention_check_summary.csv"
+)
+
+attention_runs.to_csv(
+    runs_path,
+    index=False
+)
+
+attention_summary.to_csv(
+    summary_path,
+    index=False
+)
+
+# Seed-42 attention candidate is saved,
+# but we will only formally lock it after inspecting this table.
+
+candidate_model_path = (
+    AI_MODEL_DIR /
+    "DiMTNet_noGate_attention_seed42_candidate.pt"
+)
+
+torch.save(
+    {
+        "model_state_dict":
+            best_attention_seed42_state,
+
+        "input_dim":
+            X_train_np.shape[2],
+
+        "hidden_dim":
+            HIDDEN_DIM,
+
+        "num_layers":
+            NUM_LAYERS,
+
+        "dropout":
+            DROPOUT,
+
+        "attention_dim":
+            ATTENTION_DIM,
+
+        "learning_rate":
+            LEARNING_RATE,
+
+        "weight_decay":
+            WEIGHT_DECAY,
+
+        "aux_weight":
+            AUX_WEIGHT,
+
+        "best_epoch":
+            best_attention_seed42_epoch,
+
+        "feature_gate":
+            False,
+
+        "temporal_attention":
+            True,
+
+        "auxiliary_disinformation":
+            True,
+
+        "test_set_used":
+            False,
+
+        "random_seed":
+            42
+    },
+    candidate_model_path
+)
+
+print("\n" + "=" * 100)
+print("SAVED OUTPUTS")
+print("=" * 100)
+
+print(runs_path)
+print(summary_path)
+print(candidate_model_path)
+
+print(
+    "\n2022-2024 TEST SET HAS STILL NOT BEEN USED."
+)
+
+print(
+    "\nSTEP 12 COMPLETE"
+)
+
+
+=====================================================================================
+NOTEBOOK: Haque_Dissertation_Analysis-2.ipynb
+CELL: 12
+=====================================================================================
+# ============================================================
+# DiMT-Net - STEP 13
+# FINAL REFIT OF ALL SIX FROZEN MODELS
+#
+# Training data: 2005-2018
+# Validation data: 2019-2021
+# Final refit data: 2005-2021 combined
+#
+# NO TEST EVALUATION IN THIS CELL.
+#
+# Models:
+# 1. Ridge
+# 2. Random Forest
+# 3. HistGradientBoosting
+# 4. MLP
+# 5. GRU
+# 6. Final DiMT-Net
+#
+# Final DiMT-Net =
+# GRU temporal encoder
+# + shared representation
+# + polarization outputs
+# + auxiliary disinformation outputs
+#
+# Feature gating REMOVED.
+# Temporal attention REMOVED.
+# ============================================================
+
+import numpy as np
+import pandas as pd
+import torch
+import torch.nn as nn
+import joblib
+import random
+import time
+import copy
+
+from sklearn.linear_model import Ridge
+from sklearn.ensemble import (
+    RandomForestRegressor,
+    HistGradientBoostingRegressor
+)
+from sklearn.multioutput import MultiOutputRegressor
+from torch.utils.data import (
+    TensorDataset,
+    DataLoader
+)
+
+# ------------------------------------------------------------
+# Reproducibility
+# ------------------------------------------------------------
+
+SEED = 42
+
+def set_seed(seed=42):
+
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+
+    if torch.backends.cudnn.is_available():
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.benchmark = False
+
+
+set_seed(SEED)
+
+DEVICE = torch.device(
+    "cuda" if torch.cuda.is_available()
+    else "cpu"
+)
+
+print("=" * 100)
+print("FINAL MODEL REFIT: TRAINING + VALIDATION ONLY")
+print("=" * 100)
+
+print("Device:", DEVICE)
+
+if torch.cuda.is_available():
+    print(
+        "GPU:",
+        torch.cuda.get_device_name(0)
+    )
+
+# ------------------------------------------------------------
+# Load prepared arrays
+#
+# IMPORTANT:
+# We deliberately load only TRAIN and VALIDATION arrays here.
+# ------------------------------------------------------------
+
+processed_path = (
+    AI_SPLIT_DIR /
+    "DiMTNet_model_ready_arrays.npz"
+)
+
+data = np.load(
+    processed_path,
+    allow_pickle=True
+)
+
+# Tabular inputs
+X_tab_train = data[
+    "X_tabular_train"
+].astype(np.float32)
+
+X_tab_val = data[
+    "X_tabular_val"
+].astype(np.float32)
+
+# Neural temporal inputs
+X_neural_train = data[
+    "X_neural_train"
+].astype(np.float32)
+
+X_neural_val = data[
+    "X_neural_val"
+].astype(np.float32)
+
+# Primary targets
+Y_primary_train = data[
+    "Y_primary_scaled_train"
+].astype(np.float32)
+
+Y_primary_val = data[
+    "Y_primary_scaled_val"
+].astype(np.float32)
+
+# All six targets
+Y_all_train = data[
+    "Y_all_scaled_train"
+].astype(np.float32)
+
+Y_all_val = data[
+    "Y_all_scaled_val"
+].astype(np.float32)
+
+target_names = data[
+    "target_names"
+].astype(str)
+
+primary_idx = data[
+    "primary_target_indices"
+].astype(int)
+
+aux_idx = data[
+    "aux_target_indices"
+].astype(int)
+
+# ------------------------------------------------------------
+# Combine training + validation
+# ------------------------------------------------------------
+
+X_tab_final = np.concatenate(
+    [
+        X_tab_train,
+        X_tab_val
+    ],
+    axis=0
+)
+
+X_neural_final = np.concatenate(
+    [
+        X_neural_train,
+        X_neural_val
+    ],
+    axis=0
+)
+
+Y_primary_final = np.concatenate(
+    [
+        Y_primary_train,
+        Y_primary_val
+    ],
+    axis=0
+)
+
+Y_all_final = np.concatenate(
+    [
+        Y_all_train,
+        Y_all_val
+    ],
+    axis=0
+)
+
+print(
+    "\nFinal tabular training shape:",
+    X_tab_final.shape
+)
+
+print(
+    "Final temporal training shape:",
+    X_neural_final.shape
+)
+
+print(
+    "Primary target shape:",
+    Y_primary_final.shape
+)
+
+print(
+    "All-target shape:",
+    Y_all_final.shape
+)
+
+assert X_tab_final.shape[0] == 3025
+assert X_neural_final.shape[0] == 3025
+
+# ============================================================
+# MODEL 1: RIDGE
+# ============================================================
+
+print("\n" + "=" * 100)
+print("1. REFITTING RIDGE")
+print("=" * 100)
+
+ridge_final = Ridge(
+    alpha=0.1,
+    fit_intercept=True
+)
+
+ridge_final.fit(
+    X_tab_final,
+    Y_primary_final
+)
+
+ridge_path = (
+    AI_MODEL_DIR /
+    "Final01_Ridge_refit.joblib"
+)
+
+joblib.dump(
+    {
+        "model": ridge_final,
+        "alpha": 0.1,
+        "training_period": "2005-2021",
+        "test_used": False
+    },
+    ridge_path
+)
+
+print("Saved:", ridge_path)
+
+# ============================================================
+# MODEL 2: RANDOM FOREST
+# ============================================================
+
+print("\n" + "=" * 100)
+print("2. REFITTING RANDOM FOREST")
+print("=" * 100)
+
+rf_final = RandomForestRegressor(
+    n_estimators=300,
+    max_depth=None,
+    min_samples_leaf=1,
+    max_features="sqrt",
+    random_state=42,
+    n_jobs=-1
+)
+
+rf_final.fit(
+    X_tab_final,
+    Y_primary_final
+)
+
+rf_path = (
+    AI_MODEL_DIR /
+    "Final02_RandomForest_refit.joblib"
+)
+
+joblib.dump(
+    {
+        "model": rf_final,
+        "training_period": "2005-2021",
+        "test_used": False
+    },
+    rf_path
+)
+
+print("Saved:", rf_path)
+
+# ============================================================
+# MODEL 3: HISTGRADIENTBOOSTING
+# ============================================================
+
+print("\n" + "=" * 100)
+print("3. REFITTING HISTGRADIENTBOOSTING")
+print("=" * 100)
+
+hgb_base = HistGradientBoostingRegressor(
+    learning_rate=0.10,
+    max_iter=300,
+    max_leaf_nodes=31,
+    min_samples_leaf=20,
+    l2_regularization=0.0,
+    early_stopping=False,
+    random_state=42
+)
+
+hgb_final = MultiOutputRegressor(
+    hgb_base,
+    n_jobs=-1
+)
+
+hgb_final.fit(
+    X_tab_final,
+    Y_primary_final
+)
+
+hgb_path = (
+    AI_MODEL_DIR /
+    "Final03_HistGradientBoosting_refit.joblib"
+)
+
+joblib.dump(
+    {
+        "model": hgb_final,
+        "training_period": "2005-2021",
+        "test_used": False
+    },
+    hgb_path
+)
+
+print("Saved:", hgb_path)
+
+# ============================================================
+# MODEL 4: MLP
+# ============================================================
+
+print("\n" + "=" * 100)
+print("4. REFITTING MLP")
+print("=" * 100)
+
+
+class FinalMLP(nn.Module):
+
+    def __init__(
+        self,
+        input_dim
+    ):
+
+        super().__init__()
+
+        self.network = nn.Sequential(
+
+            nn.Linear(
+                input_dim,
+                256
+            ),
+
+            nn.ReLU(),
+
+            nn.Dropout(
+                0.20
+            ),
+
+            nn.Linear(
+                256,
+                128
+            ),
+
+            nn.ReLU(),
+
+            nn.Dropout(
+                0.20
+            ),
+
+            nn.Linear(
+                128,
+                3
+            )
+        )
+
+    def forward(self, x):
+        return self.network(x)
+
+
+set_seed(SEED)
+
+mlp_final = FinalMLP(
+    input_dim=X_tab_final.shape[1]
+).to(DEVICE)
+
+mlp_optimizer = torch.optim.AdamW(
+    mlp_final.parameters(),
+    lr=3e-4,
+    weight_decay=1e-4
+)
+
+criterion = nn.MSELoss()
+
+X_tab_tensor = torch.tensor(
+    X_tab_final,
+    dtype=torch.float32
+)
+
+Y_primary_tensor = torch.tensor(
+    Y_primary_final,
+    dtype=torch.float32
+)
+
+generator = torch.Generator()
+generator.manual_seed(SEED)
+
+mlp_loader = DataLoader(
+    TensorDataset(
+        X_tab_tensor,
+        Y_primary_tensor
+    ),
+    batch_size=64,
+    shuffle=True,
+    generator=generator
+)
+
+# Frozen epoch count from validation tuning
+MLP_EPOCHS = 174
+
+for epoch in range(
+    1,
+    MLP_EPOCHS + 1
+):
+
+    mlp_final.train()
+
+    epoch_loss = 0.0
+
+    for xb, yb in mlp_loader:
+
+        xb = xb.to(DEVICE)
+        yb = yb.to(DEVICE)
+
+        mlp_optimizer.zero_grad()
+
+        pred = mlp_final(xb)
+
+        loss = criterion(
+            pred,
+            yb
+        )
+
+        loss.backward()
+
+        mlp_optimizer.step()
+
+        epoch_loss += (
+            loss.item()
+            * len(xb)
+        )
+
+    if epoch in [
+        1,
+        50,
+        100,
+        150,
+        MLP_EPOCHS
+    ]:
+
+        print(
+            f"Epoch {epoch:3d}/{MLP_EPOCHS}"
+            f" | training MSE="
+            f"{epoch_loss / len(X_tab_final):.4f}"
+        )
+
+mlp_path = (
+    AI_MODEL_DIR /
+    "Final04_MLP_refit.pt"
+)
+
+torch.save(
+    {
+        "model_state_dict":
+            mlp_final.state_dict(),
+
+        "input_dim":
+            X_tab_final.shape[1],
+
+        "hidden_dims":
+            [256, 128],
+
+        "dropout":
+            0.20,
+
+        "epochs":
+            MLP_EPOCHS,
+
+        "learning_rate":
+            3e-4,
+
+        "weight_decay":
+            1e-4,
+
+        "training_period":
+            "2005-2021",
+
+        "test_used":
+            False,
+
+        "random_seed":
+            SEED
+    },
+    mlp_path
+)
+
+print("Saved:", mlp_path)
+
+# ============================================================
+# MODEL 5: PLAIN GRU
+# ============================================================
+
+print("\n" + "=" * 100)
+print("5. REFITTING PLAIN GRU")
+print("=" * 100)
+
+
+class FinalGRU(nn.Module):
+
+    def __init__(
+        self,
+        input_dim
+    ):
+
+        super().__init__()
+
+        self.gru = nn.GRU(
+            input_size=input_dim,
+            hidden_size=128,
+            num_layers=1,
+            batch_first=True
+        )
+
+        self.norm = nn.LayerNorm(
+            128
+        )
+
+        self.output = nn.Linear(
+            128,
+            3
+        )
+
+    def forward(self, x):
+
+        _, hidden = self.gru(x)
+
+        h = hidden[-1]
+
+        h = self.norm(h)
+
+        return self.output(h)
+
+
+set_seed(SEED)
+
+gru_final = FinalGRU(
+    input_dim=X_neural_final.shape[2]
+).to(DEVICE)
+
+gru_optimizer = torch.optim.AdamW(
+    gru_final.parameters(),
+    lr=1e-3,
+    weight_decay=1e-4
+)
+
+X_neural_tensor = torch.tensor(
+    X_neural_final,
+    dtype=torch.float32
+)
+
+generator = torch.Generator()
+generator.manual_seed(SEED)
+
+gru_loader = DataLoader(
+    TensorDataset(
+        X_neural_tensor,
+        Y_primary_tensor
+    ),
+    batch_size=64,
+    shuffle=True,
+    generator=generator
+)
+
+GRU_EPOCHS = 117
+
+for epoch in range(
+    1,
+    GRU_EPOCHS + 1
+):
+
+    gru_final.train()
+
+    epoch_loss = 0.0
+
+    for xb, yb in gru_loader:
+
+        xb = xb.to(DEVICE)
+        yb = yb.to(DEVICE)
+
+        gru_optimizer.zero_grad()
+
+        pred = gru_final(xb)
+
+        loss = criterion(
+            pred,
+            yb
+        )
+
+        loss.backward()
+
+        torch.nn.utils.clip_grad_norm_(
+            gru_final.parameters(),
+            max_norm=1.0
+        )
+
+        gru_optimizer.step()
+
+        epoch_loss += (
+            loss.item()
+            * len(xb)
+        )
+
+    if epoch in [
+        1,
+        25,
+        50,
+        75,
+        100,
+        GRU_EPOCHS
+    ]:
+
+        print(
+            f"Epoch {epoch:3d}/{GRU_EPOCHS}"
+            f" | training MSE="
+            f"{epoch_loss / len(X_neural_final):.4f}"
+        )
+
+gru_path = (
+    AI_MODEL_DIR /
+    "Final05_GRU_refit.pt"
+)
+
+torch.save(
+    {
+        "model_state_dict":
+            gru_final.state_dict(),
+
+        "input_dim":
+            X_neural_final.shape[2],
+
+        "hidden_dim":
+            128,
+
+        "num_layers":
+            1,
+
+        "epochs":
+            GRU_EPOCHS,
+
+        "learning_rate":
+            1e-3,
+
+        "weight_decay":
+            1e-4,
+
+        "training_period":
+            "2005-2021",
+
+        "test_used":
+            False,
+
+        "random_seed":
+            SEED
+    },
+    gru_path
+)
+
+print("Saved:", gru_path)
+
+# ============================================================
+# MODEL 6: FINAL DiMT-Net
+# ============================================================
+
+print("\n" + "=" * 100)
+print("6. REFITTING FINAL DiMT-Net")
+print("=" * 100)
+
+print(
+    "Architecture: GRU temporal encoder + "
+    "multi-task polarization/disinformation outputs"
+)
+
+print("Feature gating: REMOVED")
+print("Temporal attention: REMOVED")
+print("Auxiliary disinformation task: RETAINED")
+
+
+class FinalDiMTNet(nn.Module):
+
+    def __init__(
+        self,
+        input_dim=30,
+        hidden_dim=128,
+        num_layers=2,
+        dropout=0.20
+    ):
+
+        super().__init__()
+
+        self.gru = nn.GRU(
+            input_size=input_dim,
+            hidden_size=hidden_dim,
+            num_layers=num_layers,
+            batch_first=True,
+            dropout=dropout
+        )
+
+        self.shared = nn.Sequential(
+
+            nn.LayerNorm(
+                hidden_dim
+            ),
+
+            nn.Linear(
+                hidden_dim,
+                hidden_dim
+            ),
+
+            nn.ReLU(),
+
+            nn.Dropout(
+                dropout
+            )
+        )
+
+        self.primary_head = nn.Linear(
+            hidden_dim,
+            3
+        )
+
+        self.auxiliary_head = nn.Linear(
+            hidden_dim,
+            3
+        )
+
+    def forward(self, x):
+
+        _, hidden = self.gru(x)
+
+        context = hidden[-1]
+
+        representation = self.shared(
+            context
+        )
+
+        primary = self.primary_head(
+            representation
+        )
+
+        auxiliary = self.auxiliary_head(
+            representation
+        )
+
+        return (
+            primary,
+            auxiliary
+        )
+
+
+set_seed(SEED)
+
+dimt_final = FinalDiMTNet(
+    input_dim=
+        X_neural_final.shape[2],
+
+    hidden_dim=
+        128,
+
+    num_layers=
+        2,
+
+    dropout=
+        0.20
+).to(DEVICE)
+
+dimt_optimizer = torch.optim.AdamW(
+    dimt_final.parameters(),
+    lr=5e-4,
+    weight_decay=1e-4
+)
+
+Y_all_tensor = torch.tensor(
+    Y_all_final,
+    dtype=torch.float32
+)
+
+generator = torch.Generator()
+generator.manual_seed(SEED)
+
+dimt_loader = DataLoader(
+    TensorDataset(
+        X_neural_tensor,
+        Y_all_tensor
+    ),
+    batch_size=64,
+    shuffle=True,
+    generator=generator
+)
+
+# Median best epoch from the three-seed
+# no-attention + auxiliary validation runs:
+# 198, 199, 171 -> median = 198
+DIMT_EPOCHS = 198
+
+AUX_WEIGHT = 0.25
+
+for epoch in range(
+    1,
+    DIMT_EPOCHS + 1
+):
+
+    dimt_final.train()
+
+    epoch_total_loss = 0.0
+    epoch_primary_loss = 0.0
+    epoch_aux_loss = 0.0
+
+    for xb, yb_all in dimt_loader:
+
+        xb = xb.to(DEVICE)
+        yb_all = yb_all.to(DEVICE)
+
+        y_primary = yb_all[
+            :,
+            primary_idx
+        ]
+
+        y_aux = yb_all[
+            :,
+            aux_idx
+        ]
+
+        dimt_optimizer.zero_grad()
+
+        (
+            pred_primary,
+            pred_aux
+        ) = dimt_final(xb)
+
+        primary_loss = criterion(
+            pred_primary,
+            y_primary
+        )
+
+        aux_loss = criterion(
+            pred_aux,
+            y_aux
+        )
+
+        total_loss = (
+            primary_loss
+            +
+            AUX_WEIGHT
+            * aux_loss
+        )
+
+        total_loss.backward()
+
+        torch.nn.utils.clip_grad_norm_(
+            dimt_final.parameters(),
+            max_norm=1.0
+        )
+
+        dimt_optimizer.step()
+
+        n_batch = len(xb)
+
+        epoch_total_loss += (
+            total_loss.item()
+            * n_batch
+        )
+
+        epoch_primary_loss += (
+            primary_loss.item()
+            * n_batch
+        )
+
+        epoch_aux_loss += (
+            aux_loss.item()
+            * n_batch
+        )
+
+    if epoch in [
+        1,
+        50,
+        100,
+        150,
+        DIMT_EPOCHS
+    ]:
+
+        print(
+            f"Epoch {epoch:3d}/{DIMT_EPOCHS}"
+            f" | total="
+            f"{epoch_total_loss / len(X_neural_final):.4f}"
+            f" | primary="
+            f"{epoch_primary_loss / len(X_neural_final):.4f}"
+            f" | auxiliary="
+            f"{epoch_aux_loss / len(X_neural_final):.4f}"
+        )
+
+dimt_path = (
+    AI_MODEL_DIR /
+    "Final06_DiMTNet_refit.pt"
+)
+
+torch.save(
+    {
+        "model_state_dict":
+            dimt_final.state_dict(),
+
+        "model_name":
+            "DiMT-Net",
+
+        "model_expansion":
+            "Disinformation Multi-Task Temporal Network",
+
+        "input_dim":
+            X_neural_final.shape[2],
+
+        "hidden_dim":
+            128,
+
+        "num_layers":
+            2,
+
+        "dropout":
+            0.20,
+
+        "epochs":
+            DIMT_EPOCHS,
+
+        "learning_rate":
+            5e-4,
+
+        "weight_decay":
+            1e-4,
+
+        "aux_weight":
+            AUX_WEIGHT,
+
+        "feature_gate":
+            False,
+
+        "temporal_attention":
+            False,
+
+        "auxiliary_disinformation":
+            True,
+
+        "primary_targets":
+            list(
+                target_names[
+                    primary_idx
+                ]
+            ),
+
+        "auxiliary_targets":
+            list(
+                target_names[
+                    aux_idx
+                ]
+            ),
+
+        "training_period":
+            "2005-2021",
+
+        "test_used":
+            False,
+
+        "random_seed":
+            SEED
+    },
+    dimt_path
+)
+
+print("Saved:", dimt_path)
+
+# ============================================================
+# FINAL MODEL MANIFEST
+# ============================================================
+
+manifest = pd.DataFrame([
+    {
+        "Model": "Ridge",
+        "Model_file":
+            ridge_path.name,
+        "Final_training_N":
+            len(X_tab_final),
+        "Final_training_period":
+            "2005-2021",
+        "Test_used":
+            False
+    },
+    {
+        "Model": "Random Forest",
+        "Model_file":
+            rf_path.name,
+        "Final_training_N":
+            len(X_tab_final),
+        "Final_training_period":
+            "2005-2021",
+        "Test_used":
+            False
+    },
+    {
+        "Model":
+            "HistGradientBoosting",
+        "Model_file":
+            hgb_path.name,
+        "Final_training_N":
+            len(X_tab_final),
+        "Final_training_period":
+            "2005-2021",
+        "Test_used":
+            False
+    },
+    {
+        "Model":
+            "MLP",
+        "Model_file":
+            mlp_path.name,
+        "Final_training_N":
+            len(X_tab_final),
+        "Final_training_period":
+            "2005-2021",
+        "Test_used":
+            False
+    },
+    {
+        "Model":
+            "GRU",
+        "Model_file":
+            gru_path.name,
+        "Final_training_N":
+            len(X_neural_final),
+        "Final_training_period":
+            "2005-2021",
+        "Test_used":
+            False
+    },
+    {
+        "Model":
+            "DiMT-Net",
+        "Model_file":
+            dimt_path.name,
+        "Final_training_N":
+            len(X_neural_final),
+        "Final_training_period":
+            "2005-2021",
+        "Test_used":
+            False
+    }
+])
+
+manifest_path = (
+    AI_TABLE_DIR /
+    "Final_model_refit_manifest.csv"
+)
+
+manifest.to_csv(
+    manifest_path,
+    index=False
+)
+
+print("\n" + "=" * 100)
+print("FINAL REFIT COMPLETE")
+print("=" * 100)
+
+print(
+    manifest.to_string(
+        index=False
+    )
+)
+
+print("\nManifest saved:")
+print(manifest_path)
+
+print(
+    "\nCRITICAL: 2022-2024 TEST SET "
+    "HAS NOT BEEN LOADED OR EVALUATED."
+)
+
+print("\nSTEP 13 COMPLETE")
+
+
+=====================================================================================
+NOTEBOOK: Haque_Dissertation_Analysis-2.ipynb
+CELL: 13
+=====================================================================================
+# ============================================================
+# DiMT-Net - STEP 14
+# FINAL UNTOUCHED TEST-SET EVALUATION
+#
+# Test period: 2022-2024
+#
+# Models are FROZEN:
+# 1. Ridge
+# 2. Random Forest
+# 3. HistGradientBoosting
+# 4. MLP
+# 5. GRU
+# 6. DiMT-Net
+#
+# NO hyperparameter changes are permitted after seeing
+# these test results.
+# ============================================================
+
+import numpy as np
+import pandas as pd
+import torch
+import torch.nn as nn
+import joblib
+
+from sklearn.metrics import (
+    mean_absolute_error,
+    mean_squared_error,
+    r2_score
+)
+
+# ------------------------------------------------------------
+# Device
+# ------------------------------------------------------------
+
+DEVICE = torch.device(
+    "cuda" if torch.cuda.is_available()
+    else "cpu"
+)
+
+print("=" * 105)
+print("FINAL UNTOUCHED TEST EVALUATION: 2022-2024")
+print("=" * 105)
+
+print("Device:", DEVICE)
+
+if torch.cuda.is_available():
+    print(
+        "GPU:",
+        torch.cuda.get_device_name(0)
+    )
+
+# ------------------------------------------------------------
+# Load model-ready test arrays
+# THIS IS THE FIRST FORMAL USE OF THE TEST SET
+# ------------------------------------------------------------
+
+processed_path = (
+    AI_SPLIT_DIR /
+    "DiMTNet_model_ready_arrays.npz"
+)
+
+data = np.load(
+    processed_path,
+    allow_pickle=True
+)
+
+X_tab_test = data[
+    "X_tabular_test"
+].astype(np.float32)
+
+X_neural_test = data[
+    "X_neural_test"
+].astype(np.float32)
+
+Y_primary_test_raw = data[
+    "Y_primary_raw_test"
+].astype(np.float32)
+
+Y_all_test_raw = data[
+    "Y_all_raw_test"
+].astype(np.float32)
+
+target_mean = data[
+    "target_mean"
+].astype(np.float32)
+
+target_std = data[
+    "target_std"
+].astype(np.float32)
+
+target_names = data[
+    "target_names"
+].astype(str)
+
+primary_idx = data[
+    "primary_target_indices"
+].astype(int)
+
+aux_idx = data[
+    "aux_target_indices"
+].astype(int)
+
+primary_names = target_names[
+    primary_idx
+]
+
+aux_names = target_names[
+    aux_idx
+]
+
+primary_mean = target_mean[
+    primary_idx
+]
+
+primary_std = target_std[
+    primary_idx
+]
+
+aux_mean = target_mean[
+    aux_idx
+]
+
+aux_std = target_std[
+    aux_idx
+]
+
+print("\nTest tabular shape:", X_tab_test.shape)
+print("Test temporal shape:", X_neural_test.shape)
+print("Test primary targets:", Y_primary_test_raw.shape)
+
+assert len(X_tab_test) == 536
+assert len(X_neural_test) == 536
+assert len(Y_primary_test_raw) == 536
+
+# ------------------------------------------------------------
+# Test metadata
+# ------------------------------------------------------------
+
+metadata_path = (
+    AI_SPLIT_DIR /
+    "DiMTNet_temporal_split_metadata.csv"
+)
+
+metadata = pd.read_csv(
+    metadata_path
+)
+
+test_metadata = (
+    metadata.loc[
+        metadata["split"] == "Test"
+    ]
+    .copy()
+    .reset_index(drop=True)
+)
+
+assert len(test_metadata) == 536
+
+print(
+    "Test years:",
+    int(test_metadata["target_year"].min()),
+    "-",
+    int(test_metadata["target_year"].max())
+)
+
+print(
+    "Test countries:",
+    test_metadata["iso3"].nunique()
+)
+
+# ------------------------------------------------------------
+# Inverse transforms
+# ------------------------------------------------------------
+
+def inverse_primary(y_scaled):
+
+    return (
+        y_scaled
+        * primary_std[None, :]
+        + primary_mean[None, :]
+    )
+
+
+def inverse_aux(y_scaled):
+
+    return (
+        y_scaled
+        * aux_std[None, :]
+        + aux_mean[None, :]
+    )
+
+# ============================================================
+# Define neural architectures exactly as refitted in Step 13
+# ============================================================
+
+class FinalMLP(nn.Module):
+
+    def __init__(
+        self,
+        input_dim
+    ):
+
+        super().__init__()
+
+        self.network = nn.Sequential(
+
+            nn.Linear(
+                input_dim,
+                256
+            ),
+
+            nn.ReLU(),
+
+            nn.Dropout(
+                0.20
+            ),
+
+            nn.Linear(
+                256,
+                128
+            ),
+
+            nn.ReLU(),
+
+            nn.Dropout(
+                0.20
+            ),
+
+            nn.Linear(
+                128,
+                3
+            )
+        )
+
+    def forward(self, x):
+        return self.network(x)
+
+
+class FinalGRU(nn.Module):
+
+    def __init__(
+        self,
+        input_dim
+    ):
+
+        super().__init__()
+
+        self.gru = nn.GRU(
+            input_size=input_dim,
+            hidden_size=128,
+            num_layers=1,
+            batch_first=True
+        )
+
+        self.norm = nn.LayerNorm(
+            128
+        )
+
+        self.output = nn.Linear(
+            128,
+            3
+        )
+
+    def forward(self, x):
+
+        _, hidden = self.gru(x)
+
+        h = hidden[-1]
+
+        h = self.norm(h)
+
+        return self.output(h)
+
+
+class FinalDiMTNet(nn.Module):
+
+    def __init__(
+        self,
+        input_dim=30,
+        hidden_dim=128,
+        num_layers=2,
+        dropout=0.20
+    ):
+
+        super().__init__()
+
+        self.gru = nn.GRU(
+            input_size=input_dim,
+            hidden_size=hidden_dim,
+            num_layers=num_layers,
+            batch_first=True,
+            dropout=dropout
+        )
+
+        self.shared = nn.Sequential(
+
+            nn.LayerNorm(
+                hidden_dim
+            ),
+
+            nn.Linear(
+                hidden_dim,
+                hidden_dim
+            ),
+
+            nn.ReLU(),
+
+            nn.Dropout(
+                dropout
+            )
+        )
+
+        self.primary_head = nn.Linear(
+            hidden_dim,
+            3
+        )
+
+        self.auxiliary_head = nn.Linear(
+            hidden_dim,
+            3
+        )
+
+    def forward(self, x):
+
+        _, hidden = self.gru(x)
+
+        context = hidden[-1]
+
+        representation = self.shared(
+            context
+        )
+
+        primary = self.primary_head(
+            representation
+        )
+
+        auxiliary = self.auxiliary_head(
+            representation
+        )
+
+        return (
+            primary,
+            auxiliary
+        )
+
+# ============================================================
+# Load frozen models
+# ============================================================
+
+print("\n" + "=" * 105)
+print("LOADING FROZEN MODELS")
+print("=" * 105)
+
+# ------------------------------------------------------------
+# 1. Ridge
+# ------------------------------------------------------------
+
+ridge_bundle = joblib.load(
+    AI_MODEL_DIR /
+    "Final01_Ridge_refit.joblib"
+)
+
+ridge_model = ridge_bundle[
+    "model"
+]
+
+print("Loaded Ridge")
+
+# ------------------------------------------------------------
+# 2. Random Forest
+# ------------------------------------------------------------
+
+rf_bundle = joblib.load(
+    AI_MODEL_DIR /
+    "Final02_RandomForest_refit.joblib"
+)
+
+rf_model = rf_bundle[
+    "model"
+]
+
+print("Loaded Random Forest")
+
+# ------------------------------------------------------------
+# 3. HistGradientBoosting
+# ------------------------------------------------------------
+
+hgb_bundle = joblib.load(
+    AI_MODEL_DIR /
+    "Final03_HistGradientBoosting_refit.joblib"
+)
+
+hgb_model = hgb_bundle[
+    "model"
+]
+
+print("Loaded HistGradientBoosting")
+
+# ------------------------------------------------------------
+# 4. MLP
+# ------------------------------------------------------------
+
+mlp_checkpoint = torch.load(
+    AI_MODEL_DIR /
+    "Final04_MLP_refit.pt",
+    map_location=DEVICE,
+    weights_only=False
+)
+
+mlp_model = FinalMLP(
+    input_dim=
+        mlp_checkpoint["input_dim"]
+).to(DEVICE)
+
+mlp_model.load_state_dict(
+    mlp_checkpoint[
+        "model_state_dict"
+    ]
+)
+
+mlp_model.eval()
+
+print("Loaded MLP")
+
+# ------------------------------------------------------------
+# 5. GRU
+# ------------------------------------------------------------
+
+gru_checkpoint = torch.load(
+    AI_MODEL_DIR /
+    "Final05_GRU_refit.pt",
+    map_location=DEVICE,
+    weights_only=False
+)
+
+gru_model = FinalGRU(
+    input_dim=
+        gru_checkpoint["input_dim"]
+).to(DEVICE)
+
+gru_model.load_state_dict(
+    gru_checkpoint[
+        "model_state_dict"
+    ]
+)
+
+gru_model.eval()
+
+print("Loaded GRU")
+
+# ------------------------------------------------------------
+# 6. DiMT-Net
+# ------------------------------------------------------------
+
+dimt_checkpoint = torch.load(
+    AI_MODEL_DIR /
+    "Final06_DiMTNet_refit.pt",
+    map_location=DEVICE,
+    weights_only=False
+)
+
+dimt_model = FinalDiMTNet(
+    input_dim=
+        dimt_checkpoint["input_dim"],
+
+    hidden_dim=
+        dimt_checkpoint["hidden_dim"],
+
+    num_layers=
+        dimt_checkpoint["num_layers"],
+
+    dropout=
+        dimt_checkpoint["dropout"]
+).to(DEVICE)
+
+dimt_model.load_state_dict(
+    dimt_checkpoint[
+        "model_state_dict"
+    ]
+)
+
+dimt_model.eval()
+
+print("Loaded DiMT-Net")
+
+# ============================================================
+# Generate FINAL test predictions
+# ============================================================
+
+prediction_dict = {}
+
+# ------------------------------------------------------------
+# Ridge
+# ------------------------------------------------------------
+
+ridge_scaled = ridge_model.predict(
+    X_tab_test
+)
+
+prediction_dict[
+    "Ridge"
+] = inverse_primary(
+    ridge_scaled
+)
+
+# ------------------------------------------------------------
+# Random Forest
+# ------------------------------------------------------------
+
+rf_scaled = rf_model.predict(
+    X_tab_test
+)
+
+prediction_dict[
+    "Random Forest"
+] = inverse_primary(
+    rf_scaled
+)
+
+# ------------------------------------------------------------
+# HistGradientBoosting
+# ------------------------------------------------------------
+
+hgb_scaled = hgb_model.predict(
+    X_tab_test
+)
+
+prediction_dict[
+    "HistGradientBoosting"
+] = inverse_primary(
+    hgb_scaled
+)
+
+# ------------------------------------------------------------
+# Neural input tensors
+# ------------------------------------------------------------
+
+X_tab_test_tensor = torch.tensor(
+    X_tab_test,
+    dtype=torch.float32,
+    device=DEVICE
+)
+
+X_neural_test_tensor = torch.tensor(
+    X_neural_test,
+    dtype=torch.float32,
+    device=DEVICE
+)
+
+# ------------------------------------------------------------
+# MLP
+# ------------------------------------------------------------
+
+with torch.no_grad():
+
+    mlp_scaled = (
+        mlp_model(
+            X_tab_test_tensor
+        )
+        .cpu()
+        .numpy()
+    )
+
+prediction_dict[
+    "MLP"
+] = inverse_primary(
+    mlp_scaled
+)
+
+# ------------------------------------------------------------
+# GRU
+# ------------------------------------------------------------
+
+with torch.no_grad():
+
+    gru_scaled = (
+        gru_model(
+            X_neural_test_tensor
+        )
+        .cpu()
+        .numpy()
+    )
+
+prediction_dict[
+    "GRU"
+] = inverse_primary(
+    gru_scaled
+)
+
+# ------------------------------------------------------------
+# DiMT-Net
+# ------------------------------------------------------------
+
+with torch.no_grad():
+
+    (
+        dimt_primary_scaled,
+        dimt_aux_scaled
+    ) = dimt_model(
+        X_neural_test_tensor
+    )
+
+    dimt_primary_scaled = (
+        dimt_primary_scaled
+        .cpu()
+        .numpy()
+    )
+
+    dimt_aux_scaled = (
+        dimt_aux_scaled
+        .cpu()
+        .numpy()
+    )
+
+prediction_dict[
+    "DiMT-Net"
+] = inverse_primary(
+    dimt_primary_scaled
+)
+
+dimt_aux_raw = inverse_aux(
+    dimt_aux_scaled
+)
+
+# ============================================================
+# PRIMARY TEST METRICS
+# ============================================================
+
+metric_rows = []
+
+prediction_rows = []
+
+for model_name, predictions in prediction_dict.items():
+
+    for j, target in enumerate(
+        primary_names
+    ):
+
+        actual = (
+            Y_primary_test_raw[
+                :,
+                j
+            ]
+        )
+
+        predicted = (
+            predictions[
+                :,
+                j
+            ]
+        )
+
+        mae = mean_absolute_error(
+            actual,
+            predicted
+        )
+
+        rmse = np.sqrt(
+            mean_squared_error(
+                actual,
+                predicted
+            )
+        )
+
+        r2 = r2_score(
+            actual,
+            predicted
+        )
+
+        metric_rows.append({
+            "Model":
+                model_name,
+
+            "Target":
+                target,
+
+            "MAE":
+                mae,
+
+            "RMSE":
+                rmse,
+
+            "R2":
+                r2,
+
+            "N":
+                len(actual)
+        })
+
+        # ---------------------------------------------
+        # Save observation-level predictions
+        # ---------------------------------------------
+
+        for i in range(
+            len(actual)
+        ):
+
+            prediction_rows.append({
+
+                "Model":
+                    model_name,
+
+                "Target":
+                    target,
+
+                "country":
+                    test_metadata.loc[
+                        i,
+                        "country"
+                    ],
+
+                "iso3":
+                    test_metadata.loc[
+                        i,
+                        "iso3"
+                    ],
+
+                "target_year":
+                    int(
+                        test_metadata.loc[
+                            i,
+                            "target_year"
+                        ]
+                    ),
+
+                "Actual":
+                    float(
+                        actual[i]
+                    ),
+
+                "Predicted":
+                    float(
+                        predicted[i]
+                    ),
+
+                "Error":
+                    float(
+                        predicted[i]
+                        - actual[i]
+                    ),
+
+                "Absolute_error":
+                    float(
+                        abs(
+                            predicted[i]
+                            - actual[i]
+                        )
+                    )
+            })
+
+test_metrics = pd.DataFrame(
+    metric_rows
+)
+
+test_predictions = pd.DataFrame(
+    prediction_rows
+)
+
+# ============================================================
+# MODEL-LEVEL SUMMARY
+# ============================================================
+
+model_summary = (
+    test_metrics
+    .groupby(
+        "Model",
+        as_index=False
+    )
+    .agg(
+        Mean_MAE=(
+            "MAE",
+            "mean"
+        ),
+
+        Mean_RMSE=(
+            "RMSE",
+            "mean"
+        ),
+
+        Mean_R2=(
+            "R2",
+            "mean"
+        )
+    )
+    .sort_values(
+        "Mean_RMSE"
+    )
+    .reset_index(
+        drop=True
+    )
+)
+
+model_summary.insert(
+    0,
+    "Rank",
+    np.arange(
+        1,
+        len(model_summary) + 1
+    )
+)
+
+# ============================================================
+# DiMT-Net AUXILIARY TEST METRICS
+# ============================================================
+
+Y_aux_test_raw = (
+    Y_all_test_raw[
+        :,
+        aux_idx
+    ]
+)
+
+aux_rows = []
+
+for j, target in enumerate(
+    aux_names
+):
+
+    actual = (
+        Y_aux_test_raw[
+            :,
+            j
+        ]
+    )
+
+    predicted = (
+        dimt_aux_raw[
+            :,
+            j
+        ]
+    )
+
+    aux_rows.append({
+
+        "Model":
+            "DiMT-Net auxiliary",
+
+        "Target":
+            target,
+
+        "MAE":
+            mean_absolute_error(
+                actual,
+                predicted
+            ),
+
+        "RMSE":
+            np.sqrt(
+                mean_squared_error(
+                    actual,
+                    predicted
+                )
+            ),
+
+        "R2":
+            r2_score(
+                actual,
+                predicted
+            ),
+
+        "N":
+            len(actual)
+    })
+
+dimt_aux_test = pd.DataFrame(
+    aux_rows
+)
+
+# ============================================================
+# PERFORMANCE BY TEST YEAR
+# ============================================================
+
+year_rows = []
+
+for model_name, predictions in prediction_dict.items():
+
+    for year in sorted(
+        test_metadata[
+            "target_year"
+        ].unique()
+    ):
+
+        year_mask = (
+            test_metadata[
+                "target_year"
+            ].to_numpy()
+            == year
+        )
+
+        for j, target in enumerate(
+            primary_names
+        ):
+
+            actual = (
+                Y_primary_test_raw[
+                    year_mask,
+                    j
+                ]
+            )
+
+            predicted = (
+                predictions[
+                    year_mask,
+                    j
+                ]
+            )
+
+            year_rows.append({
+
+                "Model":
+                    model_name,
+
+                "Year":
+                    int(year),
+
+                "Target":
+                    target,
+
+                "MAE":
+                    mean_absolute_error(
+                        actual,
+                        predicted
+                    ),
+
+                "RMSE":
+                    np.sqrt(
+                        mean_squared_error(
+                            actual,
+                            predicted
+                        )
+                    ),
+
+                "R2":
+                    r2_score(
+                        actual,
+                        predicted
+                    ),
+
+                "N":
+                    len(actual)
+            })
+
+test_by_year = pd.DataFrame(
+    year_rows
+)
+
+# ============================================================
+# Direct GRU vs DiMT-Net comparison
+# ============================================================
+
+gru_summary = (
+    model_summary.loc[
+        model_summary[
+            "Model"
+        ] == "GRU"
+    ]
+    .iloc[0]
+)
+
+dimt_summary = (
+    model_summary.loc[
+        model_summary[
+            "Model"
+        ] == "DiMT-Net"
+    ]
+    .iloc[0]
+)
+
+dimt_vs_gru_rmse_pct = (
+    (
+        gru_summary["Mean_RMSE"]
+        - dimt_summary["Mean_RMSE"]
+    )
+    /
+    gru_summary["Mean_RMSE"]
+    * 100
+)
+
+dimt_vs_gru_mae_pct = (
+    (
+        gru_summary["Mean_MAE"]
+        - dimt_summary["Mean_MAE"]
+    )
+    /
+    gru_summary["Mean_MAE"]
+    * 100
+)
+
+# ============================================================
+# DISPLAY FINAL RESULTS
+# ============================================================
+
+print(
+    "\n" + "=" * 105
+)
+
+print(
+    "FINAL TEST PERFORMANCE BY TARGET"
+)
+
+print(
+    "=" * 105
+)
+
+print(
+    test_metrics
+    .sort_values(
+        [
+            "Target",
+            "RMSE"
+        ]
+    )
+    .round(4)
+    .to_string(
+        index=False
+    )
+)
+
+print(
+    "\n" + "=" * 105
+)
+
+print(
+    "FINAL MODEL RANKING: 2022-2024 TEST SET"
+)
+
+print(
+    "=" * 105
+)
+
+print(
+    model_summary
+    .round(4)
+    .to_string(
+        index=False
+    )
+)
+
+print(
+    "\nDiMT-Net RMSE improvement relative to GRU:",
+    f"{dimt_vs_gru_rmse_pct:.2f}%"
+)
+
+print(
+    "DiMT-Net MAE improvement relative to GRU:",
+    f"{dimt_vs_gru_mae_pct:.2f}%"
+)
+
+print(
+    "\nPositive percentage = DiMT-Net lower error."
+)
+
+print(
+    "\n" + "=" * 105
+)
+
+print(
+    "DiMT-Net AUXILIARY DISINFORMATION TEST PERFORMANCE"
+)
+
+print(
+    "=" * 105
+)
+
+print(
+    dimt_aux_test
+    .round(4)
+    .to_string(
+        index=False
+    )
+)
+
+# ============================================================
+# Save all final outputs
+# ============================================================
+
+metrics_path = (
+    AI_TABLE_DIR /
+    "FINAL_Test_metrics_by_model_and_target.csv"
+)
+
+summary_path = (
+    AI_TABLE_DIR /
+    "FINAL_Test_model_ranking.csv"
+)
+
+predictions_path = (
+    AI_TABLE_DIR /
+    "FINAL_Test_predictions_long.csv"
+)
+
+aux_path = (
+    AI_TABLE_DIR /
+    "FINAL_DiMTNet_auxiliary_test_metrics.csv"
+)
+
+year_path = (
+    AI_TABLE_DIR /
+    "FINAL_Test_metrics_by_year.csv"
+)
+
+test_metrics.to_csv(
+    metrics_path,
+    index=False
+)
+
+model_summary.to_csv(
+    summary_path,
+    index=False
+)
+
+test_predictions.to_csv(
+    predictions_path,
+    index=False
+)
+
+dimt_aux_test.to_csv(
+    aux_path,
+    index=False
+)
+
+test_by_year.to_csv(
+    year_path,
+    index=False
+)
+
+# ------------------------------------------------------------
+# Excel workbook with final results
+# ------------------------------------------------------------
+
+excel_path = (
+    AI_TABLE_DIR /
+    "FINAL_AI_model_test_results.xlsx"
+)
+
+with pd.ExcelWriter(
+    excel_path
+) as writer:
+
+    model_summary.to_excel(
+        writer,
+        sheet_name="Model ranking",
+        index=False
+    )
+
+    test_metrics.to_excel(
+        writer,
+        sheet_name="Metrics by target",
+        index=False
+    )
+
+    dimt_aux_test.to_excel(
+        writer,
+        sheet_name="DiMT auxiliary",
+        index=False
+    )
+
+    test_by_year.to_excel(
+        writer,
+        sheet_name="Metrics by year",
+        index=False
+    )
+
+print(
+    "\n" + "=" * 105
+)
+
+print(
+    "SAVED FINAL TEST OUTPUTS"
+)
+
+print(
+    "=" * 105
+)
+
+print(metrics_path)
+print(summary_path)
+print(predictions_path)
+print(aux_path)
+print(year_path)
+print(excel_path)
+
+print(
+    "\nFINAL TEST SET HAS NOW BEEN OPENED."
+)
+
+print(
+    "FROM THIS POINT FORWARD, "
+    "DO NOT RETUNE OR CHANGE THE MODELS "
+    "BASED ON TEST PERFORMANCE."
+)
+
+print(
+    "\nSTEP 14 COMPLETE"
+)
+
+
+=====================================================================================
+NOTEBOOK: Haque_Dissertation_Analysis-2.ipynb
+CELL: 16
+=====================================================================================
+# ============================================================
+# DiMT-Net - STEP 17
+# FINAL ARCHITECTURE DIAGRAM
+#
+# DiMT-Net =
+# Disinformation Multi-Task Temporal Network
+#
+# Final architecture after ablation:
+# 5-year input sequence
+# -> 2-layer GRU
+# -> shared representation
+# -> primary polarization head
+# -> auxiliary disinformation head
+#
+# Saves 300-dpi PNG + vector PDF
+# ============================================================
+
+import matplotlib.pyplot as plt
+
+from matplotlib.patches import (
+    FancyBboxPatch,
+    FancyArrowPatch
+)
+
+# ------------------------------------------------------------
+# Helper functions
+# ------------------------------------------------------------
+
+def add_box(
+    ax,
+    x,
+    y,
+    width,
+    height,
+    text,
+    fontsize=10.5,
+    linewidth=1.4
+):
+
+    box = FancyBboxPatch(
+        (x, y),
+        width,
+        height,
+        boxstyle="round,pad=0.02,rounding_size=0.02",
+        linewidth=linewidth,
+        fill=False
+    )
+
+    ax.add_patch(box)
+
+    ax.text(
+        x + width / 2,
+        y + height / 2,
+        text,
+        ha="center",
+        va="center",
+        fontsize=fontsize
+    )
+
+    return box
+
+
+def add_arrow(
+    ax,
+    x1,
+    y1,
+    x2,
+    y2,
+    linewidth=1.4
+):
+
+    arrow = FancyArrowPatch(
+        (x1, y1),
+        (x2, y2),
+        arrowstyle="-|>",
+        mutation_scale=14,
+        linewidth=linewidth
+    )
+
+    ax.add_patch(arrow)
+
+
+# ------------------------------------------------------------
+# Canvas
+# ------------------------------------------------------------
+
+fig, ax = plt.subplots(
+    figsize=(13.5, 7.2)
+)
+
+ax.set_xlim(
+    0,
+    14
+)
+
+ax.set_ylim(
+    0,
+    8
+)
+
+ax.axis("off")
+
+# ------------------------------------------------------------
+# Title
+# ------------------------------------------------------------
+
+ax.text(
+    7,
+    7.55,
+    "DiMT-Net: Disinformation Multi-Task Temporal Network",
+    ha="center",
+    va="center",
+    fontsize=16,
+    fontweight="bold"
+)
+
+ax.text(
+    7,
+    7.10,
+    "Final architecture selected after validation and ablation analysis",
+    ha="center",
+    va="center",
+    fontsize=10.5
+)
+
+# ============================================================
+# INPUT
+# ============================================================
+
+add_box(
+    ax,
+    0.4,
+    3.15,
+    2.3,
+    1.65,
+    (
+        "5-Year Country Sequence\n\n"
+        "15 substantive variables\n"
+        "+\n"
+        "15 missingness indicators\n\n"
+        "Shape: 5 × 30"
+    ),
+    fontsize=10
+)
+
+# ------------------------------------------------------------
+# Input detail below
+# ------------------------------------------------------------
+
+ax.text(
+    1.55,
+    2.78,
+    (
+        "Digital platform activity • Disinformation • "
+        "Internet access • Economic and institutional context"
+    ),
+    ha="center",
+    va="top",
+    fontsize=8.8,
+    wrap=True
+)
+
+# ============================================================
+# GRU
+# ============================================================
+
+add_arrow(
+    ax,
+    2.7,
+    3.98,
+    3.45,
+    3.98
+)
+
+add_box(
+    ax,
+    3.45,
+    3.15,
+    2.15,
+    1.65,
+    (
+        "Temporal Encoder\n\n"
+        "2-Layer GRU\n"
+        "Hidden size = 128\n"
+        "Dropout = 0.20"
+    ),
+    fontsize=10.2
+)
+
+# ============================================================
+# SHARED REPRESENTATION
+# ============================================================
+
+add_arrow(
+    ax,
+    5.60,
+    3.98,
+    6.35,
+    3.98
+)
+
+add_box(
+    ax,
+    6.35,
+    3.15,
+    2.25,
+    1.65,
+    (
+        "Shared Representation\n\n"
+        "LayerNorm\n"
+        "Linear (128 → 128)\n"
+        "ReLU + Dropout"
+    ),
+    fontsize=10.2
+)
+
+# ============================================================
+# BRANCH TO PRIMARY AND AUXILIARY HEADS
+# ============================================================
+
+# Junction
+junction_x = 9.30
+junction_y = 3.98
+
+add_arrow(
+    ax,
+    8.60,
+    3.98,
+    junction_x,
+    junction_y
+)
+
+# Primary head arrow
+add_arrow(
+    ax,
+    junction_x,
+    junction_y,
+    10.05,
+    5.20
+)
+
+# Auxiliary head arrow
+add_arrow(
+    ax,
+    junction_x,
+    junction_y,
+    10.05,
+    2.50
+)
+
+# ============================================================
+# PRIMARY HEAD
+# ============================================================
+
+add_box(
+    ax,
+    10.05,
+    4.55,
+    3.25,
+    1.45,
+    (
+        "Primary Polarization Head\n\n"
+        "Political polarization\n"
+        "Societal polarization\n"
+        "Party hate speech"
+    ),
+    fontsize=10.2
+)
+
+ax.text(
+    11.675,
+    6.18,
+    "3 continuous outputs",
+    ha="center",
+    fontsize=9
+)
+
+# ============================================================
+# AUXILIARY HEAD
+# ============================================================
+
+add_box(
+    ax,
+    10.05,
+    1.75,
+    3.25,
+    1.45,
+    (
+        "Auxiliary Disinformation Head\n\n"
+        "Government disinformation\n"
+        "Party disinformation\n"
+        "Foreign disinformation"
+    ),
+    fontsize=10.2
+)
+
+ax.text(
+    11.675,
+    1.48,
+    "3 next-year auxiliary outputs",
+    ha="center",
+    fontsize=9
+)
+
+# ============================================================
+# LOSS FUNCTION
+# ============================================================
+
+add_box(
+    ax,
+    5.15,
+    0.45,
+    3.7,
+    1.05,
+    (
+        "Multi-Task Objective\n\n"
+        "L = Lpolarization + 0.25 × Ldisinformation"
+    ),
+    fontsize=10.5
+)
+
+# Arrows from both output branches toward objective
+add_arrow(
+    ax,
+    10.65,
+    4.55,
+    8.65,
+    1.50
+)
+
+add_arrow(
+    ax,
+    10.05,
+    2.15,
+    8.85,
+    1.15
+)
+
+# ============================================================
+# FORECASTING DESCRIPTION
+# ============================================================
+
+ax.text(
+    7,
+    6.55,
+    (
+        "Historical window [t−5, …, t−1]  →  "
+        "next-year outcomes at t"
+    ),
+    ha="center",
+    va="center",
+    fontsize=11.2
+)
+
+# ============================================================
+# FOOTNOTE
+# ============================================================
+
+fig.text(
+    0.5,
+    0.018,
+    (
+        "Feature gating and temporal attention were evaluated during "
+        "ablation analysis and removed from the final architecture "
+        "because they did not improve validation performance."
+    ),
+    ha="center",
+    fontsize=9
+)
+
+# ------------------------------------------------------------
+# Save
+# ------------------------------------------------------------
+
+fig.tight_layout(
+    rect=[
+        0.01,
+        0.055,
+        0.99,
+        0.98
+    ]
+)
+
+figure6_png = (
+    AI_FIGURE_DIR /
+    "Figure6_FINAL_DiMTNet_architecture.png"
+)
+
+figure6_pdf = (
+    AI_FIGURE_DIR /
+    "Figure6_FINAL_DiMTNet_architecture.pdf"
+)
+
+fig.savefig(
+    figure6_png,
+    dpi=300,
+    bbox_inches="tight"
+)
+
+fig.savefig(
+    figure6_pdf,
+    bbox_inches="tight"
+)
+
+plt.show()
+
+print("=" * 100)
+print("FINAL DiMT-Net ARCHITECTURE")
+print("=" * 100)
+
+print(
+    "Input: 5 years × 30 channels "
+    "(15 standardized variables + 15 missingness indicators)"
+)
+
+print(
+    "Temporal encoder: 2-layer GRU, hidden size 128"
+)
+
+print(
+    "Shared representation: LayerNorm + Linear + ReLU + Dropout"
+)
+
+print(
+    "Primary outputs: political polarization, "
+    "societal polarization, party hate speech"
+)
+
+print(
+    "Auxiliary outputs: government, party, "
+    "and foreign disinformation"
+)
+
+print(
+    "Auxiliary loss weight: 0.25"
+)
+
+print(
+    "Feature gating: removed after ablation"
+)
+
+print(
+    "Temporal attention: removed after ablation"
+)
+
+print("\nSaved:")
+print(figure6_png)
+print(figure6_pdf)
+
+print("\nSTEP 17 COMPLETE")
+
+
+=====================================================================================
+NOTEBOOK: Haque_Dissertation_Analysis-2.ipynb
+CELL: 17
+=====================================================================================
+# ============================================================
+# DiMT-Net - STEP 17B
+# CLEAN FINAL ARCHITECTURE DIAGRAM
+#
+# Layout-only revision.
+# NO model/result changes.
+# ============================================================
+
+import matplotlib.pyplot as plt
+from matplotlib.patches import (
+    FancyBboxPatch,
+    FancyArrowPatch
+)
+
+# ------------------------------------------------------------
+# Helpers
+# ------------------------------------------------------------
+
+def box(
+    ax,
+    x,
+    y,
+    w,
+    h,
+    text,
+    fontsize=10.5,
+    linewidth=1.4
+):
+    patch = FancyBboxPatch(
+        (x, y),
+        w,
+        h,
+        boxstyle="round,pad=0.025,rounding_size=0.025",
+        fill=False,
+        linewidth=linewidth
+    )
+
+    ax.add_patch(patch)
+
+    ax.text(
+        x + w / 2,
+        y + h / 2,
+        text,
+        ha="center",
+        va="center",
+        fontsize=fontsize
+    )
+
+    return patch
+
+
+def arrow(
+    ax,
+    x1,
+    y1,
+    x2,
+    y2,
+    linewidth=1.4
+):
+    patch = FancyArrowPatch(
+        (x1, y1),
+        (x2, y2),
+        arrowstyle="-|>",
+        mutation_scale=14,
+        linewidth=linewidth
+    )
+
+    ax.add_patch(patch)
+
+# ------------------------------------------------------------
+# Canvas
+# ------------------------------------------------------------
+
+fig, ax = plt.subplots(
+    figsize=(13.5, 7.4)
+)
+
+ax.set_xlim(0, 14)
+ax.set_ylim(0, 8.2)
+ax.axis("off")
+
+# ------------------------------------------------------------
+# Title
+# ------------------------------------------------------------
+
+ax.text(
+    7,
+    7.75,
+    "DiMT-Net: Disinformation Multi-Task Temporal Network",
+    ha="center",
+    fontsize=16,
+    fontweight="bold"
+)
+
+ax.text(
+    7,
+    7.35,
+    "Final architecture selected after validation and ablation analysis",
+    ha="center",
+    fontsize=10.5
+)
+
+ax.text(
+    7,
+    6.90,
+    "Historical window [t−5, …, t−1]  →  next-year outcomes at t",
+    ha="center",
+    fontsize=11
+)
+
+# ============================================================
+# MAIN PIPELINE
+# ============================================================
+
+# Input
+box(
+    ax,
+    0.45,
+    3.35,
+    2.35,
+    1.65,
+    (
+        "5-Year Country Sequence\n\n"
+        "15 substantive variables\n"
+        "+\n"
+        "15 missingness indicators\n\n"
+        "Shape: 5 × 30"
+    ),
+    fontsize=10
+)
+
+ax.text(
+    1.625,
+    3.05,
+    (
+        "Platform activity • Disinformation • Internet access\n"
+        "Economic and institutional context"
+    ),
+    ha="center",
+    va="top",
+    fontsize=8.5
+)
+
+# GRU
+arrow(
+    ax,
+    2.80,
+    4.18,
+    3.50,
+    4.18
+)
+
+box(
+    ax,
+    3.50,
+    3.35,
+    2.10,
+    1.65,
+    (
+        "Temporal Encoder\n\n"
+        "2-Layer GRU\n"
+        "Hidden size = 128\n"
+        "Dropout = 0.20"
+    ),
+    fontsize=10.2
+)
+
+# Shared representation
+arrow(
+    ax,
+    5.60,
+    4.18,
+    6.30,
+    4.18
+)
+
+box(
+    ax,
+    6.30,
+    3.35,
+    2.25,
+    1.65,
+    (
+        "Shared Representation\n\n"
+        "LayerNorm\n"
+        "Linear (128 → 128)\n"
+        "ReLU + Dropout"
+    ),
+    fontsize=10.2
+)
+
+# ============================================================
+# OUTPUT HEADS
+# ============================================================
+
+# Primary branch
+arrow(
+    ax,
+    8.55,
+    4.35,
+    9.55,
+    5.35
+)
+
+box(
+    ax,
+    9.55,
+    4.70,
+    3.60,
+    1.45,
+    (
+        "Primary Polarization Head\n\n"
+        "Political polarization\n"
+        "Societal polarization\n"
+        "Party hate speech"
+    ),
+    fontsize=10.1
+)
+
+ax.text(
+    11.35,
+    6.35,
+    "3 primary continuous outputs",
+    ha="center",
+    fontsize=9
+)
+
+# Auxiliary branch
+arrow(
+    ax,
+    8.55,
+    4.00,
+    9.55,
+    2.90
+)
+
+box(
+    ax,
+    9.55,
+    2.20,
+    3.60,
+    1.45,
+    (
+        "Auxiliary Disinformation Head\n\n"
+        "Government disinformation\n"
+        "Party disinformation\n"
+        "Foreign disinformation"
+    ),
+    fontsize=10.1
+)
+
+ax.text(
+    11.35,
+    1.92,
+    "3 next-year auxiliary outputs",
+    ha="center",
+    fontsize=9
+)
+
+# ============================================================
+# MULTI-TASK OBJECTIVE
+# ============================================================
+
+box(
+    ax,
+    5.25,
+    0.65,
+    3.80,
+    1.10,
+    (
+        "Multi-Task Training Objective\n\n"
+        "L = Lpolarization + 0.25 × Ldisinformation"
+    ),
+    fontsize=10.2
+)
+
+# Clean arrows to loss box
+# Primary head -> objective
+arrow(
+    ax,
+    10.35,
+    4.70,
+    8.65,
+    1.75
+)
+
+# Auxiliary head -> objective
+arrow(
+    ax,
+    9.85,
+    2.20,
+    8.95,
+    1.45
+)
+
+# ============================================================
+# Footnote
+# ============================================================
+
+fig.text(
+    0.5,
+    0.018,
+    (
+        "Feature gating and temporal attention were evaluated in ablation analyses "
+        "and removed because they did not improve validation performance."
+    ),
+    ha="center",
+    fontsize=9
+)
+
+# ------------------------------------------------------------
+# Save
+# ------------------------------------------------------------
+
+fig.tight_layout(
+    rect=[
+        0.01,
+        0.055,
+        0.99,
+        0.98
+    ]
+)
+
+figure6_png = (
+    AI_FIGURE_DIR /
+    "Figure6_FINAL_DiMTNet_architecture_CLEAN.png"
+)
+
+figure6_pdf = (
+    AI_FIGURE_DIR /
+    "Figure6_FINAL_DiMTNet_architecture_CLEAN.pdf"
+)
+
+fig.savefig(
+    figure6_png,
+    dpi=300,
+    bbox_inches="tight"
+)
+
+fig.savefig(
+    figure6_pdf,
+    bbox_inches="tight"
+)
+
+plt.show()
+
+print("=" * 100)
+print("CLEAN FINAL DiMT-Net ARCHITECTURE SAVED")
+print("=" * 100)
+
+print(figure6_png)
+print(figure6_pdf)
+
+print("\nNO MODEL OR RESULT WAS CHANGED.")
+print("\nSTEP 17B COMPLETE")
+
+
+=====================================================================================
+NOTEBOOK: Haque_Dissertation_Analysis-2.ipynb
+CELL: 19
+=====================================================================================
+# ============================================================
+# DiMT-Net - STEP 18B FINAL PUBLICATION VERSION
+# ABLATION DOT PLOT
+#
+# Fixes top-title overlap completely.
+# ============================================================
+
+from textwrap import fill
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from scipy.stats import t
+
+
+# ------------------------------------------------------------
+# Frozen ablation results
+# ------------------------------------------------------------
+
+N_SEEDS = 3
+DF = N_SEEDS - 1
+
+ablation = pd.DataFrame(
+    {
+        "Variant": [
+            "Final: no gate + no attention + auxiliary",
+            "No feature gate",
+            "No gate + attention + auxiliary",
+            "No temporal attention",
+            "Full initial DiMT-Net",
+            "Backbone only",
+            "No auxiliary task"
+        ],
+
+        "Mean_RMSE": [
+            0.5405,
+            0.5485,
+            0.5488,
+            0.5506,
+            0.5547,
+            0.5571,
+            0.5806
+        ],
+
+        "SD_RMSE": [
+            0.0144,
+            0.0037,
+            0.0049,
+            0.0073,
+            0.0141,
+            0.0090,
+            0.0272
+        ]
+    }
+)
+
+
+# ------------------------------------------------------------
+# 95% Student-t CI
+# ------------------------------------------------------------
+
+t_critical = t.ppf(
+    0.975,
+    DF
+)
+
+ablation["SE_RMSE"] = (
+    ablation["SD_RMSE"]
+    /
+    np.sqrt(N_SEEDS)
+)
+
+ablation["CI_half_width"] = (
+    t_critical
+    *
+    ablation["SE_RMSE"]
+)
+
+ablation["CI_low"] = (
+    ablation["Mean_RMSE"]
+    -
+    ablation["CI_half_width"]
+)
+
+ablation["CI_high"] = (
+    ablation["Mean_RMSE"]
+    +
+    ablation["CI_half_width"]
+)
+
+
+# ------------------------------------------------------------
+# Sort
+# ------------------------------------------------------------
+
+ablation = (
+    ablation
+    .sort_values(
+        "Mean_RMSE"
+    )
+    .reset_index(drop=True)
+)
+
+
+# ------------------------------------------------------------
+# Y-axis labels
+# ------------------------------------------------------------
+
+def make_label(name):
+
+    if name == (
+        "Final: no gate + "
+        "no attention + auxiliary"
+    ):
+
+        return (
+            "FINAL SELECTED\n"
+            "No gate + no attention + auxiliary"
+        )
+
+    return fill(
+        name,
+        width=29
+    )
+
+
+ablation["Plot_label"] = (
+    ablation["Variant"]
+    .apply(make_label)
+)
+
+
+# ============================================================
+# FIGURE
+# ============================================================
+
+fig, ax = plt.subplots(
+    figsize=(13.5, 7.8)
+)
+
+y = np.arange(
+    len(ablation)
+)
+
+means = (
+    ablation["Mean_RMSE"]
+    .to_numpy()
+)
+
+sd = (
+    ablation["SD_RMSE"]
+    .to_numpy()
+)
+
+ci_half = (
+    ablation["CI_half_width"]
+    .to_numpy()
+)
+
+
+# ------------------------------------------------------------
+# 95% CI
+# ------------------------------------------------------------
+
+ax.errorbar(
+    means,
+    y,
+    xerr=ci_half,
+    fmt="none",
+    elinewidth=1.4,
+    capsize=5,
+    capthick=1.2,
+    alpha=0.85,
+    zorder=1,
+    label="95% seed-level CI"
+)
+
+
+# ------------------------------------------------------------
+# ±1 SD
+# ------------------------------------------------------------
+
+ax.errorbar(
+    means,
+    y,
+    xerr=sd,
+    fmt="none",
+    elinewidth=6,
+    capsize=0,
+    alpha=0.25,
+    zorder=2,
+    label="±1 seed SD"
+)
+
+
+# ------------------------------------------------------------
+# Mean dots
+# ------------------------------------------------------------
+
+ax.scatter(
+    means,
+    y,
+    s=85,
+    zorder=4,
+    label="Mean validation RMSE"
+)
+
+
+# ------------------------------------------------------------
+# Y labels
+# ------------------------------------------------------------
+
+ax.set_yticks(
+    y
+)
+
+ax.set_yticklabels(
+    ablation["Plot_label"],
+    fontsize=10
+)
+
+# Bold selected architecture
+ax.get_yticklabels()[0].set_fontweight(
+    "bold"
+)
+
+
+# ------------------------------------------------------------
+# Add extra empty space ABOVE first row
+# ------------------------------------------------------------
+
+ax.set_ylim(
+    len(ablation) - 0.45,
+    -0.70
+)
+
+
+# ------------------------------------------------------------
+# Selected architecture reference line
+# ------------------------------------------------------------
+
+final_rmse = (
+    ablation.loc[
+        0,
+        "Mean_RMSE"
+    ]
+)
+
+ax.axvline(
+    final_rmse,
+    linestyle="--",
+    linewidth=1.0,
+    alpha=0.35
+)
+
+
+# ------------------------------------------------------------
+# X limits
+# ------------------------------------------------------------
+
+xmin = (
+    ablation["CI_low"].min()
+    -
+    0.012
+)
+
+largest_ci = (
+    ablation["CI_high"].max()
+)
+
+value_x = (
+    largest_ci
+    +
+    0.011
+)
+
+xmax = (
+    largest_ci
+    +
+    0.052
+)
+
+ax.set_xlim(
+    xmin,
+    xmax
+)
+
+
+# ------------------------------------------------------------
+# Right-side RMSE values
+#
+# NO "Mean RMSE" heading above them.
+# This removes the title collision.
+# ------------------------------------------------------------
+
+for i, row in ablation.iterrows():
+
+    ax.text(
+        value_x,
+        i,
+        f"RMSE = {row['Mean_RMSE']:.4f}",
+        va="center",
+        ha="left",
+        fontsize=9.4,
+        fontweight=(
+            "bold"
+            if i == 0
+            else "normal"
+        )
+    )
+
+
+# ------------------------------------------------------------
+# Title
+# ------------------------------------------------------------
+
+ax.set_title(
+    "DiMT-Net Ablation Analysis Across Three Random Seeds",
+    fontsize=14,
+    fontweight="bold",
+    pad=16
+)
+
+
+# ------------------------------------------------------------
+# Axis label
+# ------------------------------------------------------------
+
+ax.set_xlabel(
+    "Mean validation RMSE (lower is better)",
+    fontsize=11
+)
+
+
+# ------------------------------------------------------------
+# Styling
+# ------------------------------------------------------------
+
+ax.grid(
+    axis="x",
+    alpha=0.18
+)
+
+ax.spines["top"].set_visible(
+    False
+)
+
+ax.spines["right"].set_visible(
+    False
+)
+
+
+# ------------------------------------------------------------
+# Legend BELOW figure
+# ------------------------------------------------------------
+
+ax.legend(
+    loc="upper center",
+    bbox_to_anchor=(
+        0.5,
+        -0.13
+    ),
+    ncol=3,
+    frameon=False,
+    fontsize=9.4
+)
+
+
+# ------------------------------------------------------------
+# Footnote
+# ------------------------------------------------------------
+
+fig.text(
+    0.5,
+    0.018,
+    (
+        "Dots represent mean validation RMSE across three random seeds. "
+        "Thick bars show ±1 SD and capped bars show 95% Student-t "
+        "confidence intervals. Architecture selection used validation "
+        "data only."
+    ),
+    ha="center",
+    fontsize=9
+)
+
+
+# ------------------------------------------------------------
+# Layout
+# ------------------------------------------------------------
+
+plt.subplots_adjust(
+    left=0.31,
+    right=0.96,
+    top=0.87,
+    bottom=0.23
+)
+
+
+# ------------------------------------------------------------
+# Save
+# ------------------------------------------------------------
+
+ablation_png = (
+    AI_FIGURE_DIR /
+    "Figure11_FINAL_DiMTNet_ablation_dotplot_PUBLICATION.png"
+)
+
+ablation_pdf = (
+    AI_FIGURE_DIR /
+    "Figure11_FINAL_DiMTNet_ablation_dotplot_PUBLICATION.pdf"
+)
+
+fig.savefig(
+    ablation_png,
+    dpi=300,
+    bbox_inches="tight"
+)
+
+fig.savefig(
+    ablation_pdf,
+    bbox_inches="tight"
+)
+
+plt.show()
+
+
+print("=" * 100)
+print("FINAL ABLATION FIGURE SAVED")
+print("=" * 100)
+
+print(ablation_png)
+print(ablation_pdf)
+
+print(
+    "\nNO MODEL WAS RETRAINED OR MODIFIED."
+)
+
+print(
+    "\nSTEP 18B PUBLICATION VERSION COMPLETE"
+)

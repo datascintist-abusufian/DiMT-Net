@@ -1,0 +1,275 @@
+0061 | def set_seed(seed):
+0062 | 
+0063 |     random.seed(seed)
+0064 |     np.random.seed(seed)
+0065 |     torch.manual_seed(seed)
+0066 | 
+0067 |     if torch.cuda.is_available():
+0068 |         torch.cuda.manual_seed_all(seed)
+0069 | 
+0070 |     torch.backends.cudnn.deterministic = True
+0071 |     torch.backends.cudnn.benchmark = False
+0072 |     torch.use_deterministic_algorithms(True)
+0073 | 
+0074 | with np.load(SOURCE, allow_pickle=False) as a:
+0075 | 
+0076 |     train = a["train_mask"].astype(bool)
+0077 |     val = a["val_mask"].astype(bool)
+0078 | 
+0079 |     Xtr = a["X_neural"][train].astype(np.float32)
+0080 |     Xva = a["X_neural"][val].astype(np.float32)
+0081 | 
+0082 |     Dtr = a["Y_delta"][train].astype(np.float32)
+0083 | 
+0084 |     Atr = a["Y_auxiliary"][train].astype(np.float32)
+0085 | 
+0086 |     Ytr = a["Y_primary"][train].astype(float)
+0087 |     Yva = a["Y_primary"][val].astype(float)
+0088 | 
+0089 |     Ptr = a["Y_previous"][train].astype(float)
+0090 |     Pva = a["Y_previous"][val].astype(float)
+0091 | 
+0092 |     countries = a["iso3"][val]
+0093 |     years = a["target_year"][val]
+0094 | 
+0095 |     targets = a["primary_names"].astype(str).tolist()
+0096 |     features = a["feature_names"].astype(str).tolist()
+0097 | 
+0098 | if Xtr.shape != (2488, 5, 36):
+0099 |     raise ValueError("Training dimensions mismatch.")
+0100 | 
+0101 | if Xva.shape != (537, 5, 36):
+0102 |     raise ValueError("Validation dimensions mismatch.")
+0103 | 
+0104 | if set(years) != {2019, 2020, 2021}:
+0105 |     raise ValueError("Validation years mismatch.")
+0106 | 
+0107 | if not np.allclose(
+0108 |     Ptr + Dtr, Ytr,
+0109 |     atol=1e-5,
+0110 |     rtol=0
+0111 | ):
+0112 |     raise ValueError("Residual reconstruction mismatch.")
+0113 | 
+0114 | print("Training:", Xtr.shape)
+0115 | print("Validation:", Xva.shape)
+0116 | 
+0117 | # Training-only target scaling.
+0118 | 
+0119 | d_mean = Dtr.mean(axis=0)
+0120 | d_std = Dtr.std(axis=0)
+0121 | 
+0122 | a_mean = Atr.mean(axis=0)
+0123 | a_std = Atr.std(axis=0)
+0124 | 
+0125 | if (d_std <= 0).any() or (a_std <= 0).any():
+0126 |     raise ValueError("Invalid target scaling.")
+0127 | 
+0128 | Dtr_scaled = (Dtr - d_mean) / d_std
+0129 | Atr_scaled = (Atr - a_mean) / a_std
+0130 | 
+0131 | experiments = {
+0132 |     "M1_History": (
+0133 |         [15, 16, 17], False
+0134 |     ),
+0135 | 
+0136 |     "M2_History_Controls": (
+0137 |         list(range(6, 18)), False
+0138 |     ),
+0139 | 
+0140 |     "M3_All_NoAux": (
+0141 |         list(range(18)), False
+0142 |     ),
+0143 | 
+0144 |     "M4_All_Aux": (
+0145 |         list(range(18)), True
+0146 |     ),
+0147 | 
+0148 |     "M5_History_Controls_Aux": (
+0149 |         list(range(6, 18)), True
+0220 | runs = []
+0221 | curves = []
+0222 | all_predictions = []
+0223 | target_results = []
+0224 | 
+0225 | total = len(experiments) * len(SEEDS)
+0226 | counter = 0
+0227 | 
+0228 | for name, (indices, auxiliary) in experiments.items():
+0229 | 
+0230 |     selected = indices + [
+0231 |         i + 18 for i in indices
+0232 |     ]
+0233 | 
+0234 |     xtr = np.ascontiguousarray(
+0235 |         Xtr[:, :, selected]
+0236 |     )
+0237 | 
+0238 |     xva = np.ascontiguousarray(
+0239 |         Xva[:, :, selected]
+0240 |     )
+0241 | 
+0242 |     print("\n" + "=" * 75)
+0243 |     print("MODEL:", name)
+0244 |     print("Input channels:", len(selected))
+0245 |     print("Auxiliary supervision:", auxiliary)
+0246 | 
+0247 |     for seed in SEEDS:
+0248 | 
+0249 |         counter += 1
+0250 |         set_seed(seed)
+0251 | 
+0252 |         print(
+0253 |             f"\nRun {counter}/{total} | Seed {seed}",
+0254 |             flush=True
+0255 |         )
+0256 | 
+0257 |         dataset = TensorDataset(
+0258 |             torch.from_numpy(xtr),
+0259 |             torch.from_numpy(Dtr_scaled),
+0260 |             torch.from_numpy(Atr_scaled)
+0261 |         )
+0262 | 
+0263 |         generator = torch.Generator()
+0264 |         generator.manual_seed(seed)
+0265 | 
+0266 |         loader = DataLoader(
+0267 |             dataset,
+0268 |             batch_size=BATCH,
+0269 |             shuffle=True,
+0270 |             num_workers=0,
+0271 |             generator=generator
+0272 |         )
+0273 | 
+0274 |         train_tensor = torch.from_numpy(xtr).to(DEVICE)
+0275 |         val_tensor = torch.from_numpy(xva).to(DEVICE)
+0276 | 
+0277 |         model = ResidualGRU(
+0278 |             len(selected)
+0279 |         ).to(DEVICE)
+0280 | 
+0281 |         optimizer = torch.optim.AdamW(
+0282 |             model.parameters(),
+0283 |             lr=LR,
+0284 |             weight_decay=1e-4
+0285 |         )
+0286 | 
+0287 |         criterion = nn.MSELoss()
+0288 | 
+0289 |         parameters = sum(
+0290 |             p.numel() for p in model.parameters()
+0291 |             if p.requires_grad
+0292 |         )
+0293 | 
+0294 |         best_rmse = np.inf
+0295 |         best_epoch = 0
+0296 |         best_state = None
+0297 |         waiting = 0
+0298 | 
+0299 |         for epoch in range(1, MAX_EPOCHS + 1):
+0300 | 
+0301 |             model.train()
+0302 | 
+0303 |             running_loss = 0.0
+0304 | 
+0305 |             for xb, db, ab in loader:
+0306 | 
+0307 |                 xb = xb.to(DEVICE)
+0308 |                 db = db.to(DEVICE)
+0309 |                 ab = ab.to(DEVICE)
+0310 | 
+0311 |                 optimizer.zero_grad(set_to_none=True)
+0312 | 
+0313 |                 delta_pred, aux_pred = model(xb)
+0314 | 
+0315 |                 loss_primary = criterion(delta_pred, db)
+0316 | 
+0317 |                 loss = loss_primary
+0318 | 
+0319 |                 if auxiliary:
+0320 | 
+0321 |                     loss_aux = criterion(aux_pred, ab)
+0322 | 
+0323 |                     loss = (
+0324 |                         loss_primary +
+0325 |                         AUX_WEIGHT * loss_aux
+0326 |                     )
+0327 | 
+0328 |                 if not torch.isfinite(loss):
+0329 |                     raise ValueError("Non-finite training loss.")
+0330 | 
+0331 |                 loss.backward()
+0332 | 
+0333 |                 torch.nn.utils.clip_grad_norm_(
+0334 |                     model.parameters(), 1.0
+0335 |                 )
+0336 | 
+0337 |                 optimizer.step()
+0338 | 
+0339 |                 running_loss += (
+0340 |                     loss.item() * len(xb)
+0341 |                 )
+0342 | 
+0343 |             train_prediction = predict(
+0344 |                 model, train_tensor, Ptr
+0345 |             )
+0346 | 
+0347 |             val_prediction = predict(
+0348 |                 model, val_tensor, Pva
+0349 |             )
+0350 | 
+0351 |             train_mae, train_rmse, _ = evaluate(
+0352 |                 Ytr, train_prediction
+0353 |             )
+0354 | 
+0355 |             val_mae, val_rmse, val_r2 = evaluate(
+0356 |                 Yva, val_prediction
+0357 |             )
+0358 | 
+0359 |             score = float(val_rmse.mean())
+0360 | 
+0361 |             if not np.isfinite(score):
+0362 |                 raise ValueError("Non-finite validation score.")
+0363 | 
+0364 |             curves.append({
+0365 |                 "Model": name,
+0366 |                 "Seed": seed,
+0367 |                 "Epoch": epoch,
+0368 |                 "Training_loss":
+0369 |                     running_loss / len(dataset),
+0370 |                 "Training_RMSE": train_rmse.mean(),
+0371 |                 "Validation_RMSE": score,
+0372 |                 "Training_MAE": train_mae.mean(),
+0373 |                 "Validation_MAE": val_mae.mean(),
+0374 |                 "Validation_R2": val_r2.mean(),
+0375 |                 "Generalisation_gap":
+0376 |                     score - train_rmse.mean()
+0377 |             })
+0378 | 
+0379 |             if score < best_rmse - 1e-6:
+0380 | 
+0381 |                 best_rmse = score
+0382 |                 best_epoch = epoch
+0383 | 
+0384 |                 best_state = {
+0385 |                     k: v.detach().cpu().clone()
+0386 |                     for k, v in model.state_dict().items()
+0387 |                 }
+0388 | 
+0389 |                 waiting = 0
+0390 | 
+0391 |             else:
+0392 |                 waiting += 1
+0393 | 
+0394 |             if epoch == 1 or epoch % 10 == 0:
+0395 | 
+0396 |                 print(
+0397 |                     f"Epoch {epoch:03d} | "
+0398 |                     f"Train RMSE {train_rmse.mean():.6f} | "
+0399 |                     f"Val RMSE {score:.6f} | "
+0400 |                     f"Best {best_rmse:.6f}",
+0401 |                     flush=True
+0402 |                 )
+0403 | 
+0404 |             if waiting >= PATIENCE:
+0405 |                 break

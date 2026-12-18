@@ -1,0 +1,3 @@
+Family,Evaluations,Verified,Predictions,Maximum_RMSE_difference,Maximum_prediction_difference,Failed
+Conventional,16,16,25728,5.551115123125783e-17,1.7763568394002505e-15,0
+Neural,15,15,24120,5.551115123125783e-17,8.881784197001252e-16,0

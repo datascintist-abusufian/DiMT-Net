@@ -1,0 +1,60 @@
+File,Key,Shape,Dtype
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_model_ready_arrays.npz,X_neural_train,"(2488, 5, 30)",float32
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_model_ready_arrays.npz,X_tabular_train,"(2488, 150)",float32
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_model_ready_arrays.npz,Y_all_scaled_train,"(2488, 6)",float32
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_model_ready_arrays.npz,Y_all_raw_train,"(2488, 6)",float32
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_model_ready_arrays.npz,Y_primary_scaled_train,"(2488, 3)",float32
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_model_ready_arrays.npz,Y_primary_raw_train,"(2488, 3)",float32
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_model_ready_arrays.npz,X_neural_val,"(537, 5, 30)",float32
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_model_ready_arrays.npz,X_tabular_val,"(537, 150)",float32
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_model_ready_arrays.npz,Y_all_scaled_val,"(537, 6)",float32
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_model_ready_arrays.npz,Y_all_raw_val,"(537, 6)",float32
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_model_ready_arrays.npz,Y_primary_scaled_val,"(537, 3)",float32
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_model_ready_arrays.npz,Y_primary_raw_val,"(537, 3)",float32
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_model_ready_arrays.npz,X_neural_test,"(536, 5, 30)",float32
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_model_ready_arrays.npz,X_tabular_test,"(536, 150)",float32
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_model_ready_arrays.npz,Y_all_scaled_test,"(536, 6)",float32
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_model_ready_arrays.npz,Y_all_raw_test,"(536, 6)",float32
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_model_ready_arrays.npz,Y_primary_scaled_test,"(536, 3)",float32
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_model_ready_arrays.npz,Y_primary_raw_test,"(536, 3)",float32
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_model_ready_arrays.npz,feature_mean,"(15,)",float32
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_model_ready_arrays.npz,feature_std,"(15,)",float32
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_model_ready_arrays.npz,target_mean,"(6,)",float32
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_model_ready_arrays.npz,target_std,"(6,)",float32
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_model_ready_arrays.npz,feature_names,"(15,)",<U22
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_model_ready_arrays.npz,neural_feature_names,"(30,)",<U31
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_model_ready_arrays.npz,tabular_feature_names,"(150,)",<U35
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_model_ready_arrays.npz,target_names,"(6,)",<U18
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_model_ready_arrays.npz,primary_target_indices,"(3,)",int64
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_model_ready_arrays.npz,aux_target_indices,"(3,)",int64
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_sequences_unscaled.npz,X_imputed,"(3561, 5, 15)",float32
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_sequences_unscaled.npz,X_missing_mask,"(3561, 5, 15)",float32
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_sequences_unscaled.npz,Y,"(3561, 6)",float32
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_sequences_unscaled.npz,target_year,"(3561,)",int16
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_sequences_unscaled.npz,train_mask,"(3561,)",bool
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_sequences_unscaled.npz,val_mask,"(3561,)",bool
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_sequences_unscaled.npz,test_mask,"(3561,)",bool
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_sequences_unscaled.npz,feature_names,"(15,)",<U22
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_sequences_unscaled.npz,target_names,"(6,)",<U18
+E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_sequences_unscaled.npz,iso3,"(3561,)",<U3
+E:\Haque-Dissertation\DiMT-Net_Journal_Revision\06_ML_Benchmarks\Extended_Data\Step24_Extended_DiMTNet_Arrays.npz,X_raw,"(3561, 5, 18)",float64
+E:\Haque-Dissertation\DiMT-Net_Journal_Revision\06_ML_Benchmarks\Extended_Data\Step24_Extended_DiMTNet_Arrays.npz,X_missing,"(3561, 5, 18)",float32
+E:\Haque-Dissertation\DiMT-Net_Journal_Revision\06_ML_Benchmarks\Extended_Data\Step24_Extended_DiMTNet_Arrays.npz,X_scaled,"(3561, 5, 18)",float32
+E:\Haque-Dissertation\DiMT-Net_Journal_Revision\06_ML_Benchmarks\Extended_Data\Step24_Extended_DiMTNet_Arrays.npz,X_neural,"(3561, 5, 36)",float32
+E:\Haque-Dissertation\DiMT-Net_Journal_Revision\06_ML_Benchmarks\Extended_Data\Step24_Extended_DiMTNet_Arrays.npz,X_tabular,"(3561, 180)",float32
+E:\Haque-Dissertation\DiMT-Net_Journal_Revision\06_ML_Benchmarks\Extended_Data\Step24_Extended_DiMTNet_Arrays.npz,Y_primary,"(3561, 3)",float64
+E:\Haque-Dissertation\DiMT-Net_Journal_Revision\06_ML_Benchmarks\Extended_Data\Step24_Extended_DiMTNet_Arrays.npz,Y_auxiliary,"(3561, 3)",float64
+E:\Haque-Dissertation\DiMT-Net_Journal_Revision\06_ML_Benchmarks\Extended_Data\Step24_Extended_DiMTNet_Arrays.npz,Y_previous,"(3561, 3)",float64
+E:\Haque-Dissertation\DiMT-Net_Journal_Revision\06_ML_Benchmarks\Extended_Data\Step24_Extended_DiMTNet_Arrays.npz,Y_delta,"(3561, 3)",float64
+E:\Haque-Dissertation\DiMT-Net_Journal_Revision\06_ML_Benchmarks\Extended_Data\Step24_Extended_DiMTNet_Arrays.npz,iso3,"(3561,)",<U3
+E:\Haque-Dissertation\DiMT-Net_Journal_Revision\06_ML_Benchmarks\Extended_Data\Step24_Extended_DiMTNet_Arrays.npz,target_year,"(3561,)",int64
+E:\Haque-Dissertation\DiMT-Net_Journal_Revision\06_ML_Benchmarks\Extended_Data\Step24_Extended_DiMTNet_Arrays.npz,historical_years,"(3561, 5)",int64
+E:\Haque-Dissertation\DiMT-Net_Journal_Revision\06_ML_Benchmarks\Extended_Data\Step24_Extended_DiMTNet_Arrays.npz,train_mask,"(3561,)",bool
+E:\Haque-Dissertation\DiMT-Net_Journal_Revision\06_ML_Benchmarks\Extended_Data\Step24_Extended_DiMTNet_Arrays.npz,val_mask,"(3561,)",bool
+E:\Haque-Dissertation\DiMT-Net_Journal_Revision\06_ML_Benchmarks\Extended_Data\Step24_Extended_DiMTNet_Arrays.npz,test_mask,"(3561,)",bool
+E:\Haque-Dissertation\DiMT-Net_Journal_Revision\06_ML_Benchmarks\Extended_Data\Step24_Extended_DiMTNet_Arrays.npz,feature_names,"(18,)",<U25
+E:\Haque-Dissertation\DiMT-Net_Journal_Revision\06_ML_Benchmarks\Extended_Data\Step24_Extended_DiMTNet_Arrays.npz,primary_names,"(3,)",<U17
+E:\Haque-Dissertation\DiMT-Net_Journal_Revision\06_ML_Benchmarks\Extended_Data\Step24_Extended_DiMTNet_Arrays.npz,auxiliary_names,"(3,)",<U18
+E:\Haque-Dissertation\DiMT-Net_Journal_Revision\06_ML_Benchmarks\Extended_Data\Step24_Extended_DiMTNet_Arrays.npz,training_median,"(18,)",float64
+E:\Haque-Dissertation\DiMT-Net_Journal_Revision\06_ML_Benchmarks\Extended_Data\Step24_Extended_DiMTNet_Arrays.npz,training_mean,"(18,)",float64
+E:\Haque-Dissertation\DiMT-Net_Journal_Revision\06_ML_Benchmarks\Extended_Data\Step24_Extended_DiMTNet_Arrays.npz,training_std,"(18,)",float64

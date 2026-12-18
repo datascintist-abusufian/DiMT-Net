@@ -1,0 +1,582 @@
+0001 | import numpy as np
+0002 | import pandas as pd
+0003 | 
+0004 | from pathlib import Path
+0005 | 
+0006 | BASE = Path(r"E:\Haque-Dissertation")
+0007 | REV = BASE / "DiMT-Net_Journal_Revision"
+0008 | 
+0009 | SPLITS = BASE / "analysis_outputs" / "ai_models" / "splits"
+0010 | 
+0011 | OUT = REV / "06_ML_Benchmarks" / "Extended_Data"
+0012 | OUT.mkdir(parents=True, exist_ok=True)
+0013 | 
+0014 | print("=" * 85)
+0015 | print("STEP 24: HISTORICAL OUTCOME FEATURE CONSTRUCTION")
+0016 | print("=" * 85)
+0017 | 
+0018 | panel = pd.read_csv(
+0019 |     BASE / "analysis_outputs" /
+0020 |     "panel_analysis_sample_2000_2024.csv",
+0021 |     low_memory=False
+0022 | )
+0023 | 
+0024 | metadata = pd.read_csv(
+0025 |     SPLITS / "DiMTNet_temporal_split_metadata.csv"
+0026 | )
+0027 | 
+0028 | with np.load(
+0029 |     SPLITS / "DiMTNet_sequences_unscaled.npz",
+0030 |     allow_pickle=False
+0031 | ) as source:
+0032 | 
+0033 |     X_original = source["X_imputed"].astype(float)
+0034 |     M_original = source["X_missing_mask"].astype(float)
+0035 |     Y = source["Y"].astype(float)
+0036 | 
+0037 |     years = source["target_year"].astype(int)
+0038 |     countries = source["iso3"].astype(str)
+0039 | 
+0040 |     train_mask = source["train_mask"].astype(bool)
+0041 |     val_mask = source["val_mask"].astype(bool)
+0042 |     test_mask = source["test_mask"].astype(bool)
+0043 | 
+0044 |     feature_names = source["feature_names"].astype(str)
+0045 |     target_names = source["target_names"].astype(str)
+0046 | 
+0047 | primary = [
+0048 |     "polar_political",
+0049 |     "polar_society",
+0050 |     "party_hate_speech"
+0051 | ]
+0052 | 
+0053 | auxiliary = [
+0054 |     "disinfo_government",
+0055 |     "disinfo_parties",
+0056 |     "disinfo_foreign"
+0057 | ]
+0058 | 
+0059 | print("\nORIGINAL ARRAY STRUCTURE")
+0060 | 
+0061 | print("Original features:", X_original.shape)
+0062 | print("Original missing masks:", M_original.shape)
+0063 | print("Original targets:", Y.shape)
+0064 | 
+0065 | print("\nORIGINAL FEATURE NAMES")
+0066 | 
+0067 | for i, name in enumerate(feature_names, 1):
+0068 |     print(i, name)
+0069 | 
+0070 | print("\nORIGINAL TARGET NAMES")
+0071 | 
+0072 | for i, name in enumerate(target_names, 1):
+0073 |     print(i, name)
+0074 | 
+0075 | if X_original.shape != (3561, 5, 15):
+0076 |     raise ValueError("Unexpected original input dimensions.")
+0077 | 
+0078 | if M_original.shape != X_original.shape:
+0079 |     raise ValueError("Missing-mask dimensions differ.")
+0080 | 
+0081 | if Y.shape != (3561, 6):
+0082 |     raise ValueError("Unexpected target dimensions.")
+0083 | 
+0084 | if not np.isin(M_original, [0, 1]).all():
+0085 |     raise ValueError("Unexpected missing-mask values.")
+0086 | 
+0087 | if set(primary).intersection(feature_names):
+0088 |     raise ValueError("Historical outcomes already exist in inputs.")
+0089 | 
+0090 | if not set(primary + auxiliary).issubset(set(target_names)):
+0091 |     raise ValueError("Unexpected target names.")
+0092 | 
+0093 | primary_idx = [
+0094 |     list(target_names).index(name)
+0095 |     for name in primary
+0096 | ]
+0097 | 
+0098 | aux_idx = [
+0099 |     list(target_names).index(name)
+0100 |     for name in auxiliary
+0101 | ]
+0102 | 
+0103 | masks = {
+0104 |     "Train": train_mask,
+0105 |     "Validation": val_mask,
+0106 |     "Test": test_mask
+0107 | }
+0108 | 
+0109 | if not (
+0110 |     train_mask.astype(int)
+0111 |     + val_mask.astype(int)
+0112 |     + test_mask.astype(int)
+0113 |     == 1
+0114 | ).all():
+0115 |     raise ValueError("Overlapping temporal splits.")
+0116 | 
+0117 | if not np.array_equal(
+0118 |     train_mask,
+0119 |     (years >= 2005) & (years <= 2018)
+0120 | ):
+0121 |     raise ValueError("Training years mismatch.")
+0122 | 
+0123 | if not np.array_equal(
+0124 |     val_mask,
+0125 |     (years >= 2019) & (years <= 2021)
+0126 | ):
+0127 |     raise ValueError("Validation years mismatch.")
+0128 | 
+0129 | if not np.array_equal(
+0130 |     test_mask,
+0131 |     (years >= 2022) & (years <= 2024)
+0132 | ):
+0133 |     raise ValueError("Test years mismatch.")
+0134 | 
+0135 | print("\nTEMPORAL SPLIT VERIFICATION")
+0136 | 
+0137 | for name, mask in masks.items():
+0138 | 
+0139 |     print(
+0140 |         name,
+0141 |         "| N:", mask.sum(),
+0142 |         "| Years:", years[mask].min(),
+0143 |         "-", years[mask].max()
+0144 |     )
+0145 | 
+0146 | if tuple(int(m.sum()) for m in masks.values()) != (
+0147 |     2488, 537, 536
+0148 | ):
+0149 |     raise ValueError("Unexpected split counts.")
+0150 | 
+0151 | # Check sequence alignment against original metadata.
+0152 | 
+0153 | sequence = pd.DataFrame({
+0154 |     "iso3": countries,
+0155 |     "target_year": years,
+0156 |     "array_position": np.arange(len(years))
+0157 | })
+0158 | 
+0159 | if sequence.duplicated(["iso3", "target_year"]).any():
+0160 |     raise ValueError("Duplicate array keys.")
+0161 | 
+0162 | alignment = sequence.merge(
+0163 |     metadata,
+0164 |     on=["iso3", "target_year"],
+0165 |     how="left",
+0166 |     validate="one_to_one",
+0167 |     indicator=True
+0168 | )
+0169 | 
+0170 | if (
+0171 |     len(metadata) != len(sequence)
+0172 |     or not alignment["_merge"].eq("both").all()
+0173 | ):
+0174 |     raise ValueError("Metadata matching failed.")
+0175 | 
+0176 | if not (
+0177 |     alignment["input_start_year"]
+0178 |     == alignment["target_year"] - 5
+0179 | ).all():
+0180 |     raise ValueError("Input start year mismatch.")
+0181 | 
+0182 | if not (
+0183 |     alignment["input_end_year"]
+0184 |     == alignment["target_year"] - 1
+0185 | ).all():
+0186 |     raise ValueError("Input end year mismatch.")
+0187 | 
+0188 | print("Sequence metadata alignment: PASS")
+0189 | 
+0190 | if panel.duplicated(["iso3", "year"]).any():
+0191 |     raise ValueError("Duplicate panel keys.")
+0192 | 
+0193 | lookup = panel.set_index(["iso3", "year"])
+0194 | 
+0195 | # Verify primary outcomes against the original panel.
+0196 | 
+0197 | current_keys = pd.MultiIndex.from_arrays(
+0198 |     [countries, years],
+0199 |     names=["iso3", "year"]
+0200 | )
+0201 | 
+0202 | current = lookup.reindex(
+0203 |     current_keys
+0204 | )[primary].to_numpy(dtype=float)
+0205 | 
+0206 | Y_primary = Y[:, primary_idx]
+0207 | Y_auxiliary = Y[:, aux_idx]
+0208 | 
+0209 | if not np.isfinite(current).all():
+0210 |     raise ValueError("Missing current primary outcomes.")
+0211 | 
+0212 | if not np.isfinite(Y).all():
+0213 |     raise ValueError("Non-finite original targets.")
+0214 | 
+0215 | max_difference = np.max(
+0216 |     np.abs(current - Y_primary)
+0217 | )
+0218 | 
+0219 | print("\nTARGET VERIFICATION")
+0220 | 
+0221 | print("Maximum target difference:", max_difference)
+0222 | 
+0223 | if max_difference > 1e-5:
+0224 |     raise ValueError("Original outcome alignment failed.")
+0225 | 
+0226 | print("Primary target alignment: PASS")
+0227 | 
+0228 | # Construct five-year historical political outcomes.
+0229 | 
+0230 | N = len(years)
+0231 | 
+0232 | history = np.full(
+0233 |     (N, 5, 3),
+0234 |     np.nan,
+0235 |     dtype=float
+0236 | )
+0237 | 
+0238 | history_years = np.zeros(
+0239 |     (N, 5),
+0240 |     dtype=int
+0241 | )
+0242 | 
+0243 | for position, lag in enumerate([5, 4, 3, 2, 1]):
+0244 | 
+0245 |     historical_year = years - lag
+0246 | 
+0247 |     historical_keys = pd.MultiIndex.from_arrays(
+0248 |         [countries, historical_year],
+0249 |         names=["iso3", "year"]
+0250 |     )
+0251 | 
+0252 |     history[:, position, :] = lookup.reindex(
+0253 |         historical_keys
+0254 |     )[primary].to_numpy(dtype=float)
+0255 | 
+0256 |     history_years[:, position] = historical_year
+0257 | 
+0258 | if not (history_years < years[:, None]).all():
+0259 |     raise ValueError("Future outcome leakage detected.")
+0260 | 
+0261 | if not np.array_equal(
+0262 |     history_years[:, -1],
+0263 |     years - 1
+0264 | ):
+0265 |     raise ValueError("Previous-year alignment failed.")
+0266 | 
+0267 | print("\nHISTORICAL FEATURE VERIFICATION")
+0268 | 
+0269 | print("Historical outcomes:", history.shape)
+0270 | print("All historical years precede target year: PASS")
+0271 | 
+0272 | coverage = []
+0273 | 
+0274 | for position, lag in enumerate([5, 4, 3, 2, 1]):
+0275 | 
+0276 |     for j, target in enumerate(primary):
+0277 | 
+0278 |         for split, mask in masks.items():
+0279 | 
+0280 |             values = history[mask, position, j]
+0281 | 
+0282 |             coverage.append({
+0283 |                 "Target": target,
+0284 |                 "Lag": lag,
+0285 |                 "Split": split,
+0286 |                 "N": len(values),
+0287 |                 "Missing": np.isnan(values).sum(),
+0288 |                 "Available": np.isfinite(values).sum(),
+0289 |                 "Missing_pct":
+0290 |                     100 * np.isnan(values).mean()
+0291 |             })
+0292 | 
+0293 | coverage = pd.DataFrame(coverage)
+0294 | 
+0295 | print("\nHISTORICAL MISSINGNESS BY LAG")
+0296 | 
+0297 | print(
+0298 |     coverage.groupby(
+0299 |         ["Target", "Lag"]
+0300 |     )[["N", "Missing", "Available"]]
+0301 |     .sum()
+0302 |     .to_string()
+0303 | )
+0304 | 
+0305 | coverage.to_csv(
+0306 |     OUT / "Step24_Historical_Feature_Coverage.csv",
+0307 |     index=False
+0308 | )
+0309 | 
+0310 | # Restore missing positions in the original inputs.
+0311 | # This permits fold-specific preprocessing later.
+0312 | 
+0313 | X_raw = X_original.copy()
+0314 | 
+0315 | X_raw[M_original == 1] = np.nan
+0316 | 
+0317 | if not np.isfinite(
+0318 |     X_raw[M_original == 0]
+0319 | ).all():
+0320 |     raise ValueError("Non-finite observed original values.")
+0321 | 
+0322 | history_missing = np.isnan(history).astype(float)
+0323 | 
+0324 | X_extended_raw = np.concatenate(
+0325 |     [X_raw, history],
+0326 |     axis=2
+0327 | )
+0328 | 
+0329 | M_extended = np.concatenate(
+0330 |     [M_original, history_missing],
+0331 |     axis=2
+0332 | )
+0333 | 
+0334 | extended_names = list(feature_names) + [
+0335 |     "history_polar_political",
+0336 |     "history_polar_society",
+0337 |     "history_party_hate_speech"
+0338 | ]
+0339 | 
+0340 | # Training-only preprocessing.
+0341 | 
+0342 | medians = np.nanmedian(
+0343 |     X_extended_raw[train_mask].reshape(-1, 18),
+0344 |     axis=0
+0345 | )
+0346 | 
+0347 | if not np.isfinite(medians).all():
+0348 |     raise ValueError("Invalid training medians.")
+0349 | 
+0350 | X_imputed = np.where(
+0351 |     np.isnan(X_extended_raw),
+0352 |     medians[None, None, :],
+0353 |     X_extended_raw
+0354 | )
+0355 | 
+0356 | training_values = X_imputed[
+0357 |     train_mask
+0358 | ].reshape(-1, 18)
+0359 | 
+0360 | means = training_values.mean(axis=0)
+0361 | stds = training_values.std(axis=0, ddof=0)
+0362 | 
+0363 | if not np.isfinite(stds).all() or (stds <= 0).any():
+0364 |     raise ValueError("Invalid training standard deviations.")
+0365 | 
+0366 | X_scaled = (
+0367 |     X_imputed - means[None, None, :]
+0368 | ) / stds[None, None, :]
+0369 | 
+0370 | X_neural = np.concatenate(
+0371 |     [X_scaled, M_extended],
+0372 |     axis=2
+0373 | ).astype(np.float32)
+0374 | 
+0375 | X_tabular = X_neural.reshape(N, -1)
+0376 | 
+0377 | if not np.isfinite(X_neural).all():
+0378 |     raise ValueError("Invalid scaled inputs.")
+0379 | 
+0380 | # Construct persistence and change targets.
+0381 | 
+0382 | Y_previous = history[:, -1, :]
+0383 | 
+0384 | if not np.isfinite(Y_previous).all():
+0385 |     raise ValueError("Missing one-year historical outcomes.")
+0386 | 
+0387 | Y_delta = Y_primary - Y_previous
+0388 | 
+0389 | if not np.allclose(
+0390 |     Y_previous + Y_delta,
+0391 |     Y_primary,
+0392 |     atol=1e-8,
+0393 |     rtol=0
+0394 | ):
+0395 |     raise ValueError("Residual reconstruction failed.")
+0396 | 
+0397 | print("\nRESIDUAL TARGET VERIFICATION")
+0398 | print("Previous outcome shape:", Y_previous.shape)
+0399 | print("Residual target shape:", Y_delta.shape)
+0400 | print("Residual reconstruction: PASS")
+0401 | 
+0402 | # Verify persistence against Step 21.
+0403 | 
+0404 | previous_results = pd.read_csv(
+0405 |     REV / "06_ML_Benchmarks" /
+0406 |     "Step21_All_Eight_Model_Predictions.csv"
+0407 | )
+0408 | 
+0409 | previous_results = previous_results[
+0410 |     previous_results["Model"] == "Persistence"
+0411 | ]
+0412 | 
+0413 | for j, target in enumerate(primary):
+0414 | 
+0415 |     temp = pd.DataFrame({
+0416 |         "iso3": countries[test_mask],
+0417 |         "target_year": years[test_mask],
+0418 |         "Reconstructed": Y_previous[test_mask, j]
+0419 |     })
+0420 | 
+0421 |     ref = previous_results[
+0422 |         previous_results["Target"] == target
+0423 |     ][["iso3", "target_year", "Predicted"]]
+0424 | 
+0425 |     check = temp.merge(
+0426 |         ref,
+0427 |         on=["iso3", "target_year"],
+0428 |         how="inner",
+0429 |         validate="one_to_one"
+0430 |     )
+0431 | 
+0432 |     if len(check) != 536:
+0433 |         raise ValueError("Persistence sample mismatch.")
+0434 | 
+0435 |     if not np.allclose(
+0436 |         check["Reconstructed"],
+0437 |         check["Predicted"],
+0438 |         atol=1e-6,
+0439 |         rtol=0
+0440 |     ):
+0441 |         raise ValueError("Persistence reconstruction failed.")
+0442 | 
+0443 |     print(target, "persistence reproduction: PASS")
+0444 | 
+0445 | # Save training-only preprocessing parameters.
+0446 | 
+0447 | scaling = pd.DataFrame({
+0448 |     "Feature": extended_names,
+0449 |     "Training_median": medians,
+0450 |     "Training_mean": means,
+0451 |     "Training_SD": stds,
+0452 |     "Training_missing_pct":
+0453 |         100 * M_extended[train_mask].mean(axis=(0, 1))
+0454 | })
+0455 | 
+0456 | scaling.to_csv(
+0457 |     OUT / "Step24_Training_Only_Scaling.csv",
+0458 |     index=False
+0459 | )
+0460 | 
+0461 | # Summarise residual distributions.
+0462 | 
+0463 | residual_summary = []
+0464 | 
+0465 | for split, mask in masks.items():
+0466 | 
+0467 |     for j, target in enumerate(primary):
+0468 | 
+0469 |         delta = Y_delta[mask, j]
+0470 | 
+0471 |         residual_summary.append({
+0472 |             "Split": split,
+0473 |             "Target": target,
+0474 |             "N": len(delta),
+0475 |             "Mean_change": delta.mean(),
+0476 |             "SD_change": delta.std(ddof=1),
+0477 |             "Mean_absolute_change": np.abs(delta).mean(),
+0478 |             "RMSE_persistence":
+0479 |                 np.sqrt(np.mean(delta ** 2)),
+0480 |             "Unchanged_pct":
+0481 |                 100 * np.isclose(
+0482 |                     delta, 0, atol=1e-6, rtol=0
+0483 |                 ).mean(),
+0484 |             "Positive_change_pct":
+0485 |                 100 * (delta > 1e-6).mean(),
+0486 |             "Negative_change_pct":
+0487 |                 100 * (delta < -1e-6).mean()
+0488 |         })
+0489 | 
+0490 | residual_summary = pd.DataFrame(residual_summary)
+0491 | 
+0492 | residual_summary.to_csv(
+0493 |     OUT / "Step24_Residual_Target_Distribution.csv",
+0494 |     index=False
+0495 | )
+0496 | 
+0497 | print("\nRESIDUAL TARGET DISTRIBUTIONS")
+0498 | 
+0499 | print(
+0500 |     residual_summary.round(6).to_string(index=False)
+0501 | )
+0502 | 
+0503 | # Save raw and processed arrays.
+0504 | 
+0505 | np.savez_compressed(
+0506 |     OUT / "Step24_Extended_DiMTNet_Arrays.npz",
+0507 | 
+0508 |     X_raw=X_extended_raw,
+0509 |     X_missing=M_extended.astype(np.float32),
+0510 |     X_scaled=X_scaled.astype(np.float32),
+0511 |     X_neural=X_neural,
+0512 |     X_tabular=X_tabular,
+0513 | 
+0514 |     Y_primary=Y_primary,
+0515 |     Y_auxiliary=Y_auxiliary,
+0516 |     Y_previous=Y_previous,
+0517 |     Y_delta=Y_delta,
+0518 | 
+0519 |     iso3=countries,
+0520 |     target_year=years,
+0521 |     historical_years=history_years,
+0522 | 
+0523 |     train_mask=train_mask,
+0524 |     val_mask=val_mask,
+0525 |     test_mask=test_mask,
+0526 | 
+0527 |     feature_names=np.array(extended_names),
+0528 |     primary_names=np.array(primary),
+0529 |     auxiliary_names=np.array(auxiliary),
+0530 | 
+0531 |     training_median=medians,
+0532 |     training_mean=means,
+0533 |     training_std=stds
+0534 | )
+0535 | 
+0536 | summary = []
+0537 | 
+0538 | for split, mask in masks.items():
+0539 | 
+0540 |     summary.append({
+0541 |         "Split": split,
+0542 |         "Sequences": int(mask.sum()),
+0543 |         "Countries": len(np.unique(countries[mask])),
+0544 |         "First_year": years[mask].min(),
+0545 |         "Last_year": years[mask].max(),
+0546 |         "Window": X_neural.shape[1],
+0547 |         "Neural_channels": X_neural.shape[2],
+0548 |         "Tabular_features": X_tabular.shape[1]
+0549 |     })
+0550 | 
+0551 | summary = pd.DataFrame(summary)
+0552 | 
+0553 | summary.to_csv(
+0554 |     OUT / "Step24_Extended_Data_Summary.csv",
+0555 |     index=False
+0556 | )
+0557 | 
+0558 | print("\n" + "=" * 85)
+0559 | print("FINAL EXTENDED DATASET")
+0560 | print("=" * 85)
+0561 | 
+0562 | print(summary.to_string(index=False))
+0563 | 
+0564 | print("\nOriginal substantive features:", len(feature_names))
+0565 | print("Extended substantive features:", len(extended_names))
+0566 | print("Extended neural array:", X_neural.shape)
+0567 | print("Extended tabular array:", X_tabular.shape)
+0568 | print("Historical outcome array:", history.shape)
+0569 | print("Primary target array:", Y_primary.shape)
+0570 | print("Auxiliary target array:", Y_auxiliary.shape)
+0571 | print("Residual target array:", Y_delta.shape)
+0572 | 
+0573 | print("\nTraining-only preprocessing: PASS")
+0574 | print("Historical year verification: PASS")
+0575 | print("Target reconstruction: PASS")
+0576 | print("Persistence reproduction: PASS")
+0577 | print("Models trained: 0")
+0578 | 
+0579 | print("\nResults saved:", OUT)
+0580 | print("=" * 85)
+0581 | print("STEP 24 COMPLETED")
+0582 | print("=" * 85)

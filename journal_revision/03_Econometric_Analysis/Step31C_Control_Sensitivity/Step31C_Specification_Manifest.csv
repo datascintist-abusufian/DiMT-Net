@@ -1,0 +1,22 @@
+Model,Specification,Adjustment,Controls_N,Included_controls,Excluded_controls,Duplicate_of,Unique_specification
+M01,Pooled_no_controls,Pooled,0,,"internet_users_pct, ln_gdp_pc, gdp_growth, ln_population, urban_pct, asinh_inflation, v2x_polyarchy, v2x_corr",,True
+M02,Pooled_full_controls,Pooled,8,"internet_users_pct, ln_gdp_pc, gdp_growth, ln_population, urban_pct, asinh_inflation, v2x_polyarchy, v2x_corr",,,True
+M03,Country_FE_full_controls,Country_FE,8,"internet_users_pct, ln_gdp_pc, gdp_growth, ln_population, urban_pct, asinh_inflation, v2x_polyarchy, v2x_corr",,,True
+M04,TWFE_full_controls,Two_Way_FE,8,"internet_users_pct, ln_gdp_pc, gdp_growth, ln_population, urban_pct, asinh_inflation, v2x_polyarchy, v2x_corr",,,True
+M05,Trends_no_controls,Two_Way_FE_Trends,0,,"internet_users_pct, ln_gdp_pc, gdp_growth, ln_population, urban_pct, asinh_inflation, v2x_polyarchy, v2x_corr",,True
+M06,Trends_internet_only,Two_Way_FE_Trends,1,internet_users_pct,"ln_gdp_pc, gdp_growth, ln_population, urban_pct, asinh_inflation, v2x_polyarchy, v2x_corr",,True
+M07,Primary_full_model,Two_Way_FE_Trends,8,"internet_users_pct, ln_gdp_pc, gdp_growth, ln_population, urban_pct, asinh_inflation, v2x_polyarchy, v2x_corr",,,True
+M08,Exclude_GDP_block,Two_Way_FE_Trends,6,"internet_users_pct, ln_population, urban_pct, asinh_inflation, v2x_polyarchy, v2x_corr","ln_gdp_pc, gdp_growth",,True
+M09,Exclude_demographic_block,Two_Way_FE_Trends,6,"internet_users_pct, ln_gdp_pc, gdp_growth, asinh_inflation, v2x_polyarchy, v2x_corr","ln_population, urban_pct",,True
+M10,Exclude_inflation,Two_Way_FE_Trends,7,"internet_users_pct, ln_gdp_pc, gdp_growth, ln_population, urban_pct, v2x_polyarchy, v2x_corr",asinh_inflation,,True
+M11,Exclude_political_block,Two_Way_FE_Trends,6,"internet_users_pct, ln_gdp_pc, gdp_growth, ln_population, urban_pct, asinh_inflation","v2x_polyarchy, v2x_corr",,True
+M12,Exclude_internet,Two_Way_FE_Trends,7,"ln_gdp_pc, gdp_growth, ln_population, urban_pct, asinh_inflation, v2x_polyarchy, v2x_corr",internet_users_pct,,True
+M13,Exclude_macro_demographics,Two_Way_FE_Trends,3,"internet_users_pct, v2x_polyarchy, v2x_corr","ln_gdp_pc, gdp_growth, ln_population, urban_pct, asinh_inflation",,True
+M14,Drop_internet_users_pct,Two_Way_FE_Trends,7,"ln_gdp_pc, gdp_growth, ln_population, urban_pct, asinh_inflation, v2x_polyarchy, v2x_corr",internet_users_pct,M12,False
+M15,Drop_ln_gdp_pc,Two_Way_FE_Trends,7,"internet_users_pct, gdp_growth, ln_population, urban_pct, asinh_inflation, v2x_polyarchy, v2x_corr",ln_gdp_pc,,True
+M16,Drop_gdp_growth,Two_Way_FE_Trends,7,"internet_users_pct, ln_gdp_pc, ln_population, urban_pct, asinh_inflation, v2x_polyarchy, v2x_corr",gdp_growth,,True
+M17,Drop_ln_population,Two_Way_FE_Trends,7,"internet_users_pct, ln_gdp_pc, gdp_growth, urban_pct, asinh_inflation, v2x_polyarchy, v2x_corr",ln_population,,True
+M18,Drop_urban_pct,Two_Way_FE_Trends,7,"internet_users_pct, ln_gdp_pc, gdp_growth, ln_population, asinh_inflation, v2x_polyarchy, v2x_corr",urban_pct,,True
+M19,Drop_asinh_inflation,Two_Way_FE_Trends,7,"internet_users_pct, ln_gdp_pc, gdp_growth, ln_population, urban_pct, v2x_polyarchy, v2x_corr",asinh_inflation,M10,False
+M20,Drop_v2x_polyarchy,Two_Way_FE_Trends,7,"internet_users_pct, ln_gdp_pc, gdp_growth, ln_population, urban_pct, asinh_inflation, v2x_corr",v2x_polyarchy,,True
+M21,Drop_v2x_corr,Two_Way_FE_Trends,7,"internet_users_pct, ln_gdp_pc, gdp_growth, ln_population, urban_pct, asinh_inflation, v2x_polyarchy",v2x_corr,,True

@@ -1,0 +1,2 @@
+Run_ID,Hidden_size,Auxiliary,Aux_weight,Seed,Best_epoch,Epochs_run,Mean_MAE,Mean_RMSE,Mean_R2,Training_RMSE,Generalisation_gap,Total_parameters,Runtime_seconds,Source_SHA256
+H16_NoAux_Seed42,16,NoAux,0.0,42,299,300,0.5454131364822388,0.7055675247566885,0.7439233462015787,0.47632914290553247,0.22923838185115603,5494,42.11570050000046,f67125ae19d544366b276f35298ec5e6abe2ff6ed53b988dc489d8a1d64d478f

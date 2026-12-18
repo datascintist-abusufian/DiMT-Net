@@ -1,0 +1,27 @@
+Table1_Control_Sensitivity
+Platform activity coefficients across model specifications. Report the primary specification in the main text and retain the complete sensitivity results in the supplement.
+
+Table2_Joint_Models
+Each model includes platform activity and one disinformation measure. Attenuation is descriptive. The common estimation sample contains 3,955 country-years across 170 countries.
+
+Table3_Simultaneous
+Models include platform activity and all three disinformation measures simultaneously. Holm-adjusted probabilities follow the test families defined in the original estimation script.
+
+Table4_Dynamic_Panel
+Dynamic sensitivity models adjust for prior values of the dependent variable. These observational estimates cannot establish causal direction.
+
+Table5_Forecasting
+Evaluation period 2022–2024. There are 536 sequences and 1,608 target records. The evaluation period had previously been examined during the original analysis. Model rankings are therefore interpreted as retrospective comparisons.
+
+Table6_Bootstrap
+Paired country-clustered bootstrap with 5,000 replications. Positive gains favour the candidate. Report simultaneous intervals when making claims across multiple model comparisons.
+
+TableS1_Hidden_Size
+Original DiMT-Net architecture sensitivity. Standard deviations describe variation across random seeds. They do not estimate country-sampling uncertainty.
+
+TableS2_Rolling_Origin
+Four expanding-window validation periods covering 2010–2012, 2013–2015, 2016–2018 and 2019–2021. Preprocessing uses the respective training period.
+
+TableS3_Temporal
+Bidirectional lagged associations before adjustment for dependent-variable persistence. Full inference results are retained in the verified source CSV.
+

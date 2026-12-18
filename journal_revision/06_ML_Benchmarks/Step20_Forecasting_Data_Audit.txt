@@ -1,0 +1,345 @@
+================================================================================
+STEP 20: ORIGINAL FORECASTING DATA AUDIT
+================================================================================
+
+================================================================================
+FINAL_Test_predictions_long.csv
+================================================================================
+Location: E:\Haque-Dissertation\analysis_outputs\ai_models\tables\FINAL_Test_predictions_long.csv
+Dimensions: (9648, 9)
+Columns: ['Model', 'Target', 'country', 'iso3', 'target_year', 'Actual', 'Predicted', 'Error', 'Absolute_error']
+
+COLUMN AUDIT
+        Column    Type  Missing  Unique
+         Model  object        0       6
+        Target  object        0       3
+       country  object        0     179
+          iso3  object        0     179
+   target_year   int64        0       3
+        Actual float64        0     995
+     Predicted float64        0    9648
+         Error float64        0    9647
+Absolute_error float64        0    9645
+
+FIRST OBSERVATIONS
+Model          Target     country iso3  target_year  Actual  Predicted     Error  Absolute_error
+Ridge polar_political Afghanistan  AFG         2022   2.485   2.133739 -0.351261        0.351261
+Ridge polar_political Afghanistan  AFG         2023   2.485   1.705732 -0.779268        0.779268
+Ridge polar_political Afghanistan  AFG         2024   2.485   2.015315 -0.469685        0.469685
+Ridge polar_political      Angola  AGO         2022  -0.699   0.048163  0.747163        0.747163
+Ridge polar_political      Angola  AGO         2023  -0.644  -0.023272  0.620728        0.620728
+
+PREDICTION STRUCTURE
+
+Model:
+Model
+Ridge                   1608
+Random Forest           1608
+HistGradientBoosting    1608
+MLP                     1608
+GRU                     1608
+DiMT-Net                1608
+
+Target:
+Target
+polar_political      3216
+polar_society        3216
+party_hate_speech    3216
+
+target_year:
+target_year
+2022    3222
+2023    3222
+2024    3204
+
+NUMERICAL DISTRIBUTIONS
+                 count         mean       std          min          25%          50%          75%          max
+target_year     9648.0  2022.998134  0.816156  2022.000000  2022.000000  2023.000000  2024.000000  2024.000000
+Actual          9648.0     0.225113  1.365806    -4.251000    -0.787250     0.354000     1.223250     3.682000
+Predicted       9648.0     0.195878  1.163350    -4.474383    -0.631237     0.299057     1.057403     3.604990
+Error           9648.0    -0.029235  0.755938    -4.169414    -0.435410    -0.020104     0.400142     4.012733
+Absolute_error  9648.0     0.560417  0.508131     0.000047     0.188950     0.417476     0.770844     4.169414
+
+Exact duplicate rows: 0
+
+================================================================================
+FINAL_Test_metrics_by_model_and_target.csv
+================================================================================
+Location: E:\Haque-Dissertation\analysis_outputs\ai_models\tables\FINAL_Test_metrics_by_model_and_target.csv
+Dimensions: (18, 6)
+Columns: ['Model', 'Target', 'MAE', 'RMSE', 'R2', 'N']
+
+COLUMN AUDIT
+Column    Type  Missing  Unique
+ Model  object        0       6
+Target  object        0       3
+   MAE float64        0      18
+  RMSE float64        0      18
+    R2 float64        0      18
+     N   int64        0       1
+
+FIRST OBSERVATIONS
+               Model            Target      MAE     RMSE       R2   N
+               Ridge   polar_political 0.863429 1.108265 0.365199 536
+               Ridge     polar_society 0.885771 1.142074 0.283562 536
+               Ridge party_hate_speech 0.777562 0.956133 0.499835 536
+       Random Forest   polar_political 0.564252 0.751845 0.707849 536
+       Random Forest     polar_society 0.509427 0.670624 0.752971 536
+       Random Forest party_hate_speech 0.497712 0.636826 0.778120 536
+HistGradientBoosting   polar_political 0.583067 0.766728 0.696169 536
+HistGradientBoosting     polar_society 0.539190 0.714489 0.719598 536
+HistGradientBoosting party_hate_speech 0.489228 0.639515 0.776242 536
+                 MLP   polar_political 0.550105 0.736724 0.719482 536
+                 MLP     polar_society 0.531643 0.706953 0.725481 536
+                 MLP party_hate_speech 0.512541 0.667807 0.756006 536
+                 GRU   polar_political 0.516331 0.712589 0.737561 536
+                 GRU     polar_society 0.484736 0.656943 0.762947 536
+                 GRU party_hate_speech 0.447534 0.613079 0.794359 536
+            DiMT-Net   polar_political 0.473210 0.644401 0.785384 536
+            DiMT-Net     polar_society 0.436067 0.593414 0.806578 536
+            DiMT-Net party_hate_speech 0.425699 0.595375 0.806064 536
+
+================================================================================
+FINAL_Test_model_ranking.csv
+================================================================================
+Location: E:\Haque-Dissertation\analysis_outputs\ai_models\tables\FINAL_Test_model_ranking.csv
+Dimensions: (6, 5)
+Columns: ['Rank', 'Model', 'Mean_MAE', 'Mean_RMSE', 'Mean_R2']
+
+COLUMN AUDIT
+   Column    Type  Missing  Unique
+     Rank   int64        0       6
+    Model  object        0       6
+ Mean_MAE float64        0       6
+Mean_RMSE float64        0       6
+  Mean_R2 float64        0       6
+
+FIRST OBSERVATIONS
+ Rank                Model  Mean_MAE  Mean_RMSE  Mean_R2
+    1             DiMT-Net  0.444992   0.611063 0.799342
+    2                  GRU  0.482867   0.660870 0.764956
+    3        Random Forest  0.523797   0.686432 0.746313
+    4                  MLP  0.531430   0.703828 0.733657
+    5 HistGradientBoosting  0.537162   0.706911 0.730669
+    6                Ridge  0.842254   1.068824 0.382865
+
+================================================================================
+DiMTNet_temporal_split_metadata.csv
+================================================================================
+Location: E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_temporal_split_metadata.csv
+Dimensions: (3561, 7)
+Columns: ['sample_id', 'country', 'iso3', 'input_start_year', 'input_end_year', 'target_year', 'split']
+
+COLUMN AUDIT
+          Column   Type  Missing  Unique
+       sample_id  int64        0    3561
+         country object        0     179
+            iso3 object        0     179
+input_start_year  int64        0      20
+  input_end_year  int64        0      20
+     target_year  int64        0      20
+           split object        0       3
+
+FIRST OBSERVATIONS
+ sample_id     country iso3  input_start_year  input_end_year  target_year    split
+         0 Afghanistan  AFG              2000            2004         2005 Training
+         1 Afghanistan  AFG              2001            2005         2006 Training
+         2 Afghanistan  AFG              2002            2006         2007 Training
+         3 Afghanistan  AFG              2003            2007         2008 Training
+         4 Afghanistan  AFG              2004            2008         2009 Training
+
+TEMPORAL METADATA SUMMARY
+
+input_start_year:
+input_start_year
+2000    177
+2001    177
+2002    177
+2003    177
+2004    177
+2005    177
+2006    177
+2007    178
+2008    178
+2009    178
+2010    178
+2011    179
+2012    179
+2013    179
+2014    179
+2015    179
+2016    179
+2017    179
+2018    179
+2019    178
+
+input_end_year:
+input_end_year
+2004    177
+2005    177
+2006    177
+2007    177
+2008    177
+2009    177
+2010    177
+2011    178
+2012    178
+2013    178
+2014    178
+2015    179
+2016    179
+2017    179
+2018    179
+2019    179
+2020    179
+2021    179
+2022    179
+2023    178
+
+target_year:
+target_year
+2005    177
+2006    177
+2007    177
+2008    177
+2009    177
+2010    177
+2011    177
+2012    178
+2013    178
+2014    178
+2015    178
+2016    179
+2017    179
+2018    179
+2019    179
+2020    179
+2021    179
+2022    179
+2023    179
+2024    178
+
+split:
+split
+Test           536
+Training      2488
+Validation     537
+
+================================================================================
+DiMTNet_target_scaling_parameters.csv
+================================================================================
+Location: E:\Haque-Dissertation\analysis_outputs\ai_models\tables\DiMTNet_target_scaling_parameters.csv
+Dimensions: (6, 3)
+Columns: ['Target', 'Training_mean', 'Training_SD']
+
+COLUMN AUDIT
+       Column    Type  Missing  Unique
+       Target  object        0       6
+Training_mean float64        0       6
+  Training_SD float64        0       6
+
+FIRST OBSERVATIONS
+            Target  Training_mean  Training_SD
+   polar_political      -0.253601     1.332125
+     polar_society      -0.021866     1.343389
+ party_hate_speech      -0.240970     1.347513
+disinfo_government      -0.272289     1.348959
+   disinfo_parties      -0.388558     1.212879
+   disinfo_foreign      -0.427925     1.189366
+
+================================================================================
+DiMTNet_temporal_split_summary.csv
+================================================================================
+Location: E:\Haque-Dissertation\analysis_outputs\ai_models\tables\DiMTNet_temporal_split_summary.csv
+Dimensions: (3, 5)
+Columns: ['split', 'Samples', 'Countries', 'First_target_year', 'Last_target_year']
+
+COLUMN AUDIT
+           Column   Type  Missing  Unique
+            split object        0       3
+          Samples  int64        0       3
+        Countries  int64        0       1
+First_target_year  int64        0       3
+ Last_target_year  int64        0       3
+
+FIRST OBSERVATIONS
+     split  Samples  Countries  First_target_year  Last_target_year
+  Training     2488        179               2005              2018
+Validation      537        179               2019              2021
+      Test      536        179               2022              2024
+
+================================================================================
+Final_model_refit_manifest.csv
+================================================================================
+Location: E:\Haque-Dissertation\analysis_outputs\ai_models\tables\Final_model_refit_manifest.csv
+Dimensions: (6, 5)
+Columns: ['Model', 'Model_file', 'Final_training_N', 'Final_training_period', 'Test_used']
+
+COLUMN AUDIT
+               Column   Type  Missing  Unique
+                Model object        0       6
+           Model_file object        0       6
+     Final_training_N  int64        0       1
+Final_training_period object        0       1
+            Test_used   bool        0       1
+
+FIRST OBSERVATIONS
+               Model                                Model_file  Final_training_N Final_training_period  Test_used
+               Ridge                Final01_Ridge_refit.joblib              3025             2005-2021      False
+       Random Forest         Final02_RandomForest_refit.joblib              3025             2005-2021      False
+HistGradientBoosting Final03_HistGradientBoosting_refit.joblib              3025             2005-2021      False
+                 MLP                      Final04_MLP_refit.pt              3025             2005-2021      False
+                 GRU                      Final05_GRU_refit.pt              3025             2005-2021      False
+            DiMT-Net                  Final06_DiMTNet_refit.pt              3025             2005-2021      False
+
+================================================================================
+NUMPY ARRAY INVENTORY
+================================================================================
+
+File: E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_sequences_unscaled.npz
+Array keys: ['X_imputed', 'X_missing_mask', 'Y', 'target_year', 'train_mask', 'val_mask', 'test_mask', 'feature_names', 'target_names', 'iso3']
+X_imputed: shape=(3561, 5, 15), dtype=float32
+X_missing_mask: shape=(3561, 5, 15), dtype=float32
+Y: shape=(3561, 6), dtype=float32
+target_year: shape=(3561,), dtype=int16
+train_mask: shape=(3561,), dtype=bool
+val_mask: shape=(3561,), dtype=bool
+test_mask: shape=(3561,), dtype=bool
+feature_names: shape=(15,), dtype=<U22
+target_names: shape=(6,), dtype=<U18
+iso3: shape=(3561,), dtype=<U3
+
+File: E:\Haque-Dissertation\analysis_outputs\ai_models\splits\DiMTNet_model_ready_arrays.npz
+Array keys: ['X_neural_train', 'X_tabular_train', 'Y_all_scaled_train', 'Y_all_raw_train', 'Y_primary_scaled_train', 'Y_primary_raw_train', 'X_neural_val', 'X_tabular_val', 'Y_all_scaled_val', 'Y_all_raw_val', 'Y_primary_scaled_val', 'Y_primary_raw_val', 'X_neural_test', 'X_tabular_test', 'Y_all_scaled_test', 'Y_all_raw_test', 'Y_primary_scaled_test', 'Y_primary_raw_test', 'feature_mean', 'feature_std', 'target_mean', 'target_std', 'feature_names', 'neural_feature_names', 'tabular_feature_names', 'target_names', 'primary_target_indices', 'aux_target_indices']
+X_neural_train: shape=(2488, 5, 30), dtype=float32
+X_tabular_train: shape=(2488, 150), dtype=float32
+Y_all_scaled_train: shape=(2488, 6), dtype=float32
+Y_all_raw_train: shape=(2488, 6), dtype=float32
+Y_primary_scaled_train: shape=(2488, 3), dtype=float32
+Y_primary_raw_train: shape=(2488, 3), dtype=float32
+X_neural_val: shape=(537, 5, 30), dtype=float32
+X_tabular_val: shape=(537, 150), dtype=float32
+Y_all_scaled_val: shape=(537, 6), dtype=float32
+Y_all_raw_val: shape=(537, 6), dtype=float32
+Y_primary_scaled_val: shape=(537, 3), dtype=float32
+Y_primary_raw_val: shape=(537, 3), dtype=float32
+X_neural_test: shape=(536, 5, 30), dtype=float32
+X_tabular_test: shape=(536, 150), dtype=float32
+Y_all_scaled_test: shape=(536, 6), dtype=float32
+Y_all_raw_test: shape=(536, 6), dtype=float32
+Y_primary_scaled_test: shape=(536, 3), dtype=float32
+Y_primary_raw_test: shape=(536, 3), dtype=float32
+feature_mean: shape=(15,), dtype=float32
+feature_std: shape=(15,), dtype=float32
+target_mean: shape=(6,), dtype=float32
+target_std: shape=(6,), dtype=float32
+feature_names: shape=(15,), dtype=<U22
+neural_feature_names: shape=(30,), dtype=<U31
+tabular_feature_names: shape=(150,), dtype=<U35
+target_names: shape=(6,), dtype=<U18
+primary_target_indices: shape=(3,), dtype=int64
+aux_target_indices: shape=(3,), dtype=int64
+
+================================================================================
+STEP 20 COMPLETED
+================================================================================

@@ -1,0 +1,11 @@
+﻿Reviewer_concern,Evidence,Manuscript_action,Status
+Theoretical foundation,Steps 17–19 and 32–34,"Develop a theoretical account of political communication, disinformation and outcome persistence.",Manuscript revision required
+Platform index direction,Steps 12–16,"Explain harmonisation, 2000–2024 standardisation, PCA and component exclusion analyses. Verify original item semantics against the relevant V-Dem codebook.",Measurement documentation required
+Distinct platform components,Step 15,Report simultaneous coefficients and formal contrasts. Avoid claiming statistically established component dominance.,Analysis available
+Joint regression results,Step 17; Tables 2 and 3,Report nine joint specifications and three simultaneous models. Interpret attenuation descriptively.,Analysis available
+Reverse causality and persistence,Steps 18–19; Table 4,Report forward and reverse estimates before and after persistence adjustment. Acknowledge remaining endogeneity.,Sensitivity analysis available
+Economic and demographic controls,Step 31; Table 1,"Explain control selection, collinearity diagnostics and alternative specifications.",Analysis available
+Hidden dimension and overfitting,Step 30G; Table S1; Figure S1,"Report all hidden sizes, parameter counts, training gaps and the accuracy-complexity trade-off.",Analysis available
+Temporal generalisation,"Steps 32–34; Tables 5, 6 and S2","Compare persistence, autoregressive methods and matched feature sets. Disclose previous evaluation-period use.",Analysis available
+Incremental value of multi-task learning,Steps 26–30 and 32–34,Report both beneficial and adverse auxiliary-task results. Avoid unsupported claims of general superiority.,Analysis available
+Sample periods and region exclusions,Dataset audits and regional robustness outputs,"Distinguish the analytical panel, regression sample, forecasting windows and regional sensitivity analyses.",Manuscript revision required

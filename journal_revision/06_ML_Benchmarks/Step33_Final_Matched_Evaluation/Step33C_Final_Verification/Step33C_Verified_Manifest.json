@@ -1,0 +1,15 @@
+{
+  "Verified": true,
+  "Models": 21,
+  "Individual_evaluations": 31,
+  "Predictions": 49848,
+  "Target_metrics": 93,
+  "Prediction_SHA256": "ded3b1bc6d895a3737c4a0936dadf02716ead9b393f849ab7e5a412ca0fc6c1b",
+  "Data_SHA256": "0db41005a38ab232d6dca38eb9471b462949694e1c93bce22e8dfb04995cbe6b",
+  "Evaluation_years": [
+    2022,
+    2023,
+    2024
+  ],
+  "Retraining": false
+}

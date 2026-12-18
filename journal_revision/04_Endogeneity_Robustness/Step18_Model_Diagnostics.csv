@@ -1,0 +1,13 @@
+Direction,Outcome,Lag,N,Matrix_columns,Matrix_rank,Rank_deficiency,Inference_df
+Forward,polar_political,1,3801,371,371,0,23
+Reverse,polar_political,1,3801,371,371,0,23
+Forward,polar_society,1,3801,371,371,0,23
+Reverse,polar_society,1,3801,371,371,0,23
+Forward,party_hate_speech,1,3801,371,371,0,23
+Reverse,party_hate_speech,1,3801,371,371,0,23
+Forward,polar_political,2,3647,370,370,0,22
+Reverse,polar_political,2,3647,370,370,0,22
+Forward,polar_society,2,3647,370,370,0,22
+Reverse,polar_society,2,3647,370,370,0,22
+Forward,party_hate_speech,2,3647,370,370,0,22
+Reverse,party_hate_speech,2,3647,370,370,0,22

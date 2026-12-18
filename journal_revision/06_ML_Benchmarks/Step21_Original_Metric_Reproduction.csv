@@ -1,0 +1,19 @@
+Model,Target,Reproduced
+DiMT-Net,party_hate_speech,True
+DiMT-Net,polar_political,True
+DiMT-Net,polar_society,True
+GRU,party_hate_speech,True
+GRU,polar_political,True
+GRU,polar_society,True
+HistGradientBoosting,party_hate_speech,True
+HistGradientBoosting,polar_political,True
+HistGradientBoosting,polar_society,True
+MLP,party_hate_speech,True
+MLP,polar_political,True
+MLP,polar_society,True
+Random Forest,party_hate_speech,True
+Random Forest,polar_political,True
+Random Forest,polar_society,True
+Ridge,party_hate_speech,True
+Ridge,polar_political,True
+Ridge,polar_society,True

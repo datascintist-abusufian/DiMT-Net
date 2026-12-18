@@ -1,0 +1,14 @@
+{
+  "Audit_UTC": "2026-12-18T00:29:08.706553+00:00",
+  "CSV_files_read": 711,
+  "Priority_results": 206,
+  "Unreadable_CSV_files": 0,
+  "Source_scripts": 59,
+  "Critical_files": 23,
+  "Critical_files_verified": 23,
+  "Prediction_hash_verified": true,
+  "Point_estimates_verified": 63,
+  "Final_models_verified": true,
+  "Training_performed": false,
+  "Regression_estimation_performed": false
+}

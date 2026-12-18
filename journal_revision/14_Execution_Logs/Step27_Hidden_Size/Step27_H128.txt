@@ -1,0 +1,176 @@
+=====================================================================================
+STEP 27 HIDDEN 128: MATCHED RESIDUAL GRU AND MULTI-TASK LEARNING
+=====================================================================================
+PyTorch: 2.11.0+cu128
+Device: cuda
+GPU: NVIDIA GeForce RTX 5060 Ti
+Seeds: [42, 123, 2024]
+Hidden units: 128
+Test evaluation: DISABLED
+Training: (2488, 5, 36)
+Validation: (537, 5, 36)
+
+===========================================================================
+MODEL: M1_History
+Input channels: 6
+Auxiliary supervision: False
+
+Run 1/15 | Seed 42
+Epoch 001 | Train RMSE 0.221816 | Val RMSE 0.367939 | Best 0.367939
+Epoch 010 | Train RMSE 0.220949 | Val RMSE 0.367142 | Best 0.366352
+Epoch 020 | Train RMSE 0.220771 | Val RMSE 0.367375 | Best 0.366161
+Epoch 030 | Train RMSE 0.219712 | Val RMSE 0.365967 | Best 0.365156
+Epoch 040 | Train RMSE 0.217478 | Val RMSE 0.365694 | Best 0.365156
+COMPLETED | Best epoch 25 | MAE 0.218274 | RMSE 0.365156 | R2 0.931323
+
+Run 2/15 | Seed 123
+Epoch 001 | Train RMSE 0.221835 | Val RMSE 0.367571 | Best 0.367571
+Epoch 010 | Train RMSE 0.221164 | Val RMSE 0.367252 | Best 0.366314
+Epoch 020 | Train RMSE 0.220452 | Val RMSE 0.365183 | Best 0.365183
+Epoch 030 | Train RMSE 0.219451 | Val RMSE 0.366766 | Best 0.364594
+Epoch 040 | Train RMSE 0.217499 | Val RMSE 0.365859 | Best 0.364594
+COMPLETED | Best epoch 29 | MAE 0.219832 | RMSE 0.364594 | R2 0.931547
+
+Run 3/15 | Seed 2024
+Epoch 001 | Train RMSE 0.222390 | Val RMSE 0.366718 | Best 0.366718
+Epoch 010 | Train RMSE 0.221059 | Val RMSE 0.367519 | Best 0.366718
+Epoch 020 | Train RMSE 0.220147 | Val RMSE 0.366058 | Best 0.365311
+Epoch 030 | Train RMSE 0.218667 | Val RMSE 0.364582 | Best 0.364582
+Epoch 040 | Train RMSE 0.215779 | Val RMSE 0.367164 | Best 0.364582
+COMPLETED | Best epoch 30 | MAE 0.221462 | RMSE 0.364582 | R2 0.931550
+
+===========================================================================
+MODEL: M2_History_Controls
+Input channels: 24
+Auxiliary supervision: False
+
+Run 4/15 | Seed 42
+Epoch 001 | Train RMSE 0.219921 | Val RMSE 0.367128 | Best 0.367128
+Epoch 010 | Train RMSE 0.216029 | Val RMSE 0.368341 | Best 0.366630
+Epoch 020 | Train RMSE 0.208151 | Val RMSE 0.371027 | Best 0.366630
+COMPLETED | Best epoch 7 | MAE 0.221303 | RMSE 0.366630 | R2 0.930759
+
+Run 5/15 | Seed 123
+Epoch 001 | Train RMSE 0.220562 | Val RMSE 0.366817 | Best 0.366817
+Epoch 010 | Train RMSE 0.216408 | Val RMSE 0.367356 | Best 0.366817
+COMPLETED | Best epoch 1 | MAE 0.219195 | RMSE 0.366817 | R2 0.930682
+
+Run 6/15 | Seed 2024
+Epoch 001 | Train RMSE 0.220227 | Val RMSE 0.367608 | Best 0.367608
+Epoch 010 | Train RMSE 0.216498 | Val RMSE 0.369551 | Best 0.366397
+Epoch 020 | Train RMSE 0.209583 | Val RMSE 0.369524 | Best 0.366397
+COMPLETED | Best epoch 5 | MAE 0.224031 | RMSE 0.366397 | R2 0.930845
+
+===========================================================================
+MODEL: M3_All_NoAux
+Input channels: 36
+Auxiliary supervision: False
+
+Run 7/15 | Seed 42
+Epoch 001 | Train RMSE 0.220130 | Val RMSE 0.367569 | Best 0.367569
+Epoch 010 | Train RMSE 0.214480 | Val RMSE 0.368234 | Best 0.366775
+COMPLETED | Best epoch 4 | MAE 0.224526 | RMSE 0.366775 | R2 0.930708
+
+Run 8/15 | Seed 123
+Epoch 001 | Train RMSE 0.220293 | Val RMSE 0.367998 | Best 0.367998
+Epoch 010 | Train RMSE 0.212608 | Val RMSE 0.367904 | Best 0.366835
+COMPLETED | Best epoch 3 | MAE 0.223099 | RMSE 0.366835 | R2 0.930674
+
+Run 9/15 | Seed 2024
+Epoch 001 | Train RMSE 0.220253 | Val RMSE 0.369211 | Best 0.369211
+Epoch 010 | Train RMSE 0.212903 | Val RMSE 0.369183 | Best 0.366884
+Epoch 020 | Train RMSE 0.201118 | Val RMSE 0.370063 | Best 0.366884
+COMPLETED | Best epoch 5 | MAE 0.218615 | RMSE 0.366884 | R2 0.930678
+
+===========================================================================
+MODEL: M4_All_Aux
+Input channels: 36
+Auxiliary supervision: True
+
+Run 10/15 | Seed 42
+Epoch 001 | Train RMSE 0.220055 | Val RMSE 0.367791 | Best 0.367791
+Epoch 010 | Train RMSE 0.213824 | Val RMSE 0.367986 | Best 0.367043
+Epoch 020 | Train RMSE 0.204276 | Val RMSE 0.369983 | Best 0.367043
+COMPLETED | Best epoch 7 | MAE 0.220689 | RMSE 0.367043 | R2 0.930594
+
+Run 11/15 | Seed 123
+Epoch 001 | Train RMSE 0.220510 | Val RMSE 0.366852 | Best 0.366852
+Epoch 010 | Train RMSE 0.213664 | Val RMSE 0.367782 | Best 0.366852
+COMPLETED | Best epoch 1 | MAE 0.219340 | RMSE 0.366852 | R2 0.930677
+
+Run 12/15 | Seed 2024
+Epoch 001 | Train RMSE 0.220136 | Val RMSE 0.370065 | Best 0.370065
+Epoch 010 | Train RMSE 0.212879 | Val RMSE 0.369744 | Best 0.366984
+Epoch 020 | Train RMSE 0.203056 | Val RMSE 0.370054 | Best 0.366984
+COMPLETED | Best epoch 5 | MAE 0.220814 | RMSE 0.366984 | R2 0.930634
+
+===========================================================================
+MODEL: M5_History_Controls_Aux
+Input channels: 24
+Auxiliary supervision: True
+
+Run 13/15 | Seed 42
+Epoch 001 | Train RMSE 0.219963 | Val RMSE 0.367177 | Best 0.367177
+Epoch 010 | Train RMSE 0.215820 | Val RMSE 0.367352 | Best 0.366795
+COMPLETED | Best epoch 3 | MAE 0.218166 | RMSE 0.366795 | R2 0.930701
+
+Run 14/15 | Seed 123
+Epoch 001 | Train RMSE 0.220726 | Val RMSE 0.367370 | Best 0.367370
+Epoch 010 | Train RMSE 0.215874 | Val RMSE 0.367121 | Best 0.366297
+Epoch 020 | Train RMSE 0.207112 | Val RMSE 0.367537 | Best 0.366297
+COMPLETED | Best epoch 8 | MAE 0.221908 | RMSE 0.366297 | R2 0.930884
+
+Run 15/15 | Seed 2024
+Epoch 001 | Train RMSE 0.220490 | Val RMSE 0.366605 | Best 0.366605
+Epoch 010 | Train RMSE 0.215387 | Val RMSE 0.368512 | Best 0.366057
+Epoch 020 | Train RMSE 0.207695 | Val RMSE 0.368887 | Best 0.366057
+COMPLETED | Best epoch 5 | MAE 0.224170 | RMSE 0.366057 | R2 0.930976
+
+==========================================================================================
+FINAL VALIDATION RESULTS: THREE RANDOM SEEDS
+==========================================================================================
+                  Model  Mean_MAE  Mean_RMSE  SD_RMSE  Mean_R2  Mean_best_epoch
+             M1_History  0.219856   0.364777 0.000328 0.931473        28.000000
+M5_History_Controls_Aux  0.221415   0.366383 0.000377 0.930854         5.333333
+    M2_History_Controls  0.221509   0.366615 0.000210 0.930762         4.333333
+           M3_All_NoAux  0.222080   0.366831 0.000054 0.930687         4.000000
+             M4_All_Aux  0.220281   0.366960 0.000098 0.930635         4.333333
+
+REFERENCE MODEL COMPARISON
+                  Model  Gain_vs_Persistence_pct  Gain_vs_Ridge_pct  Gain_vs_AR3_pct
+             M1_History                 1.683248           0.473912         0.806526
+M5_History_Controls_Aux                 1.250379           0.035720         0.369798
+    M2_History_Controls                 1.187898          -0.027530         0.306759
+           M3_All_NoAux                 1.129490          -0.086657         0.247830
+             M4_All_Aux                 1.094934          -0.121638         0.212966
+
+TRAINING AND VALIDATION GAP
+                  Model  Parameters  Mean_training_RMSE  Mean_RMSE  Mean_gap
+             M1_History      168838            0.219586   0.364777  0.145191
+M5_History_Controls_Aux      175750            0.218281   0.366383  0.148102
+    M2_History_Controls      175750            0.218979   0.366615  0.147636
+           M3_All_NoAux      180358            0.217810   0.366832  0.149022
+             M4_All_Aux      180358            0.217873   0.366960  0.149087
+
+MATCHED ARCHITECTURE COMPARISONS
+           Baseline                Extended  Mean_RMSE_difference  SD_difference  Mean_gain_pct  Seeds_improved
+       M3_All_NoAux              M4_All_Aux             -0.000128       0.000128      -0.034951               0
+M2_History_Controls M5_History_Controls_Aux              0.000232       0.000355       0.063233               2
+M2_History_Controls            M3_All_NoAux             -0.000217       0.000242      -0.059111               0
+         M1_History     M2_History_Controls             -0.001838       0.000375      -0.503830               0
+
+SUMMARY
+Training runs completed: 15
+Architectures evaluated: 5
+Best neural configuration: M1_History
+Best neural RMSE: 0.3647769558139517
+Persistence RMSE: 0.3710221784815088
+Best Ridge RMSE: 0.3665139106442791
+AR(3) RMSE: 0.3677428994966469
+Test observations evaluated: 0
+
+Results saved: E:\Haque-Dissertation\DiMT-Net_Journal_Revision\07_Hyperparameter_Sensitivity\Step27_Hidden_Size\H128
+Checkpoints saved: E:\Haque-Dissertation\DiMT-Net_Journal_Revision\12_Trained_Models\Step27_Hidden_Size\H128
+==========================================================================================
+STEP 27 HIDDEN 128 COMPLETED
+==========================================================================================

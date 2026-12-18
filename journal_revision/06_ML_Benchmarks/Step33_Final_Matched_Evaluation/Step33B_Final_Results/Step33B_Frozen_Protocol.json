@@ -1,0 +1,40 @@
+{
+  "development_years": [
+    2005,
+    2021
+  ],
+  "evaluation_years": [
+    2022,
+    2024
+  ],
+  "training_sequences": 3025,
+  "evaluation_sequences": 536,
+  "seeds": [
+    42,
+    123,
+    2024
+  ],
+  "epoch_rule": "Median development selected epoch, rounded half up",
+  "epochs": {
+    "M1_History": 20,
+    "M2_History_Controls": 4,
+    "M3_All_NoAux": 4,
+    "M4_All_Aux": 4,
+    "M5_History_Controls_Aux": 5
+  },
+  "ridge_parameters": {
+    "alpha": 10.0,
+    "solver": "svd"
+  },
+  "forest_parameters": {
+    "n_estimators": 300,
+    "max_depth": 10,
+    "min_samples_leaf": 5,
+    "max_features": 1.0,
+    "random_state": 42,
+    "n_jobs": -1
+  },
+  "evaluation_tuning": false,
+  "data_sha256": "0db41005a38ab232d6dca38eb9471b462949694e1c93bce22e8dfb04995cbe6b",
+  "neural_source_sha256": "5b026c504368857805b371b8813f5acdf42aa29ad8dd85b4c5b6bf82ada658c2"
+}

@@ -1,0 +1,929 @@
+===============================================================================================
+STEP 35A: FINAL PUBLICATION RESULTS INVENTORY
+===============================================================================================
+Model training: DISABLED
+Regression estimation: DISABLED
+Existing results modification: DISABLED
+
+DIRECTORY INVENTORY
+                    Directory  Files  CSV  Excel  Python  Checkpoints  Joblib  Arrays  Size_MB
+             00_Project_Audit     12    2      0       0            0       0       0    0.709
+          02_Index_Validation     18   18      0       0            0       0       0    1.562
+      03_Econometric_Analysis     49   49      0       0            0       0       0    2.584
+    04_Endogeneity_Robustness      6    6      0       0            0       0       0    0.150
+   05_Joint_Regression_Models      9    9      0       0            0       0       0    0.068
+             06_ML_Benchmarks    420  397      0       0            0       0      14   70.435
+07_Hyperparameter_Sensitivity    208  206      0       0            0       0       0   32.825
+         08_Ablation_Analysis     12   12      0       0            0       0       0    3.347
+    09_Statistical_Validation     15   12      0       0            0       0       2   11.762
+            12_Trained_Models    204    0      0       0          190      14       0  143.224
+               13_Source_Code     59    0      0      59            0       0       0    0.695
+            14_Execution_Logs     54    0      0       0            0       0       0    0.993
+
+===============================================================================================
+PRIORITY RESULT FILES AND COLUMN STRUCTURES
+===============================================================================================
+
+02_Index_Validation\Step14_Index_Correlation_Matrix.csv
+Rows: 4 | Columns: 5
+Variables: Unnamed: 0 | A1_Original | A2_Corrected | A3_Strict | A4_Political
+
+02_Index_Validation\Step14_Index_Descriptive_Statistics.csv
+Rows: 4 | Columns: 9
+Variables: Unnamed: 0 | count | mean | std | min | 25% | 50% | 75% | max
+
+02_Index_Validation\Step14_Index_Sensitivity_Regression.csv
+Rows: 12 | Columns: 20
+Variables: Index | Outcome | N | Countries | Years | Coefficient | TwoWay_SE | CI95_lower | CI95_upper | p_value | Exposure_SD | Effect_per_SD | Standardised_beta | R_squared | Adjusted_R_squared | Rank_deficiency | Original_beta | Original_standardised_beta | Beta_change_pct | Standardised_beta_change_pct
+
+02_Index_Validation\Step14_Reconstructed_Platform_Indices.csv
+Rows: 4457 | Columns: 9
+Variables: iso3 | year | online_media_use | sm_campaign_use | sm_mobilisation_public | A1_Original | A2_Corrected | A3_Strict | A4_Political
+
+02_Index_Validation\Step15_Component_Coefficient_Contrasts.csv
+Rows: 9 | Columns: 11
+Variables: Outcome | Comparison | Beta_difference | TwoWay_SE | CI95_lower | CI95_upper | t_statistic | p_value | Holm_p | BH_FDR_p | Bonferroni_p
+
+02_Index_Validation\Step15_Internet_Penetration_Results.csv
+Rows: 3 | Columns: 17
+Variables: Outcome | Variable | N | Countries | Years | Coefficient | TwoWay_SE | CI95_lower | CI95_upper | t_statistic | p_value | R_squared | Adjusted_R_squared | Rank_deficiency | Holm_p | BH_FDR_p | Bonferroni_p
+
+02_Index_Validation\Step15_Simultaneous_Component_Regression.csv
+Rows: 9 | Columns: 17
+Variables: Outcome | Variable | N | Countries | Years | Coefficient | TwoWay_SE | CI95_lower | CI95_upper | t_statistic | p_value | R_squared | Adjusted_R_squared | Rank_deficiency | Holm_p | BH_FDR_p | Bonferroni_p
+
+02_Index_Validation\Step16_Alternative_Index_Correlations.csv
+Rows: 5 | Columns: 6
+Variables: Unnamed: 0 | A2_Corrected | A4_No_Online | A5_No_Campaign | A6_No_Mobilisation | A7_PCA
+
+02_Index_Validation\Step16_Alternative_Indices.csv
+Rows: 4457 | Columns: 7
+Variables: iso3 | year | A2_Corrected | A4_No_Online | A5_No_Campaign | A6_No_Mobilisation | A7_PCA
+
+02_Index_Validation\Step16_PCA_Component_Loadings.csv
+Rows: 3 | Columns: 5
+Variables: Variable | PC1_weight | PC1_loading | PC2_loading | PC3_loading
+
+02_Index_Validation\Step16_PCA_Explained_Variance.csv
+Rows: 3 | Columns: 4
+Variables: Component | Eigenvalue | Explained_variance_pct | Cumulative_variance_pct
+
+02_Index_Validation\Step16_PCA_LOCO_Regression_Results.csv
+Rows: 15 | Columns: 19
+Variables: Index | Outcome | N | Countries | Years | Coefficient | TwoWay_SE | CI95_lower | CI95_upper | p_value | Standardised_beta | Std_CI95_lower | Std_CI95_upper | R_squared | Adjusted_R_squared | Rank_deficiency | Holm_p_15 | BH_FDR_p_15 | Bonferroni_p_15
+
+02_Index_Validation\Step16_Standardised_Effect_Comparison.csv
+Rows: 5 | Columns: 4
+Variables: Index | party_hate_speech | polar_political | polar_society
+
+03_Econometric_Analysis\Step09_All_Primary_Coefficients.csv
+Rows: 27 | Columns: 15
+Variables: Outcome | Variable | N | Countries | Years | Coefficient | TwoWay_SE | t_statistic | df | CI95_lower | CI95_upper | p_value | R_squared | Adjusted_R_squared | Rank_deficiency
+
+03_Econometric_Analysis\Step09_Primary_Estimation_Sample.csv
+Rows: 3955 | Columns: 2
+Variables: iso3 | year
+
+03_Econometric_Analysis\Step09_Primary_Reproduction_Check.csv
+Rows: 3 | Columns: 20
+Variables: Outcome | Variable | N | Countries | Years | Coefficient | TwoWay_SE | t_statistic | df | CI95_lower | CI95_upper | p_value | R_squared | Adjusted_R_squared | Rank_deficiency | Original_beta | Original_SE | Beta_difference | SE_difference | Reproduced
+
+03_Econometric_Analysis\Step31B_Multicollinearity\Step31B_All_Correlation_Pairs.csv
+Rows: 772 | Columns: 6
+Variables: Model | Adjustment | Variable_1 | Variable_2 | Correlation | Absolute_correlation
+
+03_Econometric_Analysis\Step31B_Multicollinearity\Step31B_All_VIF_Results.csv
+Rows: 140 | Columns: 10
+Variables: Model | Adjustment | Variable | VIF | Tolerance | Auxiliary_R_squared | VIF_direct | Verification_difference | VIF_above_5 | VIF_above_10
+
+03_Econometric_Analysis\Step31B_Multicollinearity\Step31B_Condition_Indices.csv
+Rows: 140 | Columns: 5
+Variables: Model | Adjustment | Dimension | Eigenvalue | Condition_index
+
+03_Econometric_Analysis\Step31B_Multicollinearity\Step31B_Correlation_M1_Primary_Country_FE.csv
+Rows: 9 | Columns: 10
+Variables: Unnamed: 0 | A2_Corrected | internet_users_pct | ln_gdp_pc | gdp_growth | ln_population | urban_pct | asinh_inflation | v2x_polyarchy | v2x_corr
+
+03_Econometric_Analysis\Step31B_Multicollinearity\Step31B_Correlation_M1_Primary_Pooled.csv
+Rows: 9 | Columns: 10
+Variables: Unnamed: 0 | A2_Corrected | internet_users_pct | ln_gdp_pc | gdp_growth | ln_population | urban_pct | asinh_inflation | v2x_polyarchy | v2x_corr
+
+03_Econometric_Analysis\Step31B_Multicollinearity\Step31B_Correlation_M1_Primary_Two_Way_FE.csv
+Rows: 9 | Columns: 10
+Variables: Unnamed: 0 | A2_Corrected | internet_users_pct | ln_gdp_pc | gdp_growth | ln_population | urban_pct | asinh_inflation | v2x_polyarchy | v2x_corr
+
+03_Econometric_Analysis\Step31B_Multicollinearity\Step31B_Correlation_M1_Primary_Two_Way_FE_Trends.csv
+Rows: 9 | Columns: 10
+Variables: Unnamed: 0 | A2_Corrected | internet_users_pct | ln_gdp_pc | gdp_growth | ln_population | urban_pct | asinh_inflation | v2x_polyarchy | v2x_corr
+
+03_Econometric_Analysis\Step31B_Multicollinearity\Step31B_Correlation_M2_All_Disinformation_Country_FE.csv
+Rows: 12 | Columns: 13
+Variables: Unnamed: 0 | A2_Corrected | internet_users_pct | ln_gdp_pc | gdp_growth | ln_population | urban_pct | asinh_inflation | v2x_polyarchy | v2x_corr | disinfo_government | disinfo_parties | disinfo_foreign
+
+03_Econometric_Analysis\Step31B_Multicollinearity\Step31B_Correlation_M2_All_Disinformation_Pooled.csv
+Rows: 12 | Columns: 13
+Variables: Unnamed: 0 | A2_Corrected | internet_users_pct | ln_gdp_pc | gdp_growth | ln_population | urban_pct | asinh_inflation | v2x_polyarchy | v2x_corr | disinfo_government | disinfo_parties | disinfo_foreign
+
+03_Econometric_Analysis\Step31B_Multicollinearity\Step31B_Correlation_M2_All_Disinformation_Two_Way_FE.csv
+Rows: 12 | Columns: 13
+Variables: Unnamed: 0 | A2_Corrected | internet_users_pct | ln_gdp_pc | gdp_growth | ln_population | urban_pct | asinh_inflation | v2x_polyarchy | v2x_corr | disinfo_government | disinfo_parties | disinfo_foreign
+
+03_Econometric_Analysis\Step31B_Multicollinearity\Step31B_Correlation_M2_All_Disinformation_Two_Way_FE_Trends.csv
+Rows: 12 | Columns: 13
+Variables: Unnamed: 0 | A2_Corrected | internet_users_pct | ln_gdp_pc | gdp_growth | ln_population | urban_pct | asinh_inflation | v2x_polyarchy | v2x_corr | disinfo_government | disinfo_parties | disinfo_foreign
+
+03_Econometric_Analysis\Step31B_Multicollinearity\Step31B_Correlation_M3_Individual_Components_Country_FE.csv
+Rows: 14 | Columns: 15
+Variables: Unnamed: 0 | online_media_use | sm_campaign_use | sm_mobilisation_public | internet_users_pct | ln_gdp_pc | gdp_growth | ln_population | urban_pct | asinh_inflation | v2x_polyarchy | v2x_corr | disinfo_government | disinfo_parties | disinfo_foreign
+
+03_Econometric_Analysis\Step31B_Multicollinearity\Step31B_Correlation_M3_Individual_Components_Pooled.csv
+Rows: 14 | Columns: 15
+Variables: Unnamed: 0 | online_media_use | sm_campaign_use | sm_mobilisation_public | internet_users_pct | ln_gdp_pc | gdp_growth | ln_population | urban_pct | asinh_inflation | v2x_polyarchy | v2x_corr | disinfo_government | disinfo_parties | disinfo_foreign
+
+03_Econometric_Analysis\Step31B_Multicollinearity\Step31B_Correlation_M3_Individual_Components_Two_Way_FE.csv
+Rows: 14 | Columns: 15
+Variables: Unnamed: 0 | online_media_use | sm_campaign_use | sm_mobilisation_public | internet_users_pct | ln_gdp_pc | gdp_growth | ln_population | urban_pct | asinh_inflation | v2x_polyarchy | v2x_corr | disinfo_government | disinfo_parties | disinfo_foreign
+
+03_Econometric_Analysis\Step31B_Multicollinearity\Step31B_Correlation_M3_Individual_Components_Two_Way_FE_Trends.csv
+Rows: 14 | Columns: 15
+Variables: Unnamed: 0 | online_media_use | sm_campaign_use | sm_mobilisation_public | internet_users_pct | ln_gdp_pc | gdp_growth | ln_population | urban_pct | asinh_inflation | v2x_polyarchy | v2x_corr | disinfo_government | disinfo_parties | disinfo_foreign
+
+03_Econometric_Analysis\Step31B_Multicollinearity\Step31B_Diagnostic_Summary.csv
+Rows: 12 | Columns: 14
+Variables: Model | Adjustment | N | Predictors | Rank | Maximum_VIF | Mean_VIF | Median_VIF | Minimum_tolerance | VIF_above_5 | VIF_above_10 | Maximum_condition_index | Maximum_abs_correlation | Strongest_pair
+
+03_Econometric_Analysis\Step31B_Multicollinearity\Step31B_Primary_VIF_Comparison.csv
+Rows: 9 | Columns: 5
+Variables: Variable | Pooled | Country_FE | Two_Way_FE | Two_Way_FE_Trends
+
+03_Econometric_Analysis\Step31B_Multicollinearity\Step31B_Remaining_Variation.csv
+Rows: 60 | Columns: 7
+Variables: Adjustment | Variable | Original_SD | Residual_SD | Remaining_variance_pct | Remaining_SD_pct | Projection_error
+
+03_Econometric_Analysis\Step31B_Multicollinearity\Step31B_Reviewer_Economic_Correlations.csv
+Rows: 7 | Columns: 6
+Variables: Variable_1 | Variable_2 | Pooled | Country_FE | Two_Way_FE | Two_Way_FE_Trends
+
+03_Econometric_Analysis\Step31B_Multicollinearity\Step31B_Strict_Model_VIF.csv
+Rows: 35 | Columns: 10
+Variables: Model | Adjustment | Variable | VIF | Tolerance | Auxiliary_R_squared | VIF_direct | Verification_difference | VIF_above_5 | VIF_above_10
+
+03_Econometric_Analysis\Step31B_Multicollinearity\Step31B_Strict_Remaining_Variation.csv
+Rows: 15 | Columns: 7
+Variables: Adjustment | Variable | Original_SD | Residual_SD | Remaining_variance_pct | Remaining_SD_pct | Projection_error
+
+03_Econometric_Analysis\Step31C_Control_Sensitivity\Step31C_All_Control_Coefficients.csv
+Rows: 435 | Columns: 10
+Variables: Model | Specification | Outcome | Variable | Coefficient | TwoWay_SE | CI95_lower | CI95_upper | p_value | Valid_cluster_variance
+
+03_Econometric_Analysis\Step31C_Control_Sensitivity\Step31C_All_Model_Results.csv
+Rows: 63 | Columns: 30
+Variables: Model | Specification | Adjustment | Outcome | N | Countries | Years | Controls_N | Coefficient | TwoWay_SE | Statistic | Inference_df | CI95_lower | CI95_upper | p_value | R_squared | Adjusted_R_squared | Residual_RMSE | Design_columns | Matrix_rank | Rank_deficiency | Unique_specification | Primary_beta | Beta_difference | Beta_change_pct | Absolute_beta_change_pct | Positive | Nominal_significant | Strict_Holm_p | Strict_BH_p
+
+03_Econometric_Analysis\Step31C_Control_Sensitivity\Step31C_Control_Block_Sensitivity.csv
+Rows: 21 | Columns: 30
+Variables: Model | Specification | Adjustment | Outcome | N | Countries | Years | Controls_N | Coefficient | TwoWay_SE | Statistic | Inference_df | CI95_lower | CI95_upper | p_value | R_squared | Adjusted_R_squared | Residual_RMSE | Design_columns | Matrix_rank | Rank_deficiency | Unique_specification | Primary_beta | Beta_difference | Beta_change_pct | Absolute_beta_change_pct | Positive | Nominal_significant | Strict_Holm_p | Strict_BH_p
+
+03_Econometric_Analysis\Step31C_Control_Sensitivity\Step31C_Control_Sensitivity_Summary.csv
+Rows: 3 | Columns: 11
+Variables: Outcome | Specifications | Primary_beta | Minimum_beta | Maximum_beta | Mean_beta | Maximum_change_pct | Positive | Nominal_significant | Holm_significant | BH_significant
+
+03_Econometric_Analysis\Step31C_Control_Sensitivity\Step31C_Leave_One_Control_Out.csv
+Rows: 24 | Columns: 30
+Variables: Model | Specification | Adjustment | Outcome | N | Countries | Years | Controls_N | Coefficient | TwoWay_SE | Statistic | Inference_df | CI95_lower | CI95_upper | p_value | R_squared | Adjusted_R_squared | Residual_RMSE | Design_columns | Matrix_rank | Rank_deficiency | Unique_specification | Primary_beta | Beta_difference | Beta_change_pct | Absolute_beta_change_pct | Positive | Nominal_significant | Strict_Holm_p | Strict_BH_p
+
+03_Econometric_Analysis\Step31C_Control_Sensitivity\Step31C_Specification_Manifest.csv
+Rows: 21 | Columns: 8
+Variables: Model | Specification | Adjustment | Controls_N | Included_controls | Excluded_controls | Duplicate_of | Unique_specification
+
+03_Econometric_Analysis\Step31C_Control_Sensitivity\Step31C_Unique_Strict_Models.csv
+Rows: 45 | Columns: 32
+Variables: Model | Specification | Adjustment | Outcome | N | Countries | Years | Controls_N | Coefficient | TwoWay_SE | Statistic | Inference_df | CI95_lower | CI95_upper | p_value | R_squared | Adjusted_R_squared | Residual_RMSE | Design_columns | Matrix_rank | Rank_deficiency | Unique_specification | Primary_beta | Beta_difference | Beta_change_pct | Absolute_beta_change_pct | Positive | Nominal_significant | Strict_Holm_p | Strict_BH_p | Holm_significant | BH_significant
+
+03_Econometric_Analysis\Step31D_Residual_Diagnostics\Step31D_All_Residuals.csv
+Rows: 11865 | Columns: 11
+Variables: iso3 | year | country | Outcome | Actual | Fitted | Residual | Squared_residual | Leverage | Studentised_residual | Cooks_distance
+
+03_Econometric_Analysis\Step31D_Residual_Diagnostics\Step31D_Country_Residual_Variance.csv
+Rows: 510 | Columns: 7
+Variables: iso3 | N | Residual_variance | Residual_SD | Mean_squared_residual | Maximum_Cooks_distance | Outcome
+
+03_Econometric_Analysis\Step31D_Residual_Diagnostics\Step31D_Inference_Comparison.csv
+Rows: 15 | Columns: 10
+Variables: Outcome | Method | Coefficient | SE | Statistic | df | CI95_lower | CI95_upper | p_value | SE_ratio_vs_conventional
+
+03_Econometric_Analysis\Step31D_Residual_Diagnostics\Step31D_Residual_Distribution.csv
+Rows: 3 | Columns: 14
+Variables: Outcome | N | Residual_mean | Residual_SD | Residual_RMSE | Residual_skewness | Residual_excess_kurtosis | Maximum_abs_studentised | Abs_studentised_above_3 | Maximum_leverage | Mean_leverage | Maximum_Cooks_distance | Cooks_above_4_N | Undefined_influence
+
+03_Econometric_Analysis\Step31D_Residual_Diagnostics\Step31D_Residual_Serial_Dependence.csv
+Rows: 9 | Columns: 9
+Variables: Outcome | Lag | Matched_pairs | Countries | Residual_correlation | Residual_regression_beta | Descriptive_clustered_SE | Descriptive_CI_lower | Descriptive_CI_upper
+
+03_Econometric_Analysis\Step31D_Residual_Diagnostics\Step31D_Top_Influential_Observations.csv
+Rows: 45 | Columns: 11
+Variables: iso3 | year | country | Outcome | Actual | Fitted | Residual | Squared_residual | Leverage | Studentised_residual | Cooks_distance
+
+03_Econometric_Analysis\Step31D_Residual_Diagnostics\Step31D_Variance_Heterogeneity.csv
+Rows: 6 | Columns: 10
+Variables: Outcome | Grouping | Groups | Variance_P10 | Variance_P25 | Variance_median | Variance_P75 | Variance_P90 | Variance_P90_P10_ratio | Variance_P75_P25_ratio
+
+03_Econometric_Analysis\Step31D_Residual_Diagnostics\Step31D_Year_Residual_Variance.csv
+Rows: 75 | Columns: 6
+Variables: year | N | Residual_variance | Residual_SD | Mean_squared_residual | Outcome
+
+03_Econometric_Analysis\Step31E_Country_Influence\Step31E_All_Country_Exclusions.csv
+Rows: 510 | Columns: 22
+Variables: Outcome | N | Countries | Years | Design_rank | Coefficient | TwoWay_SE | CI95_lower | CI95_upper | p_value | R_squared | Inference_df | Excluded_ISO3 | Excluded_observations | Primary_beta | Primary_SE | Beta_difference | Beta_change_pct | Absolute_change_pct | Change_in_primary_SE_units | Positive | Significant
+
+03_Econometric_Analysis\Step31E_Country_Influence\Step31E_Country_Coverage.csv
+Rows: 170 | Columns: 4
+Variables: iso3 | Observations | First_year | Last_year
+
+03_Econometric_Analysis\Step31E_Country_Influence\Step31E_Country_Influence_Summary.csv
+Rows: 3 | Columns: 13
+Variables: Outcome | Exclusions | Primary_beta | Minimum_beta | Maximum_beta | Mean_beta | SD_beta | Minimum_SE | Maximum_SE | Maximum_p | Maximum_change_pct | Positive | Significant
+
+03_Econometric_Analysis\Step31E_Country_Influence\Step31E_High_Leverage_Observations.csv
+Rows: 2 | Columns: 6
+Variables: iso3 | year | Leverage | Observations | First_year | Last_year
+
+03_Econometric_Analysis\Step31E_Country_Influence\Step31E_Influence_Thresholds.csv
+Rows: 18 | Columns: 4
+Variables: Outcome | Threshold_pct | Countries_above_threshold | Percentage_of_countries
+
+03_Econometric_Analysis\Step31E_Country_Influence\Step31E_Primary_Reproduction.csv
+Rows: 3 | Columns: 12
+Variables: Outcome | N | Countries | Years | Design_rank | Coefficient | TwoWay_SE | CI95_lower | CI95_upper | p_value | R_squared | Inference_df
+
+03_Econometric_Analysis\Step31E_Country_Influence\Step31E_Top_Influential_Countries.csv
+Rows: 30 | Columns: 22
+Variables: Outcome | N | Countries | Years | Design_rank | Coefficient | TwoWay_SE | CI95_lower | CI95_upper | p_value | R_squared | Inference_df | Excluded_ISO3 | Excluded_observations | Primary_beta | Primary_SE | Beta_difference | Beta_change_pct | Absolute_change_pct | Change_in_primary_SE_units | Positive | Significant
+
+04_Endogeneity_Robustness\Step18_Bidirectional_Regression_Results.csv
+Rows: 12 | Columns: 26
+Variables: Political_outcome | Direction | Lag_years | Predictor | Target | N | Countries | Years | Start_year | End_year | Coefficient | TwoWay_SE | CI95_lower | CI95_upper | Standardised_beta | Standardised_CI_lower | Standardised_CI_upper | t_statistic | df | p_value | R_squared | Adjusted_R_squared | Rank_deficiency | Holm_p_12 | BH_p_12 | Bonferroni_p_12
+
+04_Endogeneity_Robustness\Step18_Estimation_Samples.csv
+Rows: 7448 | Columns: 4
+Variables: iso3 | year | source_year | Lag
+
+04_Endogeneity_Robustness\Step18_Model_Diagnostics.csv
+Rows: 12 | Columns: 8
+Variables: Direction | Outcome | Lag | N | Matrix_columns | Matrix_rank | Rank_deficiency | Inference_df
+
+04_Endogeneity_Robustness\Step19_All_Dynamic_Coefficients.csv
+Rows: 120 | Columns: 9
+Variables: Outcome | Direction | Lag | Variable | Coefficient | TwoWay_SE | CI95_lower | CI95_upper | p_value
+
+04_Endogeneity_Robustness\Step19_Dynamic_Diagnostics.csv
+Rows: 12 | Columns: 8
+Variables: Outcome | Direction | Lag | N | Matrix_columns | Matrix_rank | Rank_deficiency | Step18_reproduced
+
+04_Endogeneity_Robustness\Step19_Dynamic_Persistence_Results.csv
+Rows: 12 | Columns: 35
+Variables: Outcome | Direction | Lag_years | N | Countries | Years | Predictor | Target | Own_lag | Step18_beta | Step18_p | Dynamic_beta | Dynamic_SE | CI95_lower | CI95_upper | Dynamic_p | Standardised_beta | Persistence_beta | Persistence_SE | Persistence_CI_lower | Persistence_CI_upper | Persistence_p | Coefficient_change | Step18_R_squared | Dynamic_R_squared | Delta_R_squared | Adjusted_R_squared | Inference_df | Rank_deficiency | Dynamic_Holm_p | Persistence_Holm_p | Dynamic_BH_p | Persistence_BH_p | Dynamic_Bonferroni_p | Persistence_Bonferroni_p
+
+05_Joint_Regression_Models\Step17_A2_All_Coefficients.csv
+Rows: 180 | Columns: 13
+Variables: Model | Target | Variable | Coefficient | TwoWay_SE | CI95_lower | CI95_upper | p_value | N | Countries | Years | df | R_squared
+
+05_Joint_Regression_Models\Step17_A2_All_Disinformation_Models.csv
+Rows: 12 | Columns: 18
+Variables: Model | Target | Variable | Coefficient | TwoWay_SE | CI95_lower | CI95_upper | p_value | N | Countries | Years | df | R_squared | Baseline_platform_beta | Combined_attenuation_pct | Combined_Holm_p | Combined_BH_p | Combined_Bonferroni_p
+
+05_Joint_Regression_Models\Step17_A2_Model_Diagnostics.csv
+Rows: 18 | Columns: 10
+Variables: Model | Target | N | Countries | Years | Columns | Rank | Rank_deficiency | R_squared | Adjusted_R_squared
+
+05_Joint_Regression_Models\Step17_A2_Nine_Joint_Models.csv
+Rows: 9 | Columns: 24
+Variables: Outcome | Mechanism | N | Countries | Baseline_beta | Baseline_SE | Adjusted_beta | Adjusted_SE | Adjusted_CI_lower | Adjusted_CI_upper | Adjusted_p | Disinfo_beta | Disinfo_SE | Disinfo_CI_lower | Disinfo_CI_upper | Disinfo_p | Attenuation_pct | R_squared | Disinfo_Holm_p | Disinfo_BH_p | Disinfo_Bonferroni_p | Adjusted_Holm_p | Adjusted_BH_p | Adjusted_Bonferroni_p
+
+05_Joint_Regression_Models\Step17_A2_Platform_Disinformation.csv
+Rows: 3 | Columns: 16
+Variables: Model | Target | Variable | Coefficient | TwoWay_SE | CI95_lower | CI95_upper | p_value | N | Countries | Years | df | R_squared | Platform_Holm_p | Platform_BH_p | Platform_Bonferroni_p
+
+06_ML_Benchmarks\Extended_Data\Step24_Extended_Data_Summary.csv
+Rows: 3 | Columns: 8
+Variables: Split | Sequences | Countries | First_year | Last_year | Window | Neural_channels | Tabular_features
+
+06_ML_Benchmarks\Extended_Data\Step24_Historical_Feature_Coverage.csv
+Rows: 45 | Columns: 7
+Variables: Target | Lag | Split | N | Missing | Available | Missing_pct
+
+06_ML_Benchmarks\Extended_Data\Step24_Residual_Target_Distribution.csv
+Rows: 9 | Columns: 10
+Variables: Split | Target | N | Mean_change | SD_change | Mean_absolute_change | RMSE_persistence | Unchanged_pct | Positive_change_pct | Negative_change_pct
+
+06_ML_Benchmarks\Extended_Data\Step24_Training_Only_Scaling.csv
+Rows: 18 | Columns: 5
+Variables: Feature | Training_median | Training_mean | Training_SD | Training_missing_pct
+
+06_ML_Benchmarks\Step21_All_Eight_Model_Predictions.csv
+Rows: 12864 | Columns: 9
+Variables: Model | Target | country | iso3 | target_year | Actual | Predicted | Error | Absolute_error
+
+06_ML_Benchmarks\Step21_All_Model_Target_Metrics.csv
+Rows: 24 | Columns: 7
+Variables: Model | Target | N | MAE | RMSE | R2 | Bias
+
+06_ML_Benchmarks\Step21_DiMTNet_Relative_Performance.csv
+Rows: 7 | Columns: 9
+Variables: Rank | Model | Mean_MAE | Mean_RMSE | Mean_R2 | Mean_Bias | DiMTNet_RMSE_reduction_pct | DiMTNet_MAE_reduction_pct | DiMTNet_R2_difference
+
+06_ML_Benchmarks\Step21_Eight_Model_Ranking.csv
+Rows: 8 | Columns: 6
+Variables: Rank | Model | Mean_MAE | Mean_RMSE | Mean_R2 | Mean_Bias
+
+06_ML_Benchmarks\Step21_Historical_Outcome_Coverage.csv
+Rows: 3 | Columns: 4
+Variables: Target | Lag_1 | Lag_2 | Lag_3
+
+06_ML_Benchmarks\Step21_Historical_Outcome_Matching.csv
+Rows: 1608 | Columns: 11
+Variables: iso3 | country | target_year | Target | Actual | Panel_actual | Lag_1 | Lag_2 | Lag_3 | Persistence | Moving_Average_3Y
+
+06_ML_Benchmarks\Step21_Original_Metric_Reproduction.csv
+Rows: 18 | Columns: 3
+Variables: Model | Target | Reproduced
+
+06_ML_Benchmarks\Step21_Year_Specific_Performance.csv
+Rows: 72 | Columns: 8
+Variables: Model | Target | Year | N | MAE | RMSE | R2 | Bias
+
+06_ML_Benchmarks\Step23_All_Ten_Model_Predictions.csv
+Rows: 16080 | Columns: 9
+Variables: Model | Target | country | iso3 | target_year | Actual | Predicted | Error | Absolute_error
+
+06_ML_Benchmarks\Step23_AR_Coefficients.csv
+Rows: 12 | Columns: 9
+Variables: Stage | Model | Target | N | Intercept | Lag1 | Lag2 | Lag3 | Coefficient_sum
+
+06_ML_Benchmarks\Step23_AR_Model_Dataset.csv
+Rows: 3561 | Columns: 15
+Variables: iso3 | country | target_year | L0_polar_political | L0_polar_society | L0_party_hate_speech | L1_polar_political | L1_polar_society | L1_party_hate_speech | L2_polar_political | L2_polar_society | L2_party_hate_speech | L3_polar_political | L3_polar_society | L3_party_hate_speech
+
+06_ML_Benchmarks\Step23_Target_Specific_Metrics.csv
+Rows: 30 | Columns: 7
+Variables: Model | Target | N | MAE | RMSE | R2 | Bias
+
+06_ML_Benchmarks\Step23_Ten_Model_Ranking.csv
+Rows: 10 | Columns: 7
+Variables: Rank | Model | Mean_MAE | Mean_RMSE | Mean_R2 | Mean_Bias | RMSE_reduction_vs_persistence_pct
+
+06_ML_Benchmarks\Step23_Validation_Metrics.csv
+Rows: 12 | Columns: 7
+Variables: Model | Target | N | MAE | RMSE | R2 | Bias
+
+06_ML_Benchmarks\Step23_Validation_Ranking.csv
+Rows: 4 | Columns: 4
+Variables: Model | Mean_MAE | Mean_RMSE | Mean_R2
+
+06_ML_Benchmarks\Step23_Year_Specific_Metrics.csv
+Rows: 90 | Columns: 8
+Variables: Model | Target | Year | N | MAE | RMSE | R2 | Bias
+
+06_ML_Benchmarks\Step25_Matched_AR\Step25_Digital_Incremental_Value.csv
+Rows: 4 | Columns: 8
+Variables: Family | Objective | History_RMSE | History_controls_RMSE | All_features_RMSE | All_vs_history_gain_pct | Digital_incremental_gain_pct | Digital_incremental_MAE_gain_pct
+
+06_ML_Benchmarks\Step25_Matched_AR\Step25_Feature_Definitions.csv
+Rows: 33 | Columns: 3
+Variables: Feature_set | Variable | Feature_position
+
+06_ML_Benchmarks\Step25_Matched_AR\Step25_Target_Metrics.csv
+Rows: 45 | Columns: 10
+Variables: Model | Family | Feature_set | Objective | Target | N | MAE | RMSE | R2 | Bias
+
+06_ML_Benchmarks\Step25_Matched_AR\Step25_Validation_Predictions.csv
+Rows: 24165 | Columns: 10
+Variables: Model | Target | iso3 | target_year | Actual | Predicted | Previous | Actual_change | Predicted_change | Absolute_error
+
+06_ML_Benchmarks\Step25_Matched_AR\Step25_Validation_Ranking.csv
+Rows: 15 | Columns: 11
+Variables: Rank | Model | Family | Feature_set | Objective | Mean_MAE | Mean_RMSE | Mean_R2 | Mean_Bias | RMSE_gain_vs_persistence_pct | RMSE_gain_vs_AR3_pct
+
+06_ML_Benchmarks\Step25_Matched_AR\Step25_Year_Performance.csv
+Rows: 45 | Columns: 5
+Variables: Year | Model | Mean_MAE | Mean_RMSE | Mean_R2
+
+06_ML_Benchmarks\Step25_Matched_AR\Step25_Year_Target_Metrics.csv
+Rows: 135 | Columns: 8
+Variables: Model | Target | Year | N | MAE | RMSE | R2 | Bias
+
+06_ML_Benchmarks\Step32_Rolling_Origin\Fold_Data\Step32B_Feature_Sets.csv
+Rows: 33 | Columns: 4
+Variables: Feature_set | Variable | Feature_index | Missing_indicator_index
+
+06_ML_Benchmarks\Step32_Rolling_Origin\Fold_Data\Step32B_Fold4_Reproduction.csv
+Rows: 5 | Columns: 3
+Variables: Comparison | Maximum_difference | Reproduced
+
+06_ML_Benchmarks\Step32_Rolling_Origin\Fold_Data\Step32B_Fold_Summary.csv
+Rows: 4 | Columns: 15
+Variables: Fold | Training_start | Training_end | Validation_start | Validation_end | Training_N | Validation_N | Training_countries | Validation_countries | Neural_channels | Tabular_features | Mean_persistence_RMSE | Maximum_mean_error | Maximum_SD_error | Temporal_order_verified
+
+06_ML_Benchmarks\Step32_Rolling_Origin\Fold_Data\Step32B_Missingness.csv
+Rows: 72 | Columns: 4
+Variables: Fold | Variable | Training_missing_pct | Validation_missing_pct
+
+06_ML_Benchmarks\Step32_Rolling_Origin\Fold_Data\Step32B_Target_Distribution.csv
+Rows: 12 | Columns: 12
+Variables: Fold | Target | Training_N | Validation_N | Training_mean_change | Validation_mean_change | Training_SD_change | Validation_SD_change | Training_unchanged_pct | Validation_unchanged_pct | Persistence_MAE | Persistence_RMSE
+
+06_ML_Benchmarks\Step32_Rolling_Origin\Fold_Data\Step32B_Training_Scaling.csv
+Rows: 72 | Columns: 6
+Variables: Fold | Variable | Training_median | Training_mean | Training_SD | Constant_training_feature
+
+06_ML_Benchmarks\Step32_Rolling_Origin\Fold_Data\Step32B_Validation_Keys.csv
+Rows: 2140 | Columns: 3
+Variables: Fold | iso3 | target_year
+
+06_ML_Benchmarks\Step32_Rolling_Origin\Step32C_Conventional_Benchmarks\Step32C_All_Predictions.csv
+Rows: 102720 | Columns: 10
+Variables: Fold | Model | Target | iso3 | Year | Actual | Predicted | Error | Absolute_error | Squared_error
+
+06_ML_Benchmarks\Step32_Rolling_Origin\Step32C_Conventional_Benchmarks\Step32C_Fold4_Reproduction.csv
+Rows: 16 | Columns: 5
+Variables: Model | Reference_RMSE | Observed_RMSE | Absolute_difference | Reproduced
+
+06_ML_Benchmarks\Step32_Rolling_Origin\Step32C_Conventional_Benchmarks\Step32C_Fold_Metrics.csv
+Rows: 64 | Columns: 7
+Variables: Fold | Model | Validation_N | Mean_MAE | Mean_RMSE | Mean_R2 | Mean_Bias
+
+06_ML_Benchmarks\Step32_Rolling_Origin\Step32C_Conventional_Benchmarks\Step32C_Incremental_Digital_Value.csv
+Rows: 16 | Columns: 10
+Variables: Fold | Family | Objective | History_RMSE | History_controls_RMSE | All_features_RMSE | Digital_RMSE_gain | Digital_RMSE_gain_pct | Digital_MAE_gain_pct | Digital_improved
+
+06_ML_Benchmarks\Step32_Rolling_Origin\Step32C_Conventional_Benchmarks\Step32C_Incremental_Summary.csv
+Rows: 4 | Columns: 8
+Variables: Family | Objective | Mean_history_RMSE | Mean_controls_RMSE | Mean_all_RMSE | Mean_digital_gain_pct | Mean_MAE_gain_pct | Folds_improved
+
+06_ML_Benchmarks\Step32_Rolling_Origin\Step32C_Conventional_Benchmarks\Step32C_Original_Hyperparameters.csv
+Rows: 8 | Columns: 3
+Variables: Model | Parameter | Value
+
+06_ML_Benchmarks\Step32_Rolling_Origin\Step32C_Conventional_Benchmarks\Step32C_RMSE_By_Fold.csv
+Rows: 16 | Columns: 5
+Variables: Model | 1 | 2 | 3 | 4
+
+06_ML_Benchmarks\Step32_Rolling_Origin\Step32C_Conventional_Benchmarks\Step32C_Rolling_Ranking.csv
+Rows: 16 | Columns: 9
+Variables: Rank | Model | Folds | Mean_MAE | Mean_RMSE | SD_RMSE_across_folds | Mean_R2 | Mean_Bias | Gain_vs_persistence_pct
+
+06_ML_Benchmarks\Step32_Rolling_Origin\Step32C_Conventional_Benchmarks\Step32C_Target_Metrics.csv
+Rows: 192 | Columns: 8
+Variables: Fold | Model | Target | N | MAE | RMSE | R2 | Bias
+
+06_ML_Benchmarks\Step32_Rolling_Origin\Step32C_Conventional_Benchmarks\Step32C_Unchanged_Tolerance_Audit.csv
+Rows: 12 | Columns: 7
+Variables: Fold | Target | Exact_zero_pct | Tolerance_1e_8_pct | Tolerance_1e_7_pct | Tolerance_1e_6_pct | Tolerance_1e_5_pct
+
+06_ML_Benchmarks\Step32_Rolling_Origin\Step32D4_Final_Verification\Step32D4_21_Model_RMSE_By_Fold.csv
+Rows: 21 | Columns: 5
+Variables: Model | 1 | 2 | 3 | 4
+
+06_ML_Benchmarks\Step32_Rolling_Origin\Step32D4_Final_Verification\Step32D4_All_Fold_Metrics.csv
+Rows: 84 | Columns: 6
+Variables: Fold | Model | Mean_MAE | Mean_RMSE | Mean_R2 | Family
+
+06_ML_Benchmarks\Step32_Rolling_Origin\Step32D4_Final_Verification\Step32D4_Best_Model_By_Fold.csv
+Rows: 4 | Columns: 6
+Variables: Fold | Model | Mean_MAE | Mean_RMSE | Mean_R2 | Family
+
+06_ML_Benchmarks\Step32_Rolling_Origin\Step32D4_Final_Verification\Step32D4_Final_21_Model_Ranking.csv
+Rows: 21 | Columns: 11
+Variables: Model | Family | Folds | Mean_MAE | Mean_RMSE | SD_RMSE | Mean_R2 | RMSE_rank | MAE_rank | RMSE_gain_vs_persistence_pct | MAE_gain_vs_persistence_pct
+
+06_ML_Benchmarks\Step32_Rolling_Origin\Step32D4_Final_Verification\Step32D4_GPU_Verification.csv
+Rows: 60 | Columns: 14
+Variables: Run_ID | Fold | Model | Seed | Verified | Error | Original_RMSE | GPU_RMSE | RMSE_difference | MAE_difference | R2_difference | Maximum_target_metric_difference | Maximum_prediction_difference | Maximum_actual_difference
+
+06_ML_Benchmarks\Step32_Rolling_Origin\Step32D4_Final_Verification\Step32D4_Reproduced_Target_Metrics.csv
+Rows: 180 | Columns: 7
+Variables: Fold | Model | Seed | Target | MAE | RMSE | R2
+
+06_ML_Benchmarks\Step32_Rolling_Origin\Step32D4_Final_Verification\Step32D4_Verification_Summary.csv
+Rows: 5 | Columns: 4
+Variables: Model | Checkpoints | Verified | Failed
+
+06_ML_Benchmarks\Step32_Rolling_Origin\Step32D_Neural_Validation\Step32D3_Results\Step32D3_All_Predictions.csv
+Rows: 96300 | Columns: 11
+Variables: Run_ID | Fold | Model | Seed | Target | iso3 | Year | Actual | Predicted | Error | Squared_error
+
+06_ML_Benchmarks\Step32_Rolling_Origin\Step32D_Neural_Validation\Step32D3_Results\Step32D3_Fold_Summary.csv
+Rows: 20 | Columns: 9
+Variables: Fold | Model | Seeds | Mean_MAE | Mean_RMSE | SD_RMSE | Mean_R2 | Mean_epoch | Mean_gap
+
+06_ML_Benchmarks\Step32_Rolling_Origin\Step32D_Neural_Validation\Step32D3_Results\Step32D3_Individual_Runs.csv
+Rows: 60 | Columns: 26
+Variables: Run_ID | Fold | Model | Seed | Hidden_size | Input_channels | Auxiliary | Aux_weight | Parameters | Internal_training_N | Internal_validation_N | Refit_N | Outer_validation_N | Selected_epoch | Selection_epochs_run | Internal_RMSE | Training_RMSE | Mean_MAE | Mean_RMSE | Mean_R2 | Generalisation_gap | Runtime_seconds | Source_hash | Script_hash | Data_hash | Mask_hash
+
+06_ML_Benchmarks\Step32_Rolling_Origin\Step32D_Neural_Validation\Step32D3_Results\Step32D3_Matched_Ablations.csv
+Rows: 5 | Columns: 10
+Variables: Comparison | Baseline | Extended | Baseline_RMSE | Extended_RMSE | Mean_RMSE_gain | Gain_pct | Seed_fold_pairs_improved | Total_pairs | Folds_improved
+
+06_ML_Benchmarks\Step32_Rolling_Origin\Step32D_Neural_Validation\Step32D3_Results\Step32D3_Neural_Ranking.csv
+Rows: 5 | Columns: 12
+Variables: Rank | Model | Folds | Mean_MAE | Mean_RMSE | SD_RMSE_across_folds | Mean_R2 | Mean_epoch | Mean_gap | Gain_vs_Persistence_pct | Gain_vs_AR1_pct | Gain_vs_Ridge_pct
+
+06_ML_Benchmarks\Step32_Rolling_Origin\Step32D_Neural_Validation\Step32D3_Results\Step32D3_Target_Metrics.csv
+Rows: 180 | Columns: 10
+Variables: Run_ID | Fold | Model | Seed | Target | N | MAE | RMSE | R2 | Bias
+
+06_ML_Benchmarks\Step33_Final_Matched_Evaluation\Step33A_Data\Step33A_Feature_Scaling.csv
+Rows: 18 | Columns: 6
+Variables: Variable | Development_median | Development_mean | Development_SD | Development_missing_pct | Evaluation_missing_pct
+
+06_ML_Benchmarks\Step33_Final_Matched_Evaluation\Step33A_Data\Step33A_Final_Metadata.csv
+Rows: 3561 | Columns: 5
+Variables: iso3 | Target_year | Input_start | Input_end | Split
+
+06_ML_Benchmarks\Step33_Final_Matched_Evaluation\Step33A_Data\Step33A_Persistence_Reproduction.csv
+Rows: 3 | Columns: 7
+Variables: Target | N | MAE | RMSE | Original_RMSE | Absolute_difference | Reproduced
+
+06_ML_Benchmarks\Step33_Final_Matched_Evaluation\Step33A_Data\Step33A_Year_Coverage.csv
+Rows: 20 | Columns: 4
+Variables: Split | Target_year | Sequences | Countries
+
+06_ML_Benchmarks\Step33_Final_Matched_Evaluation\Step33B_Final_Results\Step33B_All_Predictions.csv
+Rows: 49848 | Columns: 11
+Variables: Model | Family | Seed | Target | iso3 | Year | Actual | Predicted | Error | Absolute_error | Squared_error
+
+06_ML_Benchmarks\Step33_Final_Matched_Evaluation\Step33B_Final_Results\Step33B_Conventional_Results.csv
+Rows: 16 | Columns: 10
+Variables: Model | Family | Seed | Epochs | Mean_MAE | Mean_RMSE | Mean_R2 | Mean_Bias | Training_RMSE | Generalisation_gap
+
+06_ML_Benchmarks\Step33_Final_Matched_Evaluation\Step33B_Final_Results\Step33B_Final_21_Model_Ranking.csv
+Rows: 21 | Columns: 12
+Variables: Model | Family | Runs | Mean_MAE | Mean_RMSE | SD_RMSE | Mean_R2 | Mean_Bias | RMSE_rank | MAE_rank | RMSE_gain_vs_persistence_pct | MAE_gain_vs_persistence_pct
+
+06_ML_Benchmarks\Step33_Final_Matched_Evaluation\Step33B_Final_Results\Step33B_Final_Incremental_Comparisons.csv
+Rows: 9 | Columns: 8
+Variables: Baseline | Extended | Baseline_RMSE | Extended_RMSE | RMSE_gain | RMSE_gain_pct | MAE_gain_pct | R2_difference
+
+06_ML_Benchmarks\Step33_Final_Matched_Evaluation\Step33B_Final_Results\Step33B_Final_Target_Summary.csv
+Rows: 63 | Columns: 6
+Variables: Model | Target | MAE | RMSE | R2 | Bias
+
+06_ML_Benchmarks\Step33_Final_Matched_Evaluation\Step33B_Final_Results\Step33B_Final_Year_Summary.csv
+Rows: 63 | Columns: 5
+Variables: Model | Year | Mean_MAE | Mean_RMSE | Mean_R2
+
+06_ML_Benchmarks\Step33_Final_Matched_Evaluation\Step33B_Final_Results\Step33B_Frozen_Epoch_Schedule.csv
+Rows: 5 | Columns: 7
+Variables: Model | Runs | Median_epoch | Mean_epoch | Minimum_epoch | Maximum_epoch | Final_epochs
+
+06_ML_Benchmarks\Step33_Final_Matched_Evaluation\Step33B_Final_Results\Step33B_Individual_Runs.csv
+Rows: 31 | Columns: 10
+Variables: Model | Family | Seed | Epochs | Mean_MAE | Mean_RMSE | Mean_R2 | Mean_Bias | Training_RMSE | Generalisation_gap
+
+06_ML_Benchmarks\Step33_Final_Matched_Evaluation\Step33B_Final_Results\Step33B_Target_Metrics.csv
+Rows: 93 | Columns: 9
+Variables: Model | Family | Seed | Target | N | MAE | RMSE | R2 | Bias
+
+06_ML_Benchmarks\Step33_Final_Matched_Evaluation\Step33C_Final_Verification\Step33C_All_Model_Verification.csv
+Rows: 31 | Columns: 13
+Variables: Model | Family | Seed | Original_RMSE | Reproduced_RMSE | RMSE_difference | MAE_difference | R2_difference | Maximum_prediction_difference | Maximum_actual_difference | Maximum_target_metric_difference | Prediction_records | Verified
+
+06_ML_Benchmarks\Step33_Final_Matched_Evaluation\Step33C_Final_Verification\Step33C_Final_Ranking_Reproduction.csv
+Rows: 21 | Columns: 20
+Variables: Model | Family | Runs | Mean_MAE | Mean_RMSE | SD_RMSE | Mean_R2 | Mean_Bias | RMSE_rank | MAE_rank | RMSE_gain_vs_persistence_pct | MAE_gain_vs_persistence_pct | Reproduced_MAE | Reproduced_RMSE | Reproduced_R2 | RMSE_difference | MAE_difference | R2_difference | Reproduced_rank | Rank_match
+
+06_ML_Benchmarks\Step33_Final_Matched_Evaluation\Step33C_Final_Verification\Step33C_Reproduced_Target_Metrics.csv
+Rows: 93 | Columns: 7
+Variables: Model | Family | Seed | Target | MAE | RMSE | R2
+
+06_ML_Benchmarks\Step33_Final_Matched_Evaluation\Step33C_Final_Verification\Step33C_Verification_Summary.csv
+Rows: 2 | Columns: 7
+Variables: Family | Evaluations | Verified | Predictions | Maximum_RMSE_difference | Maximum_prediction_difference | Failed
+
+07_Hyperparameter_Sensitivity\Step27_Hidden_Size\H128\Step26_Individual_Runs.csv
+Rows: 15 | Columns: 12
+Variables: Model | Seed | Auxiliary | Input_channels | Parameters | Best_epoch | Epochs_run | Training_RMSE | Mean_MAE | Mean_RMSE | Mean_R2 | Generalisation_gap
+
+07_Hyperparameter_Sensitivity\Step27_Hidden_Size\H128\Step26_Matched_Comparisons.csv
+Rows: 4 | Columns: 6
+Variables: Baseline | Extended | Mean_RMSE_difference | SD_difference | Mean_gain_pct | Seeds_improved
+
+07_Hyperparameter_Sensitivity\Step27_Hidden_Size\H128\Step26_Model_Summary.csv
+Rows: 5 | Columns: 15
+Variables: Model | Seeds | Parameters | Mean_best_epoch | Mean_MAE | SD_MAE | Mean_RMSE | SD_RMSE | Mean_R2 | SD_R2 | Mean_training_RMSE | Mean_gap | Gain_vs_Persistence_pct | Gain_vs_Ridge_pct | Gain_vs_AR3_pct
+
+07_Hyperparameter_Sensitivity\Step27_Hidden_Size\H128\Step26_Target_Metrics.csv
+Rows: 45 | Columns: 7
+Variables: Model | Seed | Target | N | MAE | RMSE | R2
+
+07_Hyperparameter_Sensitivity\Step27_Hidden_Size\H128\Step26_Validation_Predictions.csv
+Rows: 24165 | Columns: 10
+Variables: Model | Seed | Target | iso3 | target_year | Actual | Predicted | Previous | Actual_change | Predicted_change
+
+07_Hyperparameter_Sensitivity\Step27_Hidden_Size\H16\Step26_Individual_Runs.csv
+Rows: 15 | Columns: 12
+Variables: Model | Seed | Auxiliary | Input_channels | Parameters | Best_epoch | Epochs_run | Training_RMSE | Mean_MAE | Mean_RMSE | Mean_R2 | Generalisation_gap
+
+07_Hyperparameter_Sensitivity\Step27_Hidden_Size\H16\Step26_Matched_Comparisons.csv
+Rows: 4 | Columns: 6
+Variables: Baseline | Extended | Mean_RMSE_difference | SD_difference | Mean_gain_pct | Seeds_improved
+
+07_Hyperparameter_Sensitivity\Step27_Hidden_Size\H16\Step26_Model_Summary.csv
+Rows: 5 | Columns: 15
+Variables: Model | Seeds | Parameters | Mean_best_epoch | Mean_MAE | SD_MAE | Mean_RMSE | SD_RMSE | Mean_R2 | SD_R2 | Mean_training_RMSE | Mean_gap | Gain_vs_Persistence_pct | Gain_vs_Ridge_pct | Gain_vs_AR3_pct
+
+07_Hyperparameter_Sensitivity\Step27_Hidden_Size\H16\Step26_Target_Metrics.csv
+Rows: 45 | Columns: 7
+Variables: Model | Seed | Target | N | MAE | RMSE | R2
+
+07_Hyperparameter_Sensitivity\Step27_Hidden_Size\H16\Step26_Validation_Predictions.csv
+Rows: 24165 | Columns: 10
+Variables: Model | Seed | Target | iso3 | target_year | Actual | Predicted | Previous | Actual_change | Predicted_change
+
+07_Hyperparameter_Sensitivity\Step27_Hidden_Size\H256\Step26_Individual_Runs.csv
+Rows: 15 | Columns: 12
+Variables: Model | Seed | Auxiliary | Input_channels | Parameters | Best_epoch | Epochs_run | Training_RMSE | Mean_MAE | Mean_RMSE | Mean_R2 | Generalisation_gap
+
+07_Hyperparameter_Sensitivity\Step27_Hidden_Size\H256\Step26_Matched_Comparisons.csv
+Rows: 4 | Columns: 6
+Variables: Baseline | Extended | Mean_RMSE_difference | SD_difference | Mean_gain_pct | Seeds_improved
+
+07_Hyperparameter_Sensitivity\Step27_Hidden_Size\H256\Step26_Model_Summary.csv
+Rows: 5 | Columns: 15
+Variables: Model | Seeds | Parameters | Mean_best_epoch | Mean_MAE | SD_MAE | Mean_RMSE | SD_RMSE | Mean_R2 | SD_R2 | Mean_training_RMSE | Mean_gap | Gain_vs_Persistence_pct | Gain_vs_Ridge_pct | Gain_vs_AR3_pct
+
+07_Hyperparameter_Sensitivity\Step27_Hidden_Size\H256\Step26_Target_Metrics.csv
+Rows: 45 | Columns: 7
+Variables: Model | Seed | Target | N | MAE | RMSE | R2
+
+07_Hyperparameter_Sensitivity\Step27_Hidden_Size\H256\Step26_Validation_Predictions.csv
+Rows: 24165 | Columns: 10
+Variables: Model | Seed | Target | iso3 | target_year | Actual | Predicted | Previous | Actual_change | Predicted_change
+
+07_Hyperparameter_Sensitivity\Step27_Hidden_Size\H32\Step26_Individual_Runs.csv
+Rows: 15 | Columns: 12
+Variables: Model | Seed | Auxiliary | Input_channels | Parameters | Best_epoch | Epochs_run | Training_RMSE | Mean_MAE | Mean_RMSE | Mean_R2 | Generalisation_gap
+
+07_Hyperparameter_Sensitivity\Step27_Hidden_Size\H32\Step26_Matched_Comparisons.csv
+Rows: 4 | Columns: 6
+Variables: Baseline | Extended | Mean_RMSE_difference | SD_difference | Mean_gain_pct | Seeds_improved
+
+07_Hyperparameter_Sensitivity\Step27_Hidden_Size\H32\Step26_Model_Summary.csv
+Rows: 5 | Columns: 15
+Variables: Model | Seeds | Parameters | Mean_best_epoch | Mean_MAE | SD_MAE | Mean_RMSE | SD_RMSE | Mean_R2 | SD_R2 | Mean_training_RMSE | Mean_gap | Gain_vs_Persistence_pct | Gain_vs_Ridge_pct | Gain_vs_AR3_pct
+
+07_Hyperparameter_Sensitivity\Step27_Hidden_Size\H32\Step26_Target_Metrics.csv
+Rows: 45 | Columns: 7
+Variables: Model | Seed | Target | N | MAE | RMSE | R2
+
+07_Hyperparameter_Sensitivity\Step27_Hidden_Size\H32\Step26_Validation_Predictions.csv
+Rows: 24165 | Columns: 10
+Variables: Model | Seed | Target | iso3 | target_year | Actual | Predicted | Previous | Actual_change | Predicted_change
+
+07_Hyperparameter_Sensitivity\Step27_Hidden_Size\Step27_All_75_Runs.csv
+Rows: 75 | Columns: 13
+Variables: Model | Seed | Auxiliary | Input_channels | Parameters | Best_epoch | Epochs_run | Training_RMSE | Mean_MAE | Mean_RMSE | Mean_R2 | Generalisation_gap | Hidden_size
+
+07_Hyperparameter_Sensitivity\Step27_Hidden_Size\Step27_All_Target_Metrics.csv
+Rows: 225 | Columns: 8
+Variables: Model | Seed | Target | N | MAE | RMSE | R2 | Hidden_size
+
+07_Hyperparameter_Sensitivity\Step27_Hidden_Size\Step27_All_Validation_Predictions.csv
+Rows: 120825 | Columns: 11
+Variables: Model | Seed | Target | iso3 | target_year | Actual | Predicted | Previous | Actual_change | Predicted_change | Hidden_size
+
+07_Hyperparameter_Sensitivity\Step27_Hidden_Size\Step27_Best_Per_Architecture.csv
+Rows: 5 | Columns: 18
+Variables: Rank | Model | Hidden_size | Seeds | Parameters | Mean_best_epoch | Median_best_epoch | Mean_training_RMSE | Mean_MAE | SD_MAE | Mean_RMSE | SD_RMSE | Mean_R2 | SD_R2 | Mean_gap | Gain_vs_Persistence_pct | Gain_vs_AR3_pct | Gain_vs_Ridge_pct
+
+07_Hyperparameter_Sensitivity\Step27_Hidden_Size\Step27_Hidden_Size_Summary.csv
+Rows: 25 | Columns: 18
+Variables: Rank | Model | Hidden_size | Seeds | Parameters | Mean_best_epoch | Median_best_epoch | Mean_training_RMSE | Mean_MAE | SD_MAE | Mean_RMSE | SD_RMSE | Mean_R2 | SD_R2 | Mean_gap | Gain_vs_Persistence_pct | Gain_vs_AR3_pct | Gain_vs_Ridge_pct
+
+07_Hyperparameter_Sensitivity\Step27_Hidden_Size\Step27_Matched_Ablation_Effects.csv
+Rows: 20 | Columns: 8
+Variables: Hidden_size | Comparison | Baseline | Extended | RMSE_difference | SD_difference | Gain_pct | Seeds_improved
+
+07_Hyperparameter_Sensitivity\Step27_Hidden_Size\Step27_RMSE_Comparison_Matrix.csv
+Rows: 5 | Columns: 6
+Variables: Hidden_size | M1_History | M2_History_Controls | M3_All_NoAux | M4_All_Aux | M5_History_Controls_Aux
+
+07_Hyperparameter_Sensitivity\Step27_Hidden_Size\Step27C_Checkpoint_Verification.csv
+Rows: 75 | Columns: 13
+Variables: Model | Hidden_size | Seed | Checkpoint | Verified | Parameters | Saved_RMSE | CPU_RMSE | RMSE_difference | MAE_difference | R2_difference | Maximum_prediction_difference | Error
+
+07_Hyperparameter_Sensitivity\Step27_Hidden_Size\Step27C_Verification_Summary.csv
+Rows: 5 | Columns: 4
+Variables: Hidden_size | Checkpoints | Verified | Failed
+
+07_Hyperparameter_Sensitivity\Step27_Hidden_Size\Step27D_GPU_Checkpoint_Verification.csv
+Rows: 75 | Columns: 13
+Variables: Model | Hidden_size | Seed | Checkpoint | Verified | Parameters | Saved_RMSE | GPU_RMSE | RMSE_difference | MAE_difference | R2_difference | Maximum_prediction_difference | Error
+
+07_Hyperparameter_Sensitivity\Step27_Hidden_Size\Step27D_GPU_Verification_Summary.csv
+Rows: 5 | Columns: 4
+Variables: Hidden_size | Checkpoints | Verified | Failed
+
+07_Hyperparameter_Sensitivity\Step29_Original_Reproduction\Step29_Reproduction_Results.csv
+Rows: 3 | Columns: 18
+Variables: Seed | Hidden_size | Best_epoch | Original_best_epoch | Epochs_run | Mean_MAE | Mean_RMSE | Mean_R2 | Original_RMSE | RMSE_difference | MAE_difference | R2_difference | Training_RMSE | Generalisation_gap | Total_parameters | Active_parameters | Reproduced | Runtime_seconds
+
+07_Hyperparameter_Sensitivity\Step29_Original_Reproduction\Step29_Target_Metrics.csv
+Rows: 9 | Columns: 6
+Variables: Seed | Target | MAE | RMSE | R2 | Training_RMSE
+
+07_Hyperparameter_Sensitivity\Step29_Original_Reproduction\Step29_Validation_Predictions.csv
+Rows: 4833 | Columns: 5
+Variables: Seed | Target | Validation_position | Actual | Predicted
+
+07_Hyperparameter_Sensitivity\Step29_Original_Reproduction\Step29B_GPU_Checkpoint_Verification.csv
+Rows: 3 | Columns: 9
+Variables: Seed | Best_epoch | Original_RMSE | GPU_RMSE | RMSE_difference | MAE_difference | R2_difference | Maximum_prediction_difference | Verified
+
+07_Hyperparameter_Sensitivity\Step30F_Extended_Budget\Step30G_GPU_Checkpoint_Verification.csv
+Rows: 10 | Columns: 13
+Variables: Run_ID | Hidden_size | Seed | Aux_weight | Verified | Error | Original_RMSE | GPU_RMSE | RMSE_difference | MAE_difference | R2_difference | Maximum_prediction_difference | Maximum_actual_difference
+
+07_Hyperparameter_Sensitivity\Step30F_Extended_Budget\Step30G_Verification_Summary.csv
+Rows: 6 | Columns: 5
+Variables: Hidden_size | Aux_weight | Checkpoints | Verified | Failed
+
+07_Hyperparameter_Sensitivity\Step30G_Final_Sensitivity\Step30G_Final_30_Runs.csv
+Rows: 30 | Columns: 15
+Variables: Run_ID | Hidden_size | Auxiliary | Aux_weight | Seed | Best_epoch | Epochs_run | Mean_MAE | Mean_RMSE | Mean_R2 | Training_RMSE | Total_parameters | Budget_status | Source_step | Generalisation_gap
+
+07_Hyperparameter_Sensitivity\Step30G_Final_Sensitivity\Step30G_Final_Architecture_Summary.csv
+Rows: 10 | Columns: 20
+Variables: Hidden_size | Auxiliary | Aux_weight | Runs | Parameters | Mean_MAE | SD_MAE | Mean_RMSE | SD_RMSE | Mean_R2 | SD_R2 | Mean_training_RMSE | Mean_gap | SD_gap | Mean_best_epoch | Mean_epochs_run | Maximum_epochs_run | RMSE_rank | Seed_CI95_lower | Seed_CI95_upper
+
+07_Hyperparameter_Sensitivity\Step30G_Final_Sensitivity\Step30G_Final_Auxiliary_Effect.csv
+Rows: 5 | Columns: 9
+Variables: Hidden_size | NoAux_RMSE | Aux_RMSE | Mean_gain | SD_gain | Seeds_improved | Gain_pct | Seed_CI95_lower | Seed_CI95_upper
+
+07_Hyperparameter_Sensitivity\Step30G_Final_Sensitivity\Step30G_Final_Generalisation_Gap.csv
+Rows: 10 | Columns: 10
+Variables: Hidden_size | Auxiliary | Parameters | Mean_training_RMSE | Mean_RMSE | Mean_gap | SD_gap | Mean_best_epoch | Mean_epochs_run | Maximum_epochs_run
+
+07_Hyperparameter_Sensitivity\Step30G_Final_Sensitivity\Step30G_Final_Parameter_Efficiency.csv
+Rows: 2 | Columns: 9
+Variables: Auxiliary | H128_RMSE | H256_RMSE | H256_RMSE_gain | H256_gain_pct | H128_parameter_saving_pct | H256_seeds_improved | Seed_CI95_lower | Seed_CI95_upper
+
+07_Hyperparameter_Sensitivity\Step30G_Final_Sensitivity\Step30G_Final_Publication_Table.csv
+Rows: 10 | Columns: 8
+Variables: Hidden_size | Auxiliary | Parameters | MAE | RMSE | R2 | Mean_gap | Mean_best_epoch
+
+07_Hyperparameter_Sensitivity\Step30G_Final_Sensitivity\Step30G_Paired_Seed_Results.csv
+Rows: 15 | Columns: 7
+Variables: Hidden_size | Seed | Aux | NoAux | RMSE_gain | RMSE_gain_pct | Improved
+
+07_Hyperparameter_Sensitivity\Step30G_Final_Sensitivity\Step30G_Training_Budget_Comparison.csv
+Rows: 10 | Columns: 9
+Variables: Hidden_size | Auxiliary | Original_RMSE | Original_MAE | Original_R2 | Mean_RMSE | Mean_MAE | Mean_R2 | RMSE_gain_pct
+
+08_Ablation_Analysis\Step26_Residual_GRU\Step26_Individual_Runs.csv
+Rows: 15 | Columns: 12
+Variables: Model | Seed | Auxiliary | Input_channels | Parameters | Best_epoch | Epochs_run | Training_RMSE | Mean_MAE | Mean_RMSE | Mean_R2 | Generalisation_gap
+
+08_Ablation_Analysis\Step26_Residual_GRU\Step26_Matched_Comparisons.csv
+Rows: 4 | Columns: 6
+Variables: Baseline | Extended | Mean_RMSE_difference | SD_difference | Mean_gain_pct | Seeds_improved
+
+08_Ablation_Analysis\Step26_Residual_GRU\Step26_Model_Summary.csv
+Rows: 5 | Columns: 15
+Variables: Model | Seeds | Parameters | Mean_best_epoch | Mean_MAE | SD_MAE | Mean_RMSE | SD_RMSE | Mean_R2 | SD_R2 | Mean_training_RMSE | Mean_gap | Gain_vs_Persistence_pct | Gain_vs_Ridge_pct | Gain_vs_AR3_pct
+
+08_Ablation_Analysis\Step26_Residual_GRU\Step26_Target_Metrics.csv
+Rows: 45 | Columns: 7
+Variables: Model | Seed | Target | N | MAE | RMSE | R2
+
+08_Ablation_Analysis\Step26_Residual_GRU\Step26_Validation_Predictions.csv
+Rows: 24165 | Columns: 10
+Variables: Model | Seed | Target | iso3 | target_year | Actual | Predicted | Previous | Actual_change | Predicted_change
+
+09_Statistical_Validation\Step22_All_Bootstrap_Comparisons.csv
+Rows: 84 | Columns: 13
+Variables: Benchmark | Target | Metric | Observed_difference | Bootstrap_mean | Bootstrap_SE | CI95_lower | CI95_upper | Proportion_favouring_DiMTNet | Interpretation | Replications | Countries | Seed
+
+09_Statistical_Validation\Step22_Bootstrap_Distributions.csv
+Rows: 5000 | Columns: 21
+Variables: Persistence_MAE | Moving_Average_3Y_MAE | GRU_MAE | Random Forest_MAE | MLP_MAE | HistGradientBoosting_MAE | Ridge_MAE | Persistence_RMSE | Moving_Average_3Y_RMSE | GRU_RMSE | Random Forest_RMSE | MLP_RMSE | HistGradientBoosting_RMSE | Ridge_RMSE | Persistence_R2 | Moving_Average_3Y_R2 | GRU_R2 | Random Forest_R2 | MLP_R2 | HistGradientBoosting_R2 | Ridge_R2
+
+09_Statistical_Validation\Step22_Overall_Bootstrap_Results.csv
+Rows: 21 | Columns: 13
+Variables: Benchmark | Target | Metric | Observed_difference | Bootstrap_mean | Bootstrap_SE | CI95_lower | CI95_upper | Proportion_favouring_DiMTNet | Interpretation | Replications | Countries | Seed
+
+09_Statistical_Validation\Step34_Final_Bootstrap\Step34_All_Pairwise_Comparisons.csv
+Rows: 630 | Columns: 9
+Variables: Baseline | Candidate | Metric | Observed_gain | Bootstrap_SE | CI95_lower | CI95_upper | Bootstrap_fraction_positive | Interpretation
+
+09_Statistical_Validation\Step34_Final_Bootstrap\Step34_Bootstrap_Rank_Stability.csv
+Rows: 63 | Columns: 9
+Variables: Model | Metric | Mean_rank | Median_rank | Rank_P025 | Rank_P975 | Best_rank_frequency_pct | Top3_frequency_pct | Top5_frequency_pct
+
+09_Statistical_Validation\Step34_Final_Bootstrap\Step34_Model_Confidence_Intervals.csv
+Rows: 63 | Columns: 7
+Variables: Model | Metric | Observed | Bootstrap_mean | Bootstrap_SE | CI95_lower | CI95_upper
+
+09_Statistical_Validation\Step34_Final_Bootstrap\Step34_Point_Estimate_Reproduction.csv
+Rows: 63 | Columns: 6
+Variables: Model | Metric | Original | Reproduced | Absolute_difference | Verified
+
+09_Statistical_Validation\Step34_Final_Bootstrap\Step34_Simultaneous_RMSE_Intervals.csv
+Rows: 210 | Columns: 8
+Variables: Baseline | Candidate | Observed_gain | Bootstrap_SE | Critical_value | Simultaneous_CI95_lower | Simultaneous_CI95_upper | Interpretation
+
+09_Statistical_Validation\Step34_Final_Bootstrap\Step34_Substantive_Comparisons.csv
+Rows: 42 | Columns: 14
+Variables: Comparison | Baseline | Candidate | Metric | Baseline_value | Candidate_value | Observed_gain | Bootstrap_SE | CI95_lower | CI95_upper | Bootstrap_fraction_positive | Interpretation | Simultaneous_lower | Simultaneous_upper
+
+09_Statistical_Validation\Step34_Final_Bootstrap\Step34_Substantive_Target_Comparisons.csv
+Rows: 126 | Columns: 6
+Variables: Comparison | Target | Metric | Observed_gain | CI95_lower | CI95_upper
+
+09_Statistical_Validation\Step34_Final_Bootstrap\Step34_Target_Confidence_Intervals.csv
+Rows: 189 | Columns: 7
+Variables: Model | Target | Metric | Observed | Bootstrap_SE | CI95_lower | CI95_upper
+
+09_Statistical_Validation\Step34_Final_Bootstrap\Step34_Target_Pairwise_Comparisons.csv
+Rows: 1890 | Columns: 8
+Variables: Baseline | Candidate | Target | Metric | Observed_gain | Bootstrap_SE | CI95_lower | CI95_upper
+
+===============================================================================================
+CRITICAL RESULT FILE VERIFICATION
+===============================================================================================
+PASS | Step30G_Final_30_Runs.csv | Expected: 30 | Observed: 30
+PASS | Step30G_Final_Architecture_Summary.csv | Expected: 10 | Observed: 10
+PASS | Step31C_All_Model_Results.csv | Expected: 63 | Observed: 63
+PASS | Step31C_Unique_Strict_Models.csv | Expected: 45 | Observed: 45
+PASS | Step31D_All_Residuals.csv | Expected: 11865 | Observed: 11865
+PASS | Step31E_All_Country_Exclusions.csv | Expected: 510 | Observed: 510
+PASS | Step32B_Fold_Summary.csv | Expected: 4 | Observed: 4
+PASS | Step32C_All_Predictions.csv | Expected: 102720 | Observed: 102720
+PASS | Step32D3_Individual_Runs.csv | Expected: 60 | Observed: 60
+PASS | Step32D3_All_Predictions.csv | Expected: 96300 | Observed: 96300
+PASS | Step32D4_Final_21_Model_Ranking.csv | Expected: 21 | Observed: 21
+PASS | Step33B_All_Predictions.csv | Expected: 49848 | Observed: 49848
+PASS | Step33B_Individual_Runs.csv | Expected: 31 | Observed: 31
+PASS | Step33B_Target_Metrics.csv | Expected: 93 | Observed: 93
+PASS | Step33B_Final_21_Model_Ranking.csv | Expected: 21 | Observed: 21
+PASS | Step33C_All_Model_Verification.csv | Expected: 31 | Observed: 31
+PASS | Step34_Model_Confidence_Intervals.csv | Expected: 63 | Observed: 63
+PASS | Step34_Target_Confidence_Intervals.csv | Expected: 189 | Observed: 189
+PASS | Step34_All_Pairwise_Comparisons.csv | Expected: 630 | Observed: 630
+PASS | Step34_Target_Pairwise_Comparisons.csv | Expected: 1890 | Observed: 1890
+PASS | Step34_Simultaneous_RMSE_Intervals.csv | Expected: 210 | Observed: 210
+PASS | Step34_Substantive_Comparisons.csv | Expected: 42 | Observed: 42
+PASS | Step34_Bootstrap_Rank_Stability.csv | Expected: 63 | Observed: 63
+
+FINAL PREDICTION FINGERPRINT
+Observed SHA256: ded3b1bc6d895a3737c4a0936dadf02716ead9b393f849ab7e5a412ca0fc6c1b
+Fingerprint verification: PASS
+
+CROSS-FILE NUMERICAL VERIFICATION
+Point estimates verified: 63 / 63
+Maximum absolute difference: 4.440892098500626e-16
+Final saved models verified: True
+
+SOFTWARE ENVIRONMENT
+Python: 3.14.7
+Platform: Windows-11-10.0.26300-SP0
+numpy: 2.5.2
+pandas: 2.3.3
+scipy: 1.18.1
+statsmodels: 0.15.0
+scikit-learn: 1.9.0
+torch: 2.11.0+cu128
+matplotlib: 3.11.1
+seaborn: 0.13.2
+openpyxl: 3.1.5
+joblib: 1.5.3
+pillow: 12.3.0
+xlsxwriter: NOT INSTALLED
+
+===============================================================================================
+FINAL STEP 35A SUMMARY
+===============================================================================================
+Audit_UTC: 2026-12-18T00:29:08.706553+00:00
+CSV_files_read: 711
+Priority_results: 206
+Unreadable_CSV_files: 0
+Source_scripts: 59
+Critical_files: 23
+Critical_files_verified: 23
+Prediction_hash_verified: True
+Point_estimates_verified: 63
+Final_models_verified: True
+Training_performed: False
+Regression_estimation_performed: False
+
+FINAL PUBLICATION PACKAGE
+E:\Haque-Dissertation\DiMT-Net_Journal_Revision\15_Final_Publication_Package
+Audit directory: E:\Haque-Dissertation\DiMT-Net_Journal_Revision\15_Final_Publication_Package\01_Final_Audit
+Figure directory: E:\Haque-Dissertation\DiMT-Net_Journal_Revision\15_Final_Publication_Package\02_Publication_Figures
+Table directory: E:\Haque-Dissertation\DiMT-Net_Journal_Revision\15_Final_Publication_Package\03_Publication_Tables
+Supplement directory: E:\Haque-Dissertation\DiMT-Net_Journal_Revision\15_Final_Publication_Package\04_Supplementary_Material
+Reproducibility directory: E:\Haque-Dissertation\DiMT-Net_Journal_Revision\15_Final_Publication_Package\05_Reproducibility
+
+===============================================================================================
+STEP 35A COMPLETED: ALL SPECIFIED CHECKS PASSED
+===============================================================================================

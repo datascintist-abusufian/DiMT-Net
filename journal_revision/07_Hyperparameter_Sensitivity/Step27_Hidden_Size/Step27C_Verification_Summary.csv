@@ -1,0 +1,6 @@
+Hidden_size,Checkpoints,Verified,Failed
+16,15,8,7
+32,15,11,4
+64,15,12,3
+128,15,12,3
+256,15,11,4

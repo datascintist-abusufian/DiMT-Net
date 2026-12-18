@@ -1,0 +1,5 @@
+Fold,Train_start,Train_end,Validation_start,Validation_end,Training_N,Validation_N,Temporal_order_valid
+1,2005,2009,2010,2012,885,532,True
+2,2005,2012,2013,2015,1417,534,True
+3,2005,2015,2016,2018,1951,537,True
+4,2005,2018,2019,2021,2488,537,True

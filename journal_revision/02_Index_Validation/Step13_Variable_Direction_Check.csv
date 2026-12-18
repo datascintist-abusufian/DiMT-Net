@@ -1,0 +1,10 @@
+Variable,Source,Multiplier,Mismatches,Reproduced
+polar_political,v2cacamps,1,0,True
+polar_society,v2smpolsoc,-1,0,True
+party_hate_speech,v2smpolhate,-1,0,True
+online_media_use,v2smonex,1,0,True
+sm_campaign_use,v2smcamp,1,0,True
+sm_mobilisation_public,v2smorgavgact,1,0,True
+disinfo_government,v2smgovdom,-1,0,True
+disinfo_parties,v2smpardom,-1,0,True
+disinfo_foreign,v2smfordom,-1,0,True

@@ -1,0 +1,9 @@
+Model,Parameter,Value
+Ridge,alpha,10.0
+Ridge,solver,svd
+RandomForest,n_estimators,300
+RandomForest,max_depth,10
+RandomForest,min_samples_leaf,5
+RandomForest,max_features,1.0
+RandomForest,random_state,42
+RandomForest,n_jobs,-1
