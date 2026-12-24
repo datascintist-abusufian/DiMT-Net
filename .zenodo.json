@@ -1,7 +1,7 @@
 {
   "title": "DiMT-Net: Digital Platforms, Disinformation and Political Polarization - code and data",
   "upload_type": "software",
-  "description": "Research software and derived results for a 2000–2024 panel of 179 countries using V-Dem, Digital Society Project and World Bank indicators. Version 2.0.0 includes activity-index sensitivity checks, joint disinformation models, dynamic panel estimates, subperiod and regional exclusions, and a retrospective forecasting comparison for 2022–2024. The analysis compares history-only forecasts with models adding digital indicators and auxiliary supervision. It includes rolling-origin validation, paired country bootstrap intervals, publication figures and verification scripts. Full training replication requires external data and intermediate inputs.",
+  "description": "Research software and derived results for a 2000–2024 panel of 179 countries using V-Dem, Digital Society Project and World Bank indicators. Version 2.1.0 adds checks on shared raters, rating uncertainty, separate digital inputs, equivalence and planted signals. It also includes activity-index sensitivity checks, joint disinformation models, dynamic panel estimates, subperiod and regional exclusions, and a retrospective forecasting comparison for 2022–2024. The analysis compares history-only forecasts with models adding digital indicators and auxiliary supervision. It includes rolling-origin validation, paired country bootstrap intervals, publication figures and verification scripts. Full training replication requires external data and intermediate inputs.",
   "creators": [
     {
       "name": "Sufian, Md Abu",
