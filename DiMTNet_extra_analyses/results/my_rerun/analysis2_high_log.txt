@@ -1,0 +1,6 @@
+share of digital variance not explained by history+controls [0.36  0.44  0.464 0.232 0.369 0.708]
+{'Model': 'Ridge', 'Planted_share': 0.075, 'Reps': 200, 'Mean_gain': np.float64(0.004547956335763423), 'Mean_gain_pct': np.float64(1.1738149961221753), 'Detected': np.float64(0.41)}
+{'Model': 'Ridge', 'Planted_share': 0.1, 'Reps': 200, 'Mean_gain': np.float64(0.007868268883770138), 'Mean_gain_pct': np.float64(2.0131232880048513), 'Detected': np.float64(0.815)}
+{'Model': 'Ridge', 'Planted_share': 0.15, 'Reps': 200, 'Mean_gain': np.float64(0.014402545040733373), 'Mean_gain_pct': np.float64(3.623846188308854), 'Detected': np.float64(1.0)}
+{'Model': 'GRU', 'Planted_share': 0.075, 'Reps': 20, 'Mean_gain': np.float64(0.00505057517858164), 'Mean_gain_pct': np.float64(1.3047818275087302), 'Detected': np.float64(1.0)}
+{'Model': 'GRU', 'Planted_share': 0.1, 'Reps': 20, 'Mean_gain': np.float64(0.007971160555524635), 'Mean_gain_pct': np.float64(2.038648594024776), 'Detected': np.float64(0.95)}

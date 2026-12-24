@@ -1,0 +1,61 @@
+RMSE by block
+Ridge F2 [0.2649, 0.203, 0.2479, 0.3665, 0.3754]
+Ridge F2+activity [0.2629, 0.2048, 0.2492, 0.3677, 0.3759]
+Ridge F2+disinfo [0.2652, 0.2054, 0.2484, 0.366, 0.3787]
+Ridge F3 (both) [0.2631, 0.2083, 0.2499, 0.3676, 0.3791]
+Forest F2 [0.2644, 0.2038, 0.2467, 0.3696, 0.377]
+Forest F2+activity [0.2645, 0.2035, 0.2466, 0.37, 0.3763]
+Forest F2+disinfo [0.2644, 0.205, 0.2468, 0.3696, 0.3767]
+Forest F3 (both) [0.2645, 0.2042, 0.2467, 0.3701, 0.3766]
+GRU F2 [0.2661, 0.2038, 0.2473, 0.3668, 0.3782]
+GRU F2+activity [0.2645, 0.2027, 0.2476, 0.3682, 0.3776]
+GRU F2+disinfo [0.2645, 0.2033, 0.2472, 0.3676, 0.3782]
+GRU F3 (both) [0.2644, 0.2029, 0.248, 0.3696, 0.3772]
+
+Gains by block (x1000)
+persistence {1: np.float64(0.2666459084420683), 2: np.float64(0.20414218555447147), 3: np.float64(0.25047965001309747), 4: np.float64(0.37102217848150865), 5: np.float64(0.3782191755949185)}
+
+ 2022-24 simult crit 2.85 1% margin 0.00378
+Ridge  Activity only           -0.50 [-2.19,1.16] sim[-2.94,1.94] 90%hi=0.25% eq1%=True <1%=True eq.5%=False pos blocks 1/5
+Ridge  Disinformation only     -3.31 [-5.77,-0.95] sim[-6.84,0.22] 90%hi=-0.36% eq1%=False <1%=True eq.5%=False pos blocks 1/5
+Ridge  Both                    -3.74 [-6.58,-0.98] sim[-7.81,0.33] 90%hi=-0.38% eq1%=False <1%=True eq.5%=False pos blocks 1/5
+Ridge  Activity | disinfo      -0.43 [-2.08,1.24] sim[-2.86,2.00] 90%hi=0.26% eq1%=True <1%=True eq.5%=True pos blocks 1/5
+Ridge  Disinfo | activity      -3.24 [-5.69,-0.88] sim[-6.76,0.28] 90%hi=-0.34% eq1%=False <1%=True eq.5%=False pos blocks 1/5
+Forest Activity only            0.70 [-0.29,1.61] sim[-0.67,2.08] 90%hi=0.39% eq1%=True <1%=True eq.5%=True pos blocks 3/5
+Forest Disinformation only      0.28 [-0.28,0.80] sim[-0.52,1.07] 90%hi=0.19% eq1%=True <1%=True eq.5%=True pos blocks 1/5
+Forest Both                     0.46 [-0.55,1.46] sim[-1.00,1.92] 90%hi=0.34% eq1%=True <1%=True eq.5%=True pos blocks 1/5
+Forest Activity | disinfo       0.18 [-0.78,1.09] sim[-1.17,1.52] 90%hi=0.25% eq1%=True <1%=True eq.5%=True pos blocks 3/5
+Forest Disinfo | activity      -0.25 [-0.82,0.33] sim[-1.09,0.60] 90%hi=0.06% eq1%=True <1%=True eq.5%=True pos blocks 0/5
+GRU    Activity only            0.58 [-0.24,1.42] sim[-0.63,1.78] 90%hi=0.34% eq1%=True <1%=True eq.5%=True pos blocks 3/5
+GRU    Disinformation only      0.03 [-0.50,0.65] sim[-0.81,0.87] 90%hi=0.14% eq1%=True <1%=True eq.5%=True pos blocks 4/5
+GRU    Both                     0.99 [0.01,2.10] sim[-0.53,2.51] 90%hi=0.50% eq1%=True <1%=True eq.5%=False pos blocks 3/5
+GRU    Activity | disinfo       0.96 [0.17,1.78] sim[-0.22,2.13] 90%hi=0.44% eq1%=True <1%=True eq.5%=True pos blocks 3/5
+GRU    Disinfo | activity       0.41 [-0.15,1.01] sim[-0.43,1.26] 90%hi=0.24% eq1%=True <1%=True eq.5%=True pos blocks 2/5
+
+ mean of 5 periods simult crit 2.84 1% margin 0.00294
+Ridge  Activity only           -0.57 [-1.54,0.33] sim[-1.92,0.77] 90%hi=0.06% eq1%=True <1%=True eq.5%=True pos blocks 1/5
+Ridge  Disinformation only     -1.24 [-2.18,-0.34] sim[-2.59,0.11] 90%hi=-0.16% eq1%=True <1%=True eq.5%=False pos blocks 1/5
+Ridge  Both                    -2.07 [-3.48,-0.82] sim[-3.99,-0.14] 90%hi=-0.35% eq1%=False <1%=True eq.5%=False pos blocks 1/5
+Ridge  Activity | disinfo      -0.83 [-1.81,0.04] sim[-2.16,0.50] 90%hi=-0.03% eq1%=True <1%=True eq.5%=False pos blocks 1/5
+Ridge  Disinfo | activity      -1.50 [-2.44,-0.62] sim[-2.83,-0.16] 90%hi=-0.25% eq1%=True <1%=True eq.5%=False pos blocks 1/5
+Forest Activity only            0.12 [-0.23,0.49] sim[-0.40,0.64] 90%hi=0.14% eq1%=True <1%=True eq.5%=True pos blocks 3/5
+Forest Disinformation only     -0.22 [-0.52,0.06] sim[-0.64,0.20] 90%hi=0.01% eq1%=True <1%=True eq.5%=True pos blocks 1/5
+Forest Both                    -0.12 [-0.51,0.27] sim[-0.68,0.44] 90%hi=0.07% eq1%=True <1%=True eq.5%=True pos blocks 1/5
+Forest Activity | disinfo       0.10 [-0.25,0.47] sim[-0.43,0.63] 90%hi=0.14% eq1%=True <1%=True eq.5%=True pos blocks 3/5
+Forest Disinfo | activity      -0.24 [-0.50,0.01] sim[-0.61,0.12] 90%hi=-0.01% eq1%=True <1%=True eq.5%=True pos blocks 0/5
+GRU    Activity only            0.31 [-0.20,0.88] sim[-0.46,1.09] 90%hi=0.26% eq1%=True <1%=True eq.5%=True pos blocks 3/5
+GRU    Disinformation only      0.29 [-0.01,0.61] sim[-0.16,0.75] 90%hi=0.19% eq1%=True <1%=True eq.5%=True pos blocks 4/5
+GRU    Both                    -0.01 [-0.69,0.70] sim[-1.03,1.00] 90%hi=0.20% eq1%=True <1%=True eq.5%=True pos blocks 3/5
+GRU    Activity | disinfo      -0.31 [-0.94,0.28] sim[-1.20,0.59] 90%hi=0.06% eq1%=True <1%=True eq.5%=True pos blocks 3/5
+GRU    Disinfo | activity      -0.33 [-0.72,0.05] sim[-0.88,0.23] 90%hi=-0.01% eq1%=True <1%=True eq.5%=True pos blocks 2/5
+share of digital variance not explained by history+controls [0.36  0.44  0.464 0.232 0.369 0.708]
+{'Model': 'Ridge', 'Planted_share': 0, 'Reps': 1, 'Mean_gain': np.float64(-0.0037395710526434423), 'Mean_gain_pct': np.float64(-0.9887312156400577), 'Detected': np.float64(0.0)}
+{'Model': 'Ridge', 'Planted_share': 0.0025, 'Reps': 200, 'Mean_gain': np.float64(-0.0034831338965671814), 'Mean_gain_pct': np.float64(-0.9203667498562642), 'Detected': np.float64(0.0)}
+{'Model': 'Ridge', 'Planted_share': 0.005, 'Reps': 200, 'Mean_gain': np.float64(-0.0032253888071767343), 'Mean_gain_pct': np.float64(-0.8517090718538997), 'Detected': np.float64(0.0)}
+{'Model': 'Ridge', 'Planted_share': 0.01, 'Reps': 200, 'Mean_gain': np.float64(-0.0026707161723284133), 'Mean_gain_pct': np.float64(-0.7044534123310561), 'Detected': np.float64(0.0)}
+{'Model': 'Ridge', 'Planted_share': 0.02, 'Reps': 200, 'Mean_gain': np.float64(-0.0016986751507403225), 'Mean_gain_pct': np.float64(-0.44720065601822767), 'Detected': np.float64(0.0)}
+{'Model': 'Ridge', 'Planted_share': 0.05, 'Reps': 200, 'Mean_gain': np.float64(0.002103211329330559), 'Mean_gain_pct': np.float64(0.5460122731490654), 'Detected': np.float64(0.105)}
+{'Model': 'GRU', 'Planted_share': 0.005, 'Reps': 20, 'Mean_gain': np.float64(-0.00029857013246281097), 'Mean_gain_pct': np.float64(-0.07888238162962788), 'Detected': np.float64(0.0)}
+{'Model': 'GRU', 'Planted_share': 0.01, 'Reps': 20, 'Mean_gain': np.float64(0.00013869700568981956), 'Mean_gain_pct': np.float64(0.036425195982199246), 'Detected': np.float64(0.0)}
+{'Model': 'GRU', 'Planted_share': 0.02, 'Reps': 20, 'Mean_gain': np.float64(0.000676936686583754), 'Mean_gain_pct': np.float64(0.17760641508583194), 'Detected': np.float64(0.0)}
+{'Model': 'GRU', 'Planted_share': 0.05, 'Reps': 20, 'Mean_gain': np.float64(0.003271868170719447), 'Mean_gain_pct': np.float64(0.852157779741546), 'Detected': np.float64(0.65)}

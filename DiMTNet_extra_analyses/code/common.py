@@ -1,5 +1,5 @@
 import re,ast,sys,time,json,numpy as np,pandas as pd
-R='/path/to/DiMT-Net/'; B=R+'journal_revision/06_ML_Benchmarks/'
+import os; R=os.path.abspath('../..').replace(os.sep,'/')+'/'; B=R+'journal_revision/06_ML_Benchmarks/'
 import os,random,hashlib,torch
 import torch.nn as nn
 from torch.utils.data import TensorDataset,DataLoader
@@ -7,7 +7,7 @@ from sklearn.metrics import r2_score
 from sklearn.linear_model import Ridge
 from sklearn.ensemble import RandomForestRegressor
 torch.set_num_threads(1)
-g=globals(); DEVICE=torch.device('cpu'); HIDDEN=64;LAYERS=2;DROPOUT=.2;LR=.001;BATCH=64;MAX_EPOCHS=100;PATIENCE=15;AUX_WEIGHT=.25;MIN_DELTA=1e-6
+g=globals(); DEVICE=torch.device('cuda' if torch.cuda.is_available() else 'cpu'); HIDDEN=64;LAYERS=2;DROPOUT=.2;LR=.001;BATCH=64;MAX_EPOCHS=100;PATIENCE=15;AUX_WEIGHT=.25;MIN_DELTA=1e-6
 def grab(f,names):
     t=ast.parse(open(f,encoding='utf-8-sig').read())
     n=[x for x in t.body if getattr(x,'name',None) in names]; assert len(n)==len(names)

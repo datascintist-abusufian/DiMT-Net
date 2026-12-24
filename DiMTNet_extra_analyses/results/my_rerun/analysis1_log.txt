@@ -1,0 +1,53 @@
+panel (4277, 719) 2000 2023
+  check polar_political max|diff| vs V-Dem 0.0
+  check polar_society max|diff| vs V-Dem 0.0
+  check party_hate_speech max|diff| vs V-Dem 0.0
+  check online_media_use max|diff| vs V-Dem 0.0
+  check sm_campaign_use max|diff| vs V-Dem 0.0
+  check sm_mobilisation_public max|diff| vs V-Dem 0.0
+  check disinfo_government max|diff| vs V-Dem 0.0
+  check disinfo_parties max|diff| vs V-Dem 0.0
+  check disinfo_foreign max|diff| vs V-Dem 0.0
+sample 3801 170 24
+MAIN (paper .296/.407/.281)
+  polar_political                                 0.289 [0.101, 0.477] p=0.0042
+  polar_society                                   0.425 [0.234, 0.617] p=0.0001
+  party_hate_speech                               0.274 [0.110, 0.437] p=0.0021
+SD-units: outcomes and negative controls (outcome z-scored)
+  polar_political                                 0.217 [0.076, 0.358] p=0.0042
+  polar_society                                   0.324 [0.178, 0.470] p=0.0001
+  party_hate_speech                               0.204 [0.082, 0.325] p=0.0021
+  cap. to shut down internet                     -0.062 [-0.159, 0.035] p=0.1999
+  cap. to filter                                  0.004 [-0.106, 0.113] p=0.9423
+  cyber-security capacity                         0.061 [-0.026, 0.147] p=0.1627
+  cap. to regulate content                       -0.014 [-0.131, 0.102] p=0.8010
+  defamation abuse                                0.020 [-0.067, 0.108] p=0.6342
+  arrests for content                             0.005 [-0.121, 0.132] p=0.9341
+   missing 14
+  (core survey) academic freedom                  0.034 [-0.079, 0.146] p=0.5414
+  corruption (core index, not in X)              -0.032 [-0.123, 0.059] p=0.4714
+  non-expert: gdp_growth                         -0.177 [-0.408, 0.055] p=0.1277
+  non-expert: ln_population                      -0.001 [-0.006, 0.004] p=0.6543
+  non-expert: urban_pct                           0.008 [-0.012, 0.029] p=0.4193
+ADD four capacity items as rater-drift proxies
+  polar_political                                 0.294 [0.111, 0.478] p=0.0030
+  polar_society                                   0.434 [0.245, 0.622] p=0.0001
+  party_hate_speech                               0.284 [0.126, 0.442] p=0.0011
+Joint sources + capacity items
+  polar_political act                             0.178 [0.005, 0.351] p=0.0447
+  polar_political act +cap                        0.181 [0.013, 0.349] p=0.0358
+  polar_society act                               0.305 [0.131, 0.479] p=0.0014
+  polar_society act +cap                          0.313 [0.142, 0.484] p=0.0010
+  party_hate_speech act                           0.141 [0.006, 0.277] p=0.0412
+  party_hate_speech act +cap                      0.151 [0.016, 0.286] p=0.0296
+MEASUREMENT UNCERTAINTY
+  median posterior sd {'polar_political': 0.501, 'polar_society': 0.504, 'party_hate_speech': 0.479, 'online_media_use': 0.513, 'sm_campaign_use': 0.478, 'sm_mobilisation_public': 0.497}
+  rho=0 polar_political     0.099 [-0.022, 0.219]
+  rho=0 polar_society       0.145 [0.024, 0.267]
+  rho=0 party_hate_speech   0.095 [-0.017, 0.207]
+  rho=0.9 polar_political     0.180 [-0.016, 0.377]
+  rho=0.9 polar_society       0.269 [0.068, 0.471]
+  rho=0.9 party_hate_speech   0.169 [-0.006, 0.344]
+  rho=0.98 polar_political     0.253 [0.061, 0.444]
+  rho=0.98 polar_society       0.363 [0.167, 0.559]
+  rho=0.98 party_hate_speech   0.233 [0.067, 0.399]
