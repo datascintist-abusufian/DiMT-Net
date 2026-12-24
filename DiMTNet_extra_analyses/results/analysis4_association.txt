@@ -1,0 +1,20 @@
+panel (4277, 719) 2000 2023
+  check polar_political max|diff| vs V-Dem 0.0
+  check polar_society max|diff| vs V-Dem 0.0
+  check party_hate_speech max|diff| vs V-Dem 0.0
+  check online_media_use max|diff| vs V-Dem 0.0
+  check sm_campaign_use max|diff| vs V-Dem 0.0
+  check sm_mobilisation_public max|diff| vs V-Dem 0.0
+  check disinfo_government max|diff| vs V-Dem 0.0
+  check disinfo_parties max|diff| vs V-Dem 0.0
+  check disinfo_foreign max|diff| vs V-Dem 0.0
+sample 3801 170 24
+['v2x_regime', 'v2x_regime_amb', 'v2xel_elecparl', 'v2xel_elecpres']
+missing lag regime 0 dem share 0.551 election share 0.289
+polar_political     democracy [0.293 0.076 0.51 ]  autocracy [0.284 0.084 0.485]  diff [ 0.009 -0.178  0.195  0.925]
+polar_society       democracy [0.397 0.184 0.61 ]  autocracy [0.445 0.249 0.641]  diff [-0.048 -0.199  0.102  0.514]
+party_hate_speech   democracy [0.312 0.141 0.483]  autocracy [0.255 0.08  0.43 ]  diff [ 0.057 -0.075  0.189  0.38 ]
+polar_political     election yr [0.27  0.084 0.457]  other yr [0.279 0.091 0.466]  diff [-0.008 -0.038  0.021  0.573]
+polar_society       election yr [0.406 0.212 0.599]  other yr [0.424 0.233 0.615]  diff [-0.018 -0.043  0.006  0.138]
+party_hate_speech   election yr [0.264 0.098 0.429]  other yr [0.268 0.104 0.432]  diff [-0.004 -0.028  0.019  0.717]
+Holm diff p [1.    1.    1.    1.    0.828 1.   ]

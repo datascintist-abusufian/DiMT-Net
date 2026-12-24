@@ -1,18 +1,23 @@
-Additional checks for the DiMT-Net manuscript (Tables 10 and 17-19).
+Additional checks for the DiMT-Net manuscript (Tables 10 and 17-21).
 
 Run from the code folder, in this order:
 1. python extract_vdem.py vdem.RData
    Download vdem.RData (V-Dem v16) from github.com/vdeminstitute/vdemdata
 2. python analysis1_rater_and_uncertainty.py
 3. python analysis3_separate_inputs.py
-   Writes a3.pkl, which the next two scripts need
+   Writes a3.pkl, which steps 4, 5 and 7 need
 4. python analysis2_equivalence_planted_signal.py
 5. python analysis2_planted_signal_high.py
+6. python analysis4_regime_elections_association.py
+7. python analysis4_regime_elections_forecasts.py
+8. python analysis5_longer_horizons.py 2
+9. python analysis5_longer_horizons.py 3
+10. python analysis5_summary.py
 
 Needs numpy, pandas, scipy, scikit-learn, torch and pyreadr.
 The scripts read the forecasting arrays in ../journal_revision.
 results/my_rerun holds the authors' run reported in the paper.
 The other files in results are from an earlier run used as a check.
 Small differences can occur between software versions.
-Analysis 1 covers 2000-2023, the period of the archived control series.
+Analysis 1 and step 6 cover 2000-2023, the period of the archived control series.
 The 1% equivalence margin was chosen after the main results were known.
