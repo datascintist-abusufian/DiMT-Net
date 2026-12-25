@@ -36,7 +36,7 @@ base=s[['act']+CT].values
 print('MAIN (paper .296/.407/.281)');[rep(o,s[o],base) for o in O]
 print('SD-units: outcomes and negative controls (outcome z-scored)')
 for o in O: rep(o,std(s[o]),base)
-NC={'v2smgovshutcap':'cap. to shut down internet','v2smgovfilcap':'cap. to filter','v2smgovcapsec':'cyber-security capacity','v2smregcap':'cap. to regulate content','v2smdefabu':'defamation abuse','v2smarrest':'arrests for content','v2caacadfree':'(core survey) academic freedom'}
+NC={'v2smgovshutcap':'cap. to shut down internet','v2smgovfilcap':'cap. to filter','v2smgovcapsec':'cyber-security capacity','v2smregcap':'cap. to regulate content','v2smdefabu':'defamation abuse','v2smarrest':'arrests for content'}
 for q,l in NC.items():
     z=s[q];print('   missing',z.isna().sum()) if z.isna().any() else None;rep(l,std(z.fillna(z.mean())),base)
 rep('corruption (core index, not in X)',std(s.v2x_corr),s[['act']+CT[:-1]].values)

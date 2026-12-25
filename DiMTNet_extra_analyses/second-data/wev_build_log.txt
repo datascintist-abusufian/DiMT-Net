@@ -1,0 +1,41 @@
+rows read: 464033   studies: 182   countries: 16
+
+PARTY ratings stored as words (count, read as):
+       389  '.b'  ->  UNREADABLE
+       297  '.c'  ->  UNREADABLE
+       159  '.d'  ->  UNREADABLE
+       132  '.a'  ->  UNREADABLE
+        68  '.n'  ->  UNREADABLE
+
+LEADER ratings stored as words (count, read as):
+        21  '.n'  ->  UNREADABLE
+        16  '.d'  ->  UNREADABLE
+
+UNREADABLE ratings: 1082   <-- send this log before using the results
+party: studies whose ratings do not span 0-10: 1
+   Denmark 2007: 1.0 to 10.0
+leader: studies whose ratings do not span 0-10: 3
+   Greece 2015: 1.0 to 10.0
+   Spain 2019: 1.0 to 10.0
+   Spain 2019: 1.0 to 10.0
+
+SINCE 2000: 78 studies
+  with party ratings: 58 studies, 14 countries, 44 election-to-next-election pairs
+  with leader ratings: 72 studies, 15 countries, 57 election-to-next-election pairs
+    Austria: 2008, 2013
+    Belgium: 2003
+    Denmark: 2001, 2005, 2007, 2011
+    Finland: 2003, 2007, 2011, 2015, 2019
+    France: 2007, 2012, 2017
+    Germany: 2002, 2005, 2009, 2013, 2017
+    Greece: 2004, 2009, 2012, 2015, 2015
+    Ireland: 2002, 2007, 2011, 2016
+    Netherlands: 2002, 2003, 2006, 2010, 2012, 2017
+    Norway: 2001, 2005, 2009, 2013, 2017
+    Portugal: 2002, 2005, 2009, 2011, 2015, 2019
+    Sweden: 2002, 2006, 2010, 2014
+    Switzerland: 2007, 2011
+    United Kingdom: 2001, 2005, 2010, 2015, 2017, 2019
+  INTERNET asked in: 56 studies, 14 countries
+  FACEBOOK_USE asked in: 13 studies, 7 countries
+  FACEBOOK_POL asked in: 10 studies, 6 countries

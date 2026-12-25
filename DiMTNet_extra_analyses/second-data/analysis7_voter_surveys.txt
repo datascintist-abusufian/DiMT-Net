@@ -1,0 +1,40 @@
+elections 76, missing V-Dem activity 0
+
+AGREEMENT: voter score on expert rating
+  party ratings ~ polar_political                      n=56 G=13  -0.009 [-1.276, +1.257]  p=0.982
+  party ratings ~ polar_society                        n=56 G=13  +0.009 [-1.441, +1.458]  p=0.987
+  party ratings ~ party_hate_speech                    n=56 G=13  -0.271 [-1.269, +0.726]  p=0.512
+  leader ratings ~ polar_political                     n=70 G=15  +0.819 [+0.114, +1.523]  p=0.084
+  leader ratings ~ polar_society                       n=70 G=15  +0.822 [+0.142, +1.502]  p=0.051
+  leader ratings ~ party_hate_speech                   n=70 G=15  +0.049 [-1.007, +1.105]  p=0.862
+
+TRACKING: voter score on activity
+  party ratings, weighted (main)                       n=56 G=13  -0.260 [-1.037, +0.517]  p=0.431
+  party ratings, weighted, no trend                    n=56 G=13  +0.195 [-0.329, +0.720]  p=0.390
+  party ratings, weighted, year effects                n=56 G=13  -0.534 [-1.274, +0.205]  p=0.145
+  party ratings, unweighted                            n=56 G=13  -0.288 [-1.364, +0.788]  p=0.538
+  leader ratings, weighted                             n=70 G=15  +0.052 [-0.648, +0.753]  p=0.867
+  slope detectable with 80% power: 1.09 SD
+
+SAME ELECTIONS: expert rating on activity
+  polar_political                                      n=56 G=13  +0.190 [-0.339, +0.719]  p=0.470
+  polar_society                                        n=56 G=13  +0.434 [+0.072, +0.796]  p=0.049
+  party_hate_speech                                    n=56 G=13  +0.399 [-0.042, +0.839]  p=0.085
+
+DIFFERENCE: expert slope minus voter slope
+  polar_political                                      n=56 G=13  +0.450 [-0.304, +1.203]  p=0.155
+  polar_society                                        n=56 G=13  +0.694 [+0.081, +1.306]  p=0.022
+  party_hate_speech                                    n=56 G=13  +0.658 [-0.090, +1.407]  p=0.075
+
+OTHER ELECTION-LEVEL TESTS
+  left-right spread ~ activity                         n=75 G=16  -0.117 [-0.545, +0.311]  p=0.537
+  party ratings ~ share online, excluding Greece 2004  n=41 G=12  +0.375 [-0.632, +1.383]  p=0.295
+  party ratings ~ share online, all                    n=42 G=12  +0.747 [+0.337, +1.157]  p=0.185
+  activity ~ share online, no trend, excl. Greece 2004 n=54 G=14  +0.652 [+0.346, +0.959]  p=0.000
+  activity ~ share online, trend, excl. Greece 2004    n=54 G=14  +0.099 [-0.207, +0.404]  p=0.420
+  correlation of activity and share online: 0.650
+
+WARNING: next election, leaving out one country at a time
+  party_weighted     pairs 43  RMSE: mean of others 0.2884, past score 0.2884, plus activity 0.2926;  reduction -1.43% [-4.92, +1.35]
+  party_unweighted   pairs 43  RMSE: mean of others 0.2795, past score 0.2626, plus activity 0.2650;  reduction -0.91% [-3.73, +0.97]
+  leader_weighted    pairs 55  RMSE: mean of others 0.3036, past score 0.2703, plus activity 0.2727;  reduction -0.89% [-2.70, +0.90]

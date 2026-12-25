@@ -23,8 +23,6 @@ SD-units: outcomes and negative controls (outcome z-scored)
   cap. to regulate content                       -0.014 [-0.131, 0.102] p=0.8010
   defamation abuse                                0.020 [-0.067, 0.108] p=0.6342
   arrests for content                             0.005 [-0.121, 0.132] p=0.9341
-   missing 14
-  (core survey) academic freedom                  0.034 [-0.079, 0.146] p=0.5414
   corruption (core index, not in X)              -0.032 [-0.123, 0.059] p=0.4714
   non-expert: gdp_growth                         -0.177 [-0.408, 0.055] p=0.1277
   non-expert: ln_population                      -0.001 [-0.006, 0.004] p=0.6543
