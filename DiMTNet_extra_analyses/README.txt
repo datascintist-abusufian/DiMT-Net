@@ -22,6 +22,7 @@ Run from the code folder, in this order:
 15. python analysis9_boosting_and_real_time.py
 16. python analysis10_model_settings.py
     Saves progress in a10_saved.pkl, so it can be stopped and restarted
+17. python analysis11_outcomes_arx_signals.py (needs a3.pkl from step 3)
 
 Needs numpy, pandas, scipy, scikit-learn, torch and pyreadr.
 The scripts read the forecasting arrays in ../journal_revision.
