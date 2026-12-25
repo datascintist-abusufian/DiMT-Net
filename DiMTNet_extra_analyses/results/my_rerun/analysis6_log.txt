@@ -1,0 +1,15 @@
+train 3561 test 175 countries 175
+persistence RMSE 0.3928 MAE 0.1958 unchanged share 0.55
+AR1 0.3927
+Ridge  History    RMSE 0.3898
+Ridge  +Activity  RMSE 0.3904  gain -0.00064 (-0.16%) sim95[-0.00474,+0.00345] upper 0.88%
+Ridge  +Disinfo   RMSE 0.3896  gain +0.00025 (+0.06%) sim95[-0.00337,+0.00387] upper 0.98%
+Ridge  +Both      RMSE 0.3906  gain -0.00081 (-0.21%) sim95[-0.00605,+0.00442] upper 1.13%
+Forest History    RMSE 0.3955
+Forest +Activity  RMSE 0.3977  gain -0.00222 (-0.56%) sim95[-0.00688,+0.00244] upper 0.62%
+Forest +Disinfo   RMSE 0.3945  gain +0.00098 (+0.25%) sim95[-0.00210,+0.00406] upper 1.03%
+Forest +Both      RMSE 0.3971  gain -0.00160 (-0.41%) sim95[-0.00616,+0.00296] upper 0.75%
+GRU    History    RMSE 0.3930
+GRU    +Activity  RMSE 0.3949  gain -0.00194 (-0.49%) sim95[-0.00500,+0.00113] upper 0.29%
+GRU    +Disinfo   RMSE 0.3935  gain -0.00050 (-0.13%) sim95[-0.00261,+0.00161] upper 0.41%
+GRU    +Both      RMSE 0.3947  gain -0.00165 (-0.42%) sim95[-0.00542,+0.00211] upper 0.54%
