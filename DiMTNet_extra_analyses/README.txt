@@ -1,4 +1,4 @@
-Additional checks for the DiMT-Net manuscript (Tables 10-12 and 19-24, Figure 10).
+Additional checks for the DiMT-Net manuscript (Tables 10-12 and 19-26, Figure 10).
 
 Run from the code folder, in this order:
 1. python extract_vdem.py vdem.RData
@@ -16,6 +16,7 @@ Run from the code folder, in this order:
 11. python analysis6_unseen_year.py
 12. Voter surveys: see second-data/README.txt, then
     python analysis7_voter_surveys.py
+13. python analysis8_decision_and_dependence.py (needs a3.pkl from step 3)
 
 Needs numpy, pandas, scipy, scikit-learn, torch and pyreadr.
 The scripts read the forecasting arrays in ../journal_revision.

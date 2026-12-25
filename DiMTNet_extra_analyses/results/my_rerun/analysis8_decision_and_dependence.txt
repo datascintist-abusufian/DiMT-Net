@@ -1,0 +1,105 @@
+TRACKING UNDER DEPENDENCE
+  polar_political    Driscoll-Kraay 0.289 [0.147, 0.430]   region-year effects 0.290 [0.099, 0.482]
+  polar_society      Driscoll-Kraay 0.425 [0.269, 0.582]   region-year effects 0.440 [0.267, 0.613]
+  party_hate_speech  Driscoll-Kraay 0.274 [0.173, 0.374]   region-year effects 0.310 [0.140, 0.480]
+  polar_political    without 2020-2021 0.297 [0.089, 0.504]  n=3491
+  polar_society      without 2020-2021 0.451 [0.250, 0.652]  n=3491
+  party_hate_speech  without 2020-2021 0.260 [0.086, 0.434]  n=3491
+
+DESCRIPTIVES n=3801: mean, SD, within-country SD, minimum, maximum
+  polar_political            -0.257    1.332    0.535   -3.813    3.940
+  polar_society              -0.036    1.314    0.516   -3.750    2.902
+  party_hate_speech          -0.286    1.343    0.417   -3.431    3.168
+  act                         0.064    0.825    0.507   -2.468    2.025
+  online_media_use            0.027    1.273    0.540   -3.424    2.792
+  sm_campaign_use            -0.457    1.326    0.957   -4.454    2.173
+  sm_mobilisation_public      0.021    1.239    0.715   -3.781    3.508
+  disinfo_government         -0.382    1.311    0.501   -3.206    3.265
+  disinfo_parties            -0.490    1.189    0.535   -3.202    3.160
+  disinfo_foreign            -0.489    1.165    0.395   -3.206    3.311
+  internet_users_pct         38.597   32.240   21.035    0.000  100.000
+  ln_gdp_pc                   8.529    1.447    0.196    5.493   11.630
+  gdp_growth                  3.693    5.416    5.084  -50.339   86.827
+  ln_population              16.051    1.704    0.131   11.304   21.087
+  urban_pct                  57.945   22.408    3.590    8.044  100.000
+  asinh_inflation             1.947    1.178    0.926   -3.519    7.016
+  v2x_polyarchy               0.538    0.254    0.069    0.014    0.922
+  v2x_corr                    0.487    0.307    0.064    0.002    0.968
+
+DIEBOLD-MARIANO, clustered by country; positive t favours digital inputs
+  2022-2024        Ridge  F2+activity  t=-0.58 p=0.566
+  2022-2024        Ridge  F2+disinfo   t=-2.58 p=0.011
+  2022-2024        Ridge  F3 (both)    t=-2.57 p=0.011
+  2022-2024        Forest F2+activity  t=+1.43 p=0.154
+  2022-2024        Forest F2+disinfo   t=+0.92 p=0.358
+  2022-2024        Forest F3 (both)    t=+0.84 p=0.401
+  2022-2024        GRU    F2+activity  t=+1.59 p=0.113
+  2022-2024        GRU    F2+disinfo   t=+0.05 p=0.963
+  2022-2024        GRU    F3 (both)    t=+2.03 p=0.044
+  all five periods Ridge  F2+activity  t=-1.07 p=0.288
+  all five periods Ridge  F2+disinfo   t=-2.57 p=0.011
+  all five periods Ridge  F3 (both)    t=-3.05 p=0.003
+  all five periods Forest F2+activity  t=+0.62 p=0.533
+  all five periods Forest F2+disinfo   t=-0.98 p=0.328
+  all five periods Forest F3 (both)    t=-0.44 p=0.660
+  all five periods GRU    F2+activity  t=+0.91 p=0.364
+  all five periods GRU    F2+disinfo   t=+0.46 p=0.647
+  all five periods GRU    F3 (both)    t=+0.23 p=0.815
+
+WATCHLIST: share of the largest 10% of rises found among the top 10% of forecast rises
+  2022-2024        Ridge  history only 16.7% of 162
+      +F2+activity 15.4%  change -1.2 [-5.2, +2.5]
+      +F2+disinfo  17.3%  change +0.6 [-4.5, +5.7]
+      +F3 (both)   17.3%  change +0.6 [-4.7, +5.9]
+  2022-2024        Forest history only 13.6% of 162
+      +F2+activity 16.7%  change +3.1 [-1.9, +8.5]
+      +F2+disinfo  11.7%  change -1.9 [-6.1, +1.9]
+      +F3 (both)   17.3%  change +3.7 [-1.2, +8.9]
+  2022-2024        GRU    history only 11.7% of 162
+      +F2+activity 11.7%  change +0.0 [-3.6, +4.1]
+      +F2+disinfo  12.3%  change +0.6 [-2.6, +3.9]
+      +F3 (both)   13.6%  change +1.9 [-1.4, +5.6]
+  all five periods Ridge  history only 15.4% of 810
+      +F2+activity 15.6%  change +0.1 [-1.9, +2.3]
+      +F2+disinfo  16.0%  change +0.6 [-1.5, +2.7]
+      +F3 (both)   15.9%  change +0.5 [-2.0, +3.0]
+  all five periods Forest history only 12.6% of 810
+      +F2+activity 12.7%  change +0.1 [-2.0, +2.2]
+      +F2+disinfo  12.0%  change -0.6 [-2.2, +1.0]
+      +F3 (both)   12.5%  change -0.1 [-2.4, +2.2]
+  all five periods GRU    history only 12.6% of 810
+      +F2+activity 14.3%  change +1.7 [-1.2, +4.7]
+      +F2+disinfo  13.0%  change +0.4 [-1.4, +2.2]
+      +F3 (both)   15.2%  change +2.6 [-0.5, +5.7]
+
+PROBABILITY FORECASTS: changes from history only, positive = better
+  2022-2024   Ridge  CRPS 0.1881  Brier 0.0729  90% coverage 0.805  rises 127
+      +F2+activity crps -0.43% [-1.07, +0.15]  brier +0.08% [-0.11, +0.26]  
+      +F2+disinfo  crps -1.25% [-2.05, -0.49]  brier -0.16% [-0.42, +0.10]  
+      +F3 (both)   crps -1.61% [-2.60, -0.66]  brier -0.11% [-0.41, +0.18]  
+      value over base rate:  cost 0.05: -0.122 to -0.157, change [-0.121, +0.050]  cost 0.1: -0.003 to +0.003, change [-0.012, +0.031]  cost 0.2: +0.000 to +0.000, change [+0.000, +0.000]
+  2022-2024   Forest CRPS 0.1869  Brier 0.0731  90% coverage 0.812  rises 127
+      +F2+activity crps +0.04% [-0.49, +0.49]  brier +0.20% [+0.00, +0.41]  
+      +F2+disinfo  crps +0.18% [-0.07, +0.42]  brier +0.01% [-0.08, +0.10]  
+      +F3 (both)   crps +0.02% [-0.50, +0.49]  brier +0.19% [-0.02, +0.39]  
+      value over base rate:  cost 0.05: -0.166 to -0.157, change [-0.078, +0.087]  cost 0.1: +0.007 to +0.017, change [-0.005, +0.032]  cost 0.2: +0.000 to +0.000, change [+0.000, +0.000]
+  2022-2024   GRU    CRPS 0.1867  Brier 0.0732  90% coverage 0.807  rises 127
+      +F2+activity crps +0.36% [+0.06, +0.65]  brier +0.11% [-0.00, +0.22]  
+      +F2+disinfo  crps -0.18% [-0.37, +0.01]  brier +0.02% [-0.08, +0.11]  
+      +F3 (both)   crps +0.46% [+0.17, +0.75]  brier +0.10% [-0.03, +0.23]  
+      value over base rate:  cost 0.05: -0.170 to -0.144, change [-0.063, +0.122]  cost 0.1: +0.000 to +0.000, change [+0.000, +0.000]  cost 0.2: +0.000 to +0.000, change [+0.000, +0.000]
+  periods 2-5 Ridge  CRPS 0.1394  Brier 0.0570  90% coverage 0.838  rises 390
+      +F2+activity crps -0.93% [-1.38, -0.50]  brier +0.05% [-0.08, +0.16]  
+      +F2+disinfo  crps -0.96% [-1.43, -0.54]  brier -0.00% [-0.12, +0.11]  
+      +F3 (both)   crps -2.10% [-2.80, -1.48]  brier +0.02% [-0.17, +0.19]  
+      value over base rate:  cost 0.05: -0.055 to -0.038, change [-0.019, +0.052]  cost 0.1: -0.002 to +0.001, change [-0.005, +0.013]  cost 0.2: +0.000 to -0.001, change [-0.002, +0.000]
+  periods 2-5 Forest CRPS 0.1373  Brier 0.0570  90% coverage 0.841  rises 390
+      +F2+activity crps +0.13% [-0.12, +0.39]  brier +0.00% [-0.09, +0.09]  
+      +F2+disinfo  crps -0.11% [-0.29, +0.07]  brier -0.03% [-0.08, +0.02]  
+      +F3 (both)   crps -0.05% [-0.32, +0.22]  brier -0.02% [-0.11, +0.08]  
+      value over base rate:  cost 0.05: -0.068 to -0.092, change [-0.056, +0.006]  cost 0.1: +0.001 to +0.005, change [-0.001, +0.011]  cost 0.2: +0.000 to +0.000, change [+0.000, +0.000]
+  periods 2-5 GRU    CRPS 0.1366  Brier 0.0571  90% coverage 0.838  rises 390
+      +F2+activity crps +0.22% [-0.17, +0.61]  brier +0.08% [-0.01, +0.17]  
+      +F2+disinfo  crps +0.42% [+0.21, +0.64]  brier -0.02% [-0.07, +0.04]  
+      +F3 (both)   crps +0.38% [-0.09, +0.85]  brier +0.01% [-0.09, +0.12]  
+      value over base rate:  cost 0.05: -0.076 to -0.100, change [-0.071, +0.021]  cost 0.1: +0.000 to -0.001, change [-0.001, +0.000]  cost 0.2: +0.000 to +0.000, change [+0.000, +0.000]
