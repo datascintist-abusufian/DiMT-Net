@@ -1,4 +1,4 @@
-Additional checks for the DiMT-Net manuscript (Tables 10-12 and 19-26, Figure 10).
+Additional checks for the DiMT-Net manuscript (Tables 10-12 and 19-27, Figure 10).
 
 Run from the code folder, in this order:
 1. python extract_vdem.py vdem.RData
@@ -17,6 +17,9 @@ Run from the code folder, in this order:
 12. Voter surveys: see second-data/README.txt, then
     python analysis7_voter_surveys.py
 13. python analysis8_decision_and_dependence.py (needs a3.pkl from step 3)
+14. python extract_vintages.py
+    Put vdem.RData from the V12, V13, V14 and V15 tags of vdemdata in code/vintages as V12.RData to V15.RData
+15. python analysis9_boosting_and_real_time.py
 
 Needs numpy, pandas, scipy, scikit-learn, torch and pyreadr.
 The scripts read the forecasting arrays in ../journal_revision.
