@@ -1,4 +1,4 @@
-Additional checks for the DiMT-Net manuscript (Tables 10-12 and 19-27, Figure 10).
+Additional checks for the DiMT-Net manuscript (Tables 11-13 and 21-35, Figure 10).
 
 Run from the code folder, in this order:
 1. python extract_vdem.py vdem.RData
@@ -23,6 +23,7 @@ Run from the code folder, in this order:
 16. python analysis10_model_settings.py
     Saves progress in a10_saved.pkl, so it can be stopped and restarted
 17. python analysis11_outcomes_arx_signals.py (needs a3.pkl from step 3)
+18. Weighted US surveys: see Third-data/README.txt
 
 Needs numpy, pandas, scipy, scikit-learn, torch and pyreadr.
 The scripts read the forecasting arrays in ../journal_revision.

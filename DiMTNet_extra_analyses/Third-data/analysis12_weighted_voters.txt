@@ -1,0 +1,74 @@
+2016: 4270 of 4270 interviews matched to the cumulative file
+2020: 8280 of 8280 interviews matched to the cumulative file
+2024: 5521 of 5521 interviews matched to the cumulative file
+
+Share who saw or heard campaign information online
+  1996: n=1526, unweighted 6.7%, weighted 6.2%
+  1998: n=1281, unweighted 9.7%, weighted 9.2%
+  2000: n=1554, unweighted 29.9%, weighted 28.0%
+  2004: n=1066, unweighted 46.8%, weighted 45.0%
+  2016: n=4204, unweighted 62.1%, weighted 60.4%
+  2020: n=8152, unweighted 69.9%, weighted 69.9%
+  2024: n=5187, unweighted 68.3%, weighted 70.0%
+
+MAIN: campaign information online, adjusted for age, gender, education and interest
+  outcome                      interviews                unweighted                  weighted       weighted minus unweighted   p weighted
+  Spread of party ratings           21685   +0.044 [-0.018, +0.106]   +0.040 [-0.031, +0.111]         -0.004 [-0.036, +0.029]   0.2727   (+0.03 SD, 7 elections)
+  Spread of candidate ratings       20369   +0.159 [+0.099, +0.220]   +0.163 [+0.095, +0.234]         +0.005 [-0.029, +0.038]   0.0000   (+0.12 SD, 6 elections)
+  Left-right extremity              17593   +0.118 [+0.036, +0.198]   +0.182 [+0.087, +0.272]         +0.064 [+0.021, +0.104]   0.0001   (+0.11 SD, 7 elections)
+
+NO CONTROLS
+  outcome                      interviews                unweighted                  weighted       weighted minus unweighted   p weighted
+  Spread of party ratings           21891   +0.142 [+0.080, +0.204]   +0.139 [+0.069, +0.211]         -0.003 [-0.035, +0.031]   0.0001   (+0.10 SD, 7 elections)
+  Spread of candidate ratings       20570   +0.292 [+0.227, +0.358]   +0.293 [+0.222, +0.370]         +0.002 [-0.033, +0.039]   0.0000   (+0.21 SD, 6 elections)
+  Left-right extremity              17765   +0.254 [+0.175, +0.338]   +0.324 [+0.234, +0.417]         +0.069 [+0.026, +0.111]   0.0000   (+0.20 SD, 7 elections)
+
+MAIN plus strength of partisanship
+  outcome                      interviews                unweighted                  weighted       weighted minus unweighted   p weighted
+  Spread of party ratings           21625   +0.024 [-0.030, +0.076]   +0.021 [-0.039, +0.079]         -0.004 [-0.032, +0.025]   0.5004   (+0.01 SD, 7 elections)
+  Spread of candidate ratings       20303   +0.142 [+0.084, +0.200]   +0.147 [+0.080, +0.211]         +0.004 [-0.031, +0.036]   0.0000   (+0.10 SD, 6 elections)
+  Left-right extremity              17560   +0.105 [+0.025, +0.181]   +0.169 [+0.075, +0.254]         +0.064 [+0.025, +0.102]   0.0001   (+0.11 SD, 7 elections)
+
+MAIN, 1996-2004
+  outcome                      interviews                unweighted                  weighted       weighted minus unweighted   p weighted
+  Spread of party ratings            5240   +0.037 [-0.072, +0.134]   +0.052 [-0.065, +0.165]         +0.015 [-0.032, +0.063]   0.3662   (+0.04 SD, 4 elections)
+  Spread of candidate ratings        4038   +0.214 [+0.103, +0.323]   +0.223 [+0.099, +0.347]         +0.009 [-0.043, +0.063]   0.0003   (+0.17 SD, 3 elections)
+  Left-right extremity               3595   +0.067 [-0.073, +0.212]   +0.149 [-0.005, +0.304]         +0.083 [+0.021, +0.140]   0.0527   (+0.10 SD, 4 elections)
+
+MAIN, 2016-2024
+  outcome                      interviews                unweighted                  weighted       weighted minus unweighted   p weighted
+  Spread of party ratings           16445   +0.053 [-0.001, +0.105]   +0.023 [-0.051, +0.094]         -0.029 [-0.076, +0.020]   0.5315   (+0.02 SD, 3 elections)
+  Spread of candidate ratings       16331   +0.104 [+0.054, +0.154]   +0.104 [+0.033, +0.171]         +0.000 [-0.046, +0.046]   0.0032   (+0.07 SD, 3 elections)
+  Left-right extremity              13998   +0.186 [+0.121, +0.251]   +0.226 [+0.139, +0.311]         +0.040 [-0.018, +0.095]   0.0000   (+0.14 SD, 3 elections)
+
+FACEBOOK, any use, 2020 and 2024, post-election weights
+  outcome                      interviews                unweighted                  weighted       weighted minus unweighted   p weighted
+  Spread of party ratings           11212   +0.161 [+0.101, +0.224]   +0.098 [+0.003, +0.194]         -0.063 [-0.131, +0.007]   0.0451   (+0.06 SD, 2 elections)
+  Spread of candidate ratings       11084   +0.069 [+0.008, +0.131]   +0.001 [-0.093, +0.094]         -0.067 [-0.133, +0.002]   0.9816   (+0.00 SD, 2 elections)
+  Left-right extremity               9819   +0.097 [+0.022, +0.168]   +0.074 [-0.037, +0.183]         -0.023 [-0.102, +0.060]   0.1885   (+0.04 SD, 2 elections)
+
+Holm-adjusted p for the three weighted main tests: Spread of party ratings 0.2727, Spread of candidate ratings 0.0000, Left-right extremity 0.0002
+
+MAIN test by election (difference in points on a 0-10 scale, standard error)
+                    outcome  year  interviews  users  unweighted  unweighted_se  weighted  weighted_se
+    Spread of party ratings  1996        1491    101       0.060          0.125     0.072        0.149
+    Spread of party ratings  1998        1227    123      -0.096          0.105    -0.165        0.107
+    Spread of party ratings  2000        1485    454       0.087          0.077     0.159        0.084
+    Spread of party ratings  2004        1037    496       0.096          0.093     0.141        0.102
+    Spread of party ratings  2016        3976   2487       0.047          0.052     0.045        0.065
+    Spread of party ratings  2020        7589   5341       0.031          0.036     0.003        0.053
+    Spread of party ratings  2024        4880   3346       0.079          0.045     0.022        0.068
+Spread of candidate ratings  1996        1493    102       0.161          0.122     0.190        0.136
+Spread of candidate ratings  2000        1497    458       0.213          0.074     0.232        0.076
+Spread of candidate ratings  2004        1048    498       0.267          0.093     0.248        0.105
+Spread of candidate ratings  2016        3999   2505       0.098          0.049     0.103        0.062
+Spread of candidate ratings  2020        7438   5279       0.110          0.034     0.102        0.055
+Spread of candidate ratings  2024        4894   3351       0.103          0.042     0.106        0.067
+       Left-right extremity  1996        1194     94       0.294          0.156     0.431        0.162
+       Left-right extremity  1998        1003    117       0.005          0.144     0.087        0.150
+       Left-right extremity  2000         574    206      -0.201          0.142    -0.118        0.156
+       Left-right extremity  2004         824    431       0.169          0.121     0.198        0.141
+       Left-right extremity  2016        3147   2094       0.271          0.064     0.304        0.074
+       Left-right extremity  2020        6609   4824       0.172          0.043     0.226        0.059
+       Left-right extremity  2024        4242   3024       0.115          0.057     0.148        0.083
+FINISHED
