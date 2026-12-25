@@ -20,6 +20,8 @@ Run from the code folder, in this order:
 14. python extract_vintages.py
     Put vdem.RData from the V12, V13, V14 and V15 tags of vdemdata in code/vintages as V12.RData to V15.RData
 15. python analysis9_boosting_and_real_time.py
+16. python analysis10_model_settings.py
+    Saves progress in a10_saved.pkl, so it can be stopped and restarted
 
 Needs numpy, pandas, scipy, scikit-learn, torch and pyreadr.
 The scripts read the forecasting arrays in ../journal_revision.

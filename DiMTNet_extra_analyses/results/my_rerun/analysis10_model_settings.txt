@@ -1,0 +1,95 @@
+Ridge alpha=0.1 0 s
+Ridge alpha=1 1 s
+Ridge alpha=10 1 s
+Ridge alpha=100 1 s
+Ridge alpha=1000 2 s
+Ridge alpha=10000 2 s
+Forest max_depth=5 min_samples_leaf=5 max_features=1.0 48 s
+Forest max_depth=5 min_samples_leaf=5 max_features=0.3333 65 s
+Forest max_depth=5 min_samples_leaf=20 max_features=1.0 107 s
+Forest max_depth=5 min_samples_leaf=20 max_features=0.3333 123 s
+Forest max_depth=10 min_samples_leaf=5 max_features=1.0 210 s
+Forest max_depth=10 min_samples_leaf=5 max_features=0.3333 240 s
+Forest max_depth=10 min_samples_leaf=20 max_features=1.0 312 s
+Forest max_depth=10 min_samples_leaf=20 max_features=0.3333 336 s
+Forest max_depth=None min_samples_leaf=5 max_features=1.0 487 s
+Forest max_depth=None min_samples_leaf=5 max_features=0.3333 534 s
+Forest max_depth=None min_samples_leaf=20 max_features=1.0 609 s
+Forest max_depth=None min_samples_leaf=20 max_features=0.3333 635 s
+Boosting learning_rate=0.02 max_leaf_nodes=7 l2_regularization=1.0 672 s
+Boosting learning_rate=0.02 max_leaf_nodes=7 l2_regularization=10.0 709 s
+Boosting learning_rate=0.02 max_leaf_nodes=15 l2_regularization=1.0 778 s
+Boosting learning_rate=0.02 max_leaf_nodes=15 l2_regularization=10.0 849 s
+Boosting learning_rate=0.05 max_leaf_nodes=7 l2_regularization=1.0 888 s
+Boosting learning_rate=0.05 max_leaf_nodes=7 l2_regularization=10.0 925 s
+Boosting learning_rate=0.05 max_leaf_nodes=15 l2_regularization=1.0 994 s
+Boosting learning_rate=0.05 max_leaf_nodes=15 l2_regularization=10.0 1064 s
+Boosting learning_rate=0.1 max_leaf_nodes=7 l2_regularization=1.0 1100 s
+Boosting learning_rate=0.1 max_leaf_nodes=7 l2_regularization=10.0 1135 s
+Boosting learning_rate=0.1 max_leaf_nodes=15 l2_regularization=1.0 1204 s
+Boosting learning_rate=0.1 max_leaf_nodes=15 l2_regularization=10.0 1272 s
+GRU h=16 layers=1 lr=0.001 1379 s
+GRU h=32 layers=1 lr=0.001 1468 s
+GRU h=64 layers=1 lr=0.001 1548 s
+GRU h=32 layers=2 lr=0.001 1660 s
+GRU h=64 layers=2 lr=0.001 1773 s
+GRU h=128 layers=2 lr=0.001 1926 s
+GRU h=64 layers=2 lr=0.0003 2075 s
+GRU h=64 layers=2 lr=0.003 2207 s
+
+persistence RMSE 2022-24 0.37822 | settings 38 | contrasts 114
+
+A. By family and added input: gain as % of persistence RMSE, 2022-24
+                         settings  min_gain  median  max_gain  max_hi90  gain1_excluded  lo95_above0
+Family   Added                                                                                      
+Ridge    Activity               6    -0.191  -0.071     0.037     0.267               6            0
+         Disinformation         6    -1.249  -0.529     0.060     0.149               6            1
+         Both                   6    -1.393  -0.596     0.093     0.231               6            1
+Forest   Activity              12    -0.157   0.023     0.186     0.439              12            0
+         Disinformation        12    -0.015   0.038     0.100     0.321              12            0
+         Both                  12    -0.202   0.006     0.129     0.337              12            0
+Boosting Activity              12    -0.222   0.099     0.326     1.341              11            0
+         Disinformation        12    -0.251   0.117     0.404     1.394              11            0
+         Both                  12    -0.494   0.084     0.471     1.119              10            0
+GRU      Activity               8    -0.632   0.235     0.524     1.169               7            0
+         Disinformation         8    -0.318   0.068     1.221     2.045               7            1
+         Both                   8    -0.268   0.098     0.824     1.438               6            1
+
+Any lower 95% limit above zero:
+                        Setting           Added  Gain_pct    lo95    hi95  Mean5_gain_pct  RMSE_digital
+16            Ridge alpha=10000  Disinformation    0.0514  0.0031  0.1044          0.0122        0.3768
+17            Ridge alpha=10000            Both    0.0775  0.0069  0.1512          0.0214        0.3767
+92   GRU h=16 layers=1 lr=0.001            Both    0.8237  0.1442  1.5497         -0.0590        0.3764
+112  GRU h=64 layers=2 lr=0.003  Disinformation    1.2213  0.3741  2.2329          1.0085        0.3766
+
+Upper 90% limit of 1% or more:
+                                                                Setting           Added  Gain_pct    hi90  RMSE_digital
+68   Boosting learning_rate=0.05 max_leaf_nodes=7 l2_regularization=1.0            Both    0.4714  1.1192        0.3780
+84   Boosting learning_rate=0.1 max_leaf_nodes=15 l2_regularization=1.0        Activity    0.2722  1.3412        0.3863
+85   Boosting learning_rate=0.1 max_leaf_nodes=15 l2_regularization=1.0  Disinformation    0.4045  1.3939        0.3858
+86   Boosting learning_rate=0.1 max_leaf_nodes=15 l2_regularization=1.0            Both   -0.1063  1.0085        0.3878
+92                                           GRU h=16 layers=1 lr=0.001            Both    0.8237  1.4384        0.3764
+111                                          GRU h=64 layers=2 lr=0.003        Activity    0.5236  1.1689        0.3792
+112                                          GRU h=64 layers=2 lr=0.003  Disinformation    1.2213  2.0453        0.3766
+113                                          GRU h=64 layers=2 lr=0.003            Both    0.5058  1.3118        0.3793
+
+B. Settings chosen on 2010-2021 separately for each input set, tested on 2022-24
+      Family           Added                                                      History_setting                                                      Digital_setting  RMSE_history  RMSE_digital  Gain_pct     lo95     hi95     lo90     hi90
+0      Ridge        Activity                                                      Ridge alpha=100                                                      Ridge alpha=100       0.37464       0.37468  -0.01028 -0.26791  0.24676 -0.22799  0.20934
+1      Ridge  Disinformation                                                      Ridge alpha=100                                                      Ridge alpha=100       0.37464       0.37533  -0.18257 -0.47395  0.08685 -0.42602  0.04432
+2      Ridge            Both                                                      Ridge alpha=100                                                      Ridge alpha=100       0.37464       0.37541  -0.20353 -0.54918  0.13011 -0.49527  0.08090
+3     Forest        Activity           Forest max_depth=5 min_samples_leaf=20 max_features=0.3333        Forest max_depth=None min_samples_leaf=20 max_features=0.3333       0.37586       0.37627  -0.10674 -0.32242  0.10584 -0.28375  0.07472
+4     Forest  Disinformation           Forest max_depth=5 min_samples_leaf=20 max_features=0.3333           Forest max_depth=5 min_samples_leaf=20 max_features=0.3333       0.37586       0.37561   0.06830 -0.03737  0.18092 -0.01992  0.16058
+5     Forest            Both           Forest max_depth=5 min_samples_leaf=20 max_features=0.3333          Forest max_depth=10 min_samples_leaf=20 max_features=0.3333       0.37586       0.37580   0.01724 -0.21523  0.25585 -0.17823  0.21694
+6   Boosting        Activity  Boosting learning_rate=0.02 max_leaf_nodes=7 l2_regularization=10.0  Boosting learning_rate=0.02 max_leaf_nodes=7 l2_regularization=10.0       0.37543       0.37510   0.08954 -0.25642  0.42707 -0.19939  0.37436
+7   Boosting  Disinformation  Boosting learning_rate=0.02 max_leaf_nodes=7 l2_regularization=10.0  Boosting learning_rate=0.02 max_leaf_nodes=7 l2_regularization=10.0       0.37543       0.37520   0.06214 -0.21119  0.33360 -0.16188  0.29772
+8   Boosting            Both  Boosting learning_rate=0.02 max_leaf_nodes=7 l2_regularization=10.0  Boosting learning_rate=0.02 max_leaf_nodes=7 l2_regularization=10.0       0.37543       0.37507   0.09491 -0.32024  0.51421 -0.25538  0.43621
+9        GRU        Activity                                           GRU h=16 layers=1 lr=0.001                                           GRU h=64 layers=1 lr=0.001       0.37955       0.37850   0.27787 -0.43228  1.08628 -0.32614  0.92507
+10       GRU  Disinformation                                           GRU h=16 layers=1 lr=0.001                                           GRU h=64 layers=1 lr=0.001       0.37955       0.37783   0.45358 -0.17540  1.08869 -0.07817  0.99102
+11       GRU            Both                                           GRU h=16 layers=1 lr=0.001                                          GRU h=64 layers=2 lr=0.0003       0.37955       0.37722   0.61576 -0.12968  1.45828 -0.02353  1.31218
+12       Any        Activity                                           GRU h=16 layers=1 lr=0.001                                                      Ridge alpha=100       0.37955       0.37468   1.28789  0.27385  2.41885  0.42043  2.21652
+13       Any  Disinformation                                           GRU h=16 layers=1 lr=0.001                                                      Ridge alpha=100       0.37955       0.37533   1.11560  0.06132  2.27842  0.23004  2.04621
+14       Any            Both                                           GRU h=16 layers=1 lr=0.001                                                      Ridge alpha=100       0.37955       0.37541   1.09463  0.03676  2.26121  0.19588  2.03264
+
+Best RMSE over all settings (2022-24): {'History': ('Ridge alpha=100', np.float64(0.37464)), 'Activity': ('Ridge alpha=100', np.float64(0.37468)), 'Disinformation': ('Forest max_depth=5 min_samples_leaf=20 max_features=1.0', np.float64(0.37512)), 'Both': ('Boosting learning_rate=0.02 max_leaf_nodes=7 l2_regularization=10.0', np.float64(0.37507))} 
+ 2208 s
